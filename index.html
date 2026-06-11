@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>El Jardín del Botánico — Alojamiento rural en Andalucía</title>
+<meta name="description" content="Casa rural en plena naturaleza. Disfruta de una estancia única rodeado de tranquilidad. ¡Reserva ahora!">
+<meta property="og:title" content="El Jardín del Botánico">
+<meta property="og:description" content="Casa rural en plena naturaleza andaluza. Reserva tu escapada.">
+<meta property="og:type" content="website">
+
+<!-- ============================================================
+     CÓMO CAMBIAR LAS FOTOS Y LOS TEXTOS (lee esto primero)
+     ============================================================
+     1. Crea una carpeta llamada "fotos" junto a este archivo.
+     2. Guarda ahí tus imágenes con los nombres que aparecen en
+        el bloque CONFIG de abajo (o cambia los nombres en CONFIG
+        para que coincidan con tus archivos).
+     3. Para AÑADIR una foto a la galería: añade una línea nueva
+        dentro de "galeria" copiando el formato de las demás.
+     4. Para QUITAR una foto: borra su línea de "galeria".
+     5. Para CAMBIAR una foto: sustituye el archivo en la carpeta
+        "fotos" manteniendo el mismo nombre. No hace falta tocar
+        nada más.
+     6. Los textos (nombre de la casa, teléfono, descripciones...)
+        también se cambian en CONFIG.
+     7. AIRBNB / DISPONIBILIDAD:
+        - Pon la URL de tu anuncio de Airbnb en "enlaceAirbnb".
+        - (Opcional) Para mostrar un calendario de disponibilidad,
+          crea un Google Calendar público, importa el iCal de
+          Airbnb y pega el src del iframe en "calendarioSrc".
+          Deja vacío ("") para ocultarlo.
+     ============================================================ -->
+
+<script>
+const CONFIG = {
+
+  /* ---------- DATOS DE LA CASA (edita libremente) ---------- */
+  nombre: "El Jardín del Botánico",
+  lema: "Casa de campo en plena Sierra de Andalucía",
+  descripcionCorta: "A pocos kilómetros del pueblo, en pleno corazón de la sierra, te ofrecemos un alojamiento único y encantador. Disfruta de las vistas entre encinas y olivos mientras gozas de una tranquilidad y un aire puro inigualables.",
+  capacidad: "Hasta 10 personas · 5 habitaciones · 3 baños",
+  telefono: "+34 600 000 000",
+  whatsapp: "34600000000",            // Sin el + ni espacios
+  email: "reservas@eljardindelbotanico.com",
+  direccion: "Camino de la Encina s/n, 11300 (Cádiz)",
+  licencia: "Vivienda Turística de Alojamiento Rural · Nº de Licencia: VTAR/XX/00000",
+  enlaceMapa: "https://maps.google.com",
+  enlaceResenas: "https://google.com",
+
+  /* ---------- RESERVAS ONLINE ----------
+     Deja vacío ("") los que no uses.                          */
+  enlaceAirbnb:  "https://www.airbnb.es",       // URL de tu anuncio
+  enlaceBooking: "",                             // URL de Booking.com (opcional)
+
+  /* ---------- CALENDARIO DE DISPONIBILIDAD ----------
+     Para mostrarlo:
+     1. Crea un Google Calendar público (calendar.google.com).
+     2. En Ajustes del calendario → Integrar → copia el src del iframe.
+     3. Pégalo aquí entre comillas.
+     Deja "" para ocultar la sección.                          */
+  calendarioSrc: "",
+
+  /* ---------- FOTOS PRINCIPALES ---------- */
+  fotoPortada: { src: "fotos/portada.jpg",  alt: "Vista exterior de la casa rural" },
+  fotoSobre:   { src: "fotos/fachada.jpg",  alt: "Fachada de la casa" },
+  fotoEntorno: { src: "fotos/entorno.jpg",  alt: "Paisaje del entorno" },
+
+  /* ---------- GALERÍA ----------
+     Añade, quita o reordena líneas. Formato:
+     { src: "fotos/nombre-archivo.jpg", titulo: "Texto que aparece sobre la foto" }, */
+  galeria: [
+    { src: "fotos/galeria-1.jpg", titulo: "Piscina privada" },
+    { src: "fotos/galeria-2.jpg", titulo: "Salón con chimenea" },
+    { src: "fotos/galeria-3.jpg", titulo: "Cocina equipada" },
+    { src: "fotos/galeria-4.jpg", titulo: "Dormitorio principal" },
+    { src: "fotos/galeria-5.jpg", titulo: "Patio andaluz" },
+    { src: "fotos/galeria-6.jpg", titulo: "Barbacoa y porche" },
+  ],
+
+  /* ---------- SERVICIOS (añade o quita líneas) ---------- */
+  servicios: [
+    { icono: "🏊", titulo: "Piscina privada", texto: "Refréscate con vistas a la sierra. Tumbonas y ducha exterior incluidas." },
+    { icono: "🔥", titulo: "Chimenea y barbacoa", texto: "Leña incluida en invierno y zona de barbacoa cubierta para el verano." },
+    { icono: "🌿", titulo: "Naturaleza", texto: "Rutas de senderismo y ciclismo que salen directamente desde la casa." },
+    { icono: "🍳", titulo: "Cocina completa", texto: "Totalmente equipada: lavavajillas, horno, cafetera y menaje para 12." },
+    { icono: "📶", titulo: "Wifi y clima", texto: "Wifi en toda la casa, calefacción y aire acondicionado en las habitaciones." },
+    { icono: "🐕", titulo: "Admite mascotas", texto: "Tu perro también es bienvenido. Finca vallada y segura." },
+  ],
+
+  /* ---------- OPINIONES (sustituye por reseñas reales) ---------- */
+  opiniones: [
+    { autor: "María G.", texto: "Un lugar para desconectar de verdad. La casa está impecable y el anfitrión, pendiente de todo. Volveremos seguro." },
+    { autor: "Familia Ruiz", texto: "Fuimos 9 personas y sobró espacio. Cocina completísima, camas cómodas y un atardecer en la piscina que no tiene precio." },
+    { autor: "Carmen y Luis", texto: "El entorno es espectacular: salimos a caminar entre olivos cada mañana. Tranquilidad absoluta, sin un solo ruido." },
+  ],
+};
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Karla:wght@400;500;700&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --tinta:#2b2f26;
+  --cal:#faf8f1;
+  --oliva:#56683a;
+  --oliva-oscuro:#2f3a22;
+  --teja:#b5562f;
+  --piedra:#e9e3d3;
+  --piedra-borde:#d8cfb9;
+  --airbnb:#ff5a5f;
+  --header-h:70px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:var(--header-h)}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+body{
+  font-family:"Karla",system-ui,sans-serif;
+  color:var(--tinta);
+  background:var(--cal);
+  line-height:1.65;
+  font-size:17px;
+}
+h1,h2,h3{font-family:"Fraunces",Georgia,serif;font-weight:500;line-height:1.15}
+img{display:block;max-width:100%}
+a{color:inherit}
+.contenedor{max-width:1120px;margin:0 auto;padding:0 24px}
+.ojal{
+  font-size:13px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--teja);margin-bottom:14px;
+}
+.boton{
+  display:inline-flex;align-items:center;gap:8px;
+  background:var(--oliva);color:#fff;text-decoration:none;
+  padding:14px 30px;border-radius:999px;font-weight:700;letter-spacing:.02em;
+  transition:background .2s,transform .2s;border:none;cursor:pointer;font-size:16px;
+}
+.boton:hover{background:var(--oliva-oscuro);transform:translateY(-2px)}
+.boton.secundario{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.7)}
+.boton.secundario:hover{background:rgba(255,255,255,.15)}
+.boton.airbnb{background:var(--airbnb)}
+.boton.airbnb:hover{background:#e04448}
+.boton.whatsapp{background:#25d366}
+.boton.whatsapp:hover{background:#1da851}
+:focus-visible{outline:3px solid var(--teja);outline-offset:3px;border-radius:4px}
+
+/* ---------- Cabecera sticky ---------- */
+header{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  height:var(--header-h);
+  background:rgba(43,47,38,0);
+  backdrop-filter:blur(0px);
+  transition:background .3s,backdrop-filter .3s,box-shadow .3s;
+}
+header.scrolled{
+  background:rgba(43,47,38,.96);
+  backdrop-filter:blur(8px);
+  box-shadow:0 2px 16px rgba(0,0,0,.25);
+}
+header .contenedor{height:100%;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.logo{font-family:"Fraunces",serif;font-size:22px;color:#fff;text-decoration:none;text-shadow:0 1px 8px rgba(0,0,0,.4)}
+nav ul{display:flex;gap:28px;list-style:none}
+nav a{color:#fff;text-decoration:none;font-weight:700;font-size:15px;text-shadow:0 1px 6px rgba(0,0,0,.45)}
+nav a:hover{text-decoration:underline;text-underline-offset:5px}
+
+/* Hamburger */
+.menu-toggle{
+  display:none;background:none;border:none;cursor:pointer;
+  flex-direction:column;gap:5px;padding:6px;
+}
+.menu-toggle span{display:block;width:26px;height:2px;background:#fff;border-radius:2px;transition:transform .25s,opacity .25s}
+.menu-toggle.abierto span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+.menu-toggle.abierto span:nth-child(2){opacity:0}
+.menu-toggle.abierto span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+
+@media(max-width:760px){
+  nav{
+    position:fixed;inset:var(--header-h) 0 0 0;background:rgba(43,47,38,.97);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;
+    transform:translateX(100%);transition:transform .3s;z-index:99;
+  }
+  nav.abierta{transform:translateX(0)}
+  nav ul{flex-direction:column;align-items:center;gap:0}
+  nav a{font-size:22px;padding:18px 0;display:block;text-shadow:none}
+  .menu-toggle{display:flex}
+}
+
+/* ---------- Hero ---------- */
+.hero{
+  position:relative;min-height:100svh;display:flex;align-items:flex-end;
+  color:#fff;isolation:isolate;
+}
+.hero .fondo{position:absolute;inset:0;z-index:-2}
+.hero .fondo img,.hero .fondo .hueco-foto{width:100%;height:100%;object-fit:cover}
+.hero::after{
+  content:"";position:absolute;inset:0;z-index:-1;
+  background:linear-gradient(180deg,rgba(20,25,15,.4) 0%,rgba(20,25,15,.0) 40%,rgba(20,25,15,.78) 100%);
+}
+.hero .contenido{padding:100px 0 80px;max-width:720px}
+.hero h1{font-size:clamp(40px,6vw,68px);margin:10px 0 18px}
+.hero p{font-size:clamp(17px,2vw,20px);max-width:560px;margin-bottom:30px}
+.hero .ojal{color:#f3d9b0}
+.hero .botones{display:flex;gap:14px;flex-wrap:wrap}
+
+/* ---------- Secciones ---------- */
+section{padding:90px 0}
+.titulo-seccion{font-size:clamp(30px,4vw,44px);margin-bottom:18px}
+
+/* Sobre la casa */
+.sobre{display:grid;grid-template-columns:1.05fr .95fr;gap:60px;align-items:center}
+.sobre .marco{border-radius:18px;overflow:hidden;box-shadow:14px 14px 0 var(--piedra)}
+.sobre .marco img,.sobre .marco .hueco-foto{aspect-ratio:4/3;width:100%;object-fit:cover}
+.sobre .capacidad{
+  display:inline-block;margin-top:22px;padding:10px 18px;border-radius:999px;
+  background:var(--piedra);font-weight:700;font-size:15px;
+}
+@media(max-width:860px){.sobre{grid-template-columns:1fr;gap:36px}}
+
+/* Servicios */
+.fondo-piedra{background:var(--piedra)}
+.servicios{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;margin-top:44px}
+.servicio{
+  background:var(--cal);border:1px solid var(--piedra-borde);border-radius:16px;
+  padding:28px 26px;transition:box-shadow .2s,transform .2s;
+}
+.servicio:hover{box-shadow:0 6px 24px rgba(0,0,0,.1);transform:translateY(-3px)}
+.servicio .icono{font-size:30px;margin-bottom:12px}
+.servicio h3{font-size:21px;margin-bottom:8px}
+.servicio p{font-size:15.5px}
+@media(max-width:860px){.servicios{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.servicios{grid-template-columns:1fr}}
+
+/* Galería */
+.galeria{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:44px}
+.galeria figure{
+  position:relative;border-radius:14px;overflow:hidden;cursor:pointer;
+  aspect-ratio:4/3;background:var(--piedra);border:none;padding:0;
+}
+.galeria figure img,.galeria .hueco-foto{width:100%;height:100%;object-fit:cover;transition:transform .4s ease}
+.galeria figure:hover img{transform:scale(1.05)}
+.galeria figcaption{
+  position:absolute;left:0;right:0;bottom:0;padding:34px 16px 14px;color:#fff;
+  font-weight:700;font-size:15px;
+  background:linear-gradient(180deg,transparent,rgba(20,25,15,.75));
+  pointer-events:none;
+}
+@media(max-width:860px){.galeria{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.galeria{grid-template-columns:1fr}}
+
+/* Hueco para fotos que faltan */
+.hueco-foto{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+  background:repeating-linear-gradient(45deg,var(--piedra),var(--piedra) 12px,#f1ebdc 12px,#f1ebdc 24px);
+  color:#7a7361;text-align:center;padding:20px;font-size:14px;height:100%;width:100%;
+}
+.hueco-foto strong{font-size:15px;color:var(--tinta)}
+.hueco-foto code{
+  background:#fff;border:1px solid var(--piedra-borde);border-radius:6px;
+  padding:3px 9px;font-size:13px;color:var(--teja);
+}
+
+/* Entorno */
+.entorno{display:grid;grid-template-columns:.95fr 1.05fr;gap:60px;align-items:center}
+.entorno .marco{border-radius:18px;overflow:hidden;box-shadow:-14px 14px 0 var(--oliva);order:2}
+.entorno .marco img,.entorno .marco .hueco-foto{aspect-ratio:4/3;width:100%;object-fit:cover}
+@media(max-width:860px){.entorno{grid-template-columns:1fr;gap:36px}.entorno .marco{order:0}}
+
+/* Opiniones */
+.opiniones{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;margin-top:44px}
+.opinion{
+  background:#fff;border:1px solid var(--piedra-borde);border-radius:16px;padding:28px;
+  display:flex;flex-direction:column;gap:14px;
+}
+.opinion .estrellas{color:var(--teja);letter-spacing:3px;font-size:15px}
+.opinion p{font-size:15.5px;font-style:italic}
+.opinion .autor{font-weight:700;margin-top:auto}
+@media(max-width:860px){.opiniones{grid-template-columns:1fr}}
+
+/* ---------- Disponibilidad / Calendario ---------- */
+.disponibilidad{text-align:center}
+.disponibilidad .ojal{text-align:center}
+.disponibilidad .subtitulo{max-width:560px;margin:0 auto 36px}
+.plataformas{
+  display:flex;justify-content:center;gap:20px;flex-wrap:wrap;margin-bottom:44px;
+}
+.plataformas .boton{font-size:17px;padding:16px 36px}
+.calendario-wrap{
+  border-radius:20px;overflow:hidden;
+  border:1px solid var(--piedra-borde);
+  max-width:900px;margin:0 auto;
+  box-shadow:0 8px 32px rgba(0,0,0,.1);
+}
+.calendario-wrap iframe{display:block;width:100%;height:520px;border:none}
+.calendario-ayuda{
+  margin-top:20px;font-size:14px;color:#7a7361;
+  background:var(--piedra);border-radius:12px;padding:16px 22px;
+  max-width:700px;margin:20px auto 0;text-align:left;
+}
+.calendario-ayuda strong{color:var(--tinta)}
+
+/* Reserva CTA */
+.reserva{
+  background:var(--oliva-oscuro);color:#fff;text-align:center;
+  border-radius:24px;padding:70px 30px;margin:0 24px;
+}
+.reserva h2{font-size:clamp(28px,4vw,42px);margin-bottom:14px}
+.reserva p{max-width:520px;margin:0 auto 28px;color:#e6e9dd}
+.reserva .botones-cta{display:flex;justify-content:center;gap:14px;flex-wrap:wrap}
+
+/* Pie */
+footer{background:var(--tinta);color:#d9d6cc;padding:60px 0 30px;margin-top:90px}
+footer .columnas{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:40px}
+footer h3{color:#fff;font-size:19px;margin-bottom:14px}
+footer ul{list-style:none;display:flex;flex-direction:column;gap:8px}
+footer a{color:#d9d6cc;text-decoration:none}
+footer a:hover{color:#fff;text-decoration:underline}
+footer .legal{
+  border-top:1px solid #44483d;margin-top:44px;padding-top:22px;
+  font-size:13.5px;color:#a8a496;text-align:center;
+}
+@media(max-width:760px){footer .columnas{grid-template-columns:1fr}}
+
+/* Botón flotante WhatsApp */
+.whatsapp-float{
+  position:fixed;bottom:28px;right:28px;z-index:200;
+  width:58px;height:58px;border-radius:50%;
+  background:#25d366;color:#fff;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 4px 18px rgba(0,0,0,.25);
+  text-decoration:none;font-size:26px;
+  transition:transform .2s,box-shadow .2s;
+}
+.whatsapp-float:hover{transform:scale(1.1);box-shadow:0 6px 24px rgba(0,0,0,.3)}
+.whatsapp-float svg{width:30px;height:30px;fill:#fff}
+
+/* Visor de fotos (lightbox) */
+.visor{
+  position:fixed;inset:0;background:rgba(20,22,16,.93);z-index:300;
+  display:none;align-items:center;justify-content:center;padding:30px;
+}
+.visor.abierto{display:flex}
+.visor img{max-width:92vw;max-height:84vh;border-radius:10px}
+.visor .pie-visor{
+  position:absolute;bottom:26px;left:0;right:0;text-align:center;color:#fff;font-weight:700;
+}
+.visor button{
+  position:absolute;background:rgba(255,255,255,.12);border:none;color:#fff;
+  width:48px;height:48px;border-radius:50%;font-size:22px;cursor:pointer;
+  transition:background .2s;
+}
+.visor button:hover{background:rgba(255,255,255,.28)}
+.visor .cerrar{top:22px;right:22px}
+.visor .anterior{left:18px;top:50%;transform:translateY(-50%)}
+.visor .siguiente{right:18px;top:50%;transform:translateY(-50%)}
+</style>
+</head>
+<body>
+
+<!-- ================= CABECERA ================= -->
+<header id="cabecera">
+  <div class="contenedor">
+    <a class="logo" href="#inicio" data-texto="nombre"></a>
+    <nav id="nav-menu" aria-label="Principal">
+      <ul>
+        <li><a href="#casa" onclick="cerrarMenu()">La casa</a></li>
+        <li><a href="#galeria" onclick="cerrarMenu()">Galería</a></li>
+        <li><a href="#entorno" onclick="cerrarMenu()">Entorno</a></li>
+        <li><a href="#disponibilidad" onclick="cerrarMenu()">Disponibilidad</a></li>
+        <li><a href="#opiniones" onclick="cerrarMenu()">Opiniones</a></li>
+        <li><a href="#contacto" onclick="cerrarMenu()">Contacto</a></li>
+      </ul>
+    </nav>
+    <button class="menu-toggle" id="menu-toggle" aria-label="Abrir menú" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</header>
+
+<!-- ================= PORTADA ================= -->
+<section class="hero" id="inicio" style="padding:0">
+  <div class="fondo" id="foto-portada"></div>
+  <div class="contenedor contenido">
+    <p class="ojal" data-texto="lema"></p>
+    <h1 data-texto="nombre"></h1>
+    <p data-texto="descripcionCorta"></p>
+    <div class="botones">
+      <a class="boton" href="#disponibilidad">Consultar disponibilidad</a>
+      <a class="boton secundario" href="#galeria">Ver la casa</a>
+    </div>
+  </div>
+</section>
+
+<!-- ================= LA CASA ================= -->
+<section id="casa">
+  <div class="contenedor sobre">
+    <div class="marco" id="foto-sobre"></div>
+    <div>
+      <p class="ojal">La casa</p>
+      <h2 class="titulo-seccion">Un cortijo para desconectar</h2>
+      <p data-texto="descripcionCorta"></p>
+      <p style="margin-top:14px">Amplios espacios interiores y exteriores, patio, porche y piscina privada. Todo lo necesario para una escapada en familia o con amigos.</p>
+      <span class="capacidad" data-texto="capacidad"></span>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SERVICIOS ================= -->
+<section class="fondo-piedra">
+  <div class="contenedor">
+    <p class="ojal">Comodidades</p>
+    <h2 class="titulo-seccion">Todo tipo de prestaciones</h2>
+    <p style="max-width:640px">Tradición y confort: la casa conserva su encanto original pero está equipada con todas las comodidades para tu estancia.</p>
+    <div class="servicios" id="lista-servicios"></div>
+  </div>
+</section>
+
+<!-- ================= GALERÍA ================= -->
+<section id="galeria">
+  <div class="contenedor">
+    <p class="ojal">Galería</p>
+    <h2 class="titulo-seccion">Conoce cada rincón</h2>
+    <p style="max-width:640px">Haz clic en cualquier foto para verla a tamaño completo.</p>
+    <div class="galeria" id="lista-galeria"></div>
+  </div>
+</section>
+
+<!-- ================= ENTORNO ================= -->
+<section class="fondo-piedra" id="entorno">
+  <div class="contenedor entorno">
+    <div>
+      <p class="ojal">El entorno</p>
+      <h2 class="titulo-seccion">Naturaleza a la puerta de casa</h2>
+      <p>Rutas de senderismo y ciclismo, pueblos blancos con siglos de historia y una gastronomía que merece el viaje. Si vienes con niños, no faltan actividades para toda la familia.</p>
+      <p style="margin-top:14px">Pregúntanos al llegar: te recomendaremos los mejores planes según la época del año.</p>
+    </div>
+    <div class="marco" id="foto-entorno"></div>
+  </div>
+</section>
+
+<!-- ================= DISPONIBILIDAD ================= -->
+<section id="disponibilidad">
+  <div class="contenedor disponibilidad">
+    <p class="ojal">Disponibilidad</p>
+    <h2 class="titulo-seccion">Comprueba fechas y reserva</h2>
+    <p class="subtitulo">Consulta el calendario de disponibilidad y reserva directamente en Airbnb o contáctanos para una reserva directa.</p>
+    <div class="plataformas" id="plataformas-reserva"></div>
+    <div id="calendario-container"></div>
+  </div>
+</section>
+
+<!-- ================= OPINIONES ================= -->
+<section id="opiniones">
+  <div class="contenedor">
+    <p class="ojal">Opiniones</p>
+    <h2 class="titulo-seccion">Lo que dicen nuestros huéspedes</h2>
+    <div class="opiniones" id="lista-opiniones"></div>
+    <p style="margin-top:30px">¿Has estado en nuestra casa? <a id="enlace-resenas" href="#" target="_blank" rel="noopener" style="color:var(--teja);font-weight:700">Comparte tu experiencia</a></p>
+  </div>
+</section>
+
+<!-- ================= RESERVA CTA ================= -->
+<div class="contenedor" style="padding:0" id="contacto">
+  <div class="reserva">
+    <p class="ojal" style="color:#f3d9b0">¿Listo para reservar?</p>
+    <h2>Realiza tu reserva</h2>
+    <p>Escríbenos o llámanos y te confirmaremos las fechas disponibles en el día.</p>
+    <div class="botones-cta" id="botones-cta"></div>
+  </div>
+</div>
+
+<!-- ================= PIE ================= -->
+<footer>
+  <div class="contenedor columnas">
+    <div>
+      <h3 data-texto="nombre"></h3>
+      <p data-texto="lema" style="margin-bottom:14px"></p>
+      <p style="font-size:14px" data-texto="licencia"></p>
+    </div>
+    <div>
+      <h3>Contacto</h3>
+      <ul>
+        <li><a id="pie-mapa" href="#" target="_blank" rel="noopener" data-texto="direccion"></a></li>
+        <li><a id="pie-telefono" href="#" data-texto="telefono"></a></li>
+        <li><a id="pie-email" href="#" data-texto="email"></a></li>
+      </ul>
+    </div>
+    <div>
+      <h3>Secciones</h3>
+      <ul>
+        <li><a href="#casa">La casa</a></li>
+        <li><a href="#galeria">Galería</a></li>
+        <li><a href="#entorno">Entorno</a></li>
+        <li><a href="#disponibilidad">Disponibilidad</a></li>
+        <li><a href="#opiniones">Opiniones</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="contenedor legal">
+    <p>© <span id="anio"></span> · <span data-texto="nombre"></span> · Todos los derechos reservados</p>
+  </div>
+</footer>
+
+<!-- Botón flotante WhatsApp -->
+<a class="whatsapp-float" id="wa-float" href="#" target="_blank" rel="noopener" aria-label="Contactar por WhatsApp">
+  <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+</a>
+
+<!-- Visor de fotos -->
+<div class="visor" id="visor" role="dialog" aria-modal="true" aria-label="Visor de fotos">
+  <button class="cerrar" aria-label="Cerrar">✕</button>
+  <button class="anterior" aria-label="Foto anterior">‹</button>
+  <img id="visor-img" src="" alt="">
+  <button class="siguiente" aria-label="Foto siguiente">›</button>
+  <p class="pie-visor" id="visor-pie"></p>
+</div>
+
+<script>
+/* ============================================================
+   A partir de aquí no hace falta tocar nada.
+   Todo se rellena automáticamente desde CONFIG.
+   ============================================================ */
+
+// Textos
+document.querySelectorAll("[data-texto]").forEach(el => {
+  el.textContent = CONFIG[el.dataset.texto] || "";
+});
+document.title = CONFIG.nombre + " — " + CONFIG.lema;
+document.getElementById("anio").textContent = new Date().getFullYear();
+document.getElementById("pie-telefono").href = "tel:" + CONFIG.telefono.replace(/\s/g,"");
+document.getElementById("pie-email").href = "mailto:" + CONFIG.email;
+document.getElementById("pie-mapa").href = CONFIG.enlaceMapa;
+document.getElementById("enlace-resenas").href = CONFIG.enlaceResenas;
+
+// WhatsApp flotante
+const waFloat = document.getElementById("wa-float");
+if(CONFIG.whatsapp){
+  waFloat.href = "https://wa.me/" + CONFIG.whatsapp + "?text=" + encodeURIComponent("Hola, me gustaría consultar la disponibilidad de " + CONFIG.nombre);
+} else {
+  waFloat.style.display = "none";
+}
+
+// Foto helper
+function crearFoto(foto,alt){
+  const img = new Image();
+  img.src = foto.src;
+  img.alt = alt || foto.alt || foto.titulo || "";
+  img.loading = "lazy";
+  img.onerror = () => {
+    const hueco = document.createElement("div");
+    hueco.className = "hueco-foto";
+    hueco.innerHTML = "<strong>Falta esta foto</strong><span>Guarda tu imagen como:</span><code>" + foto.src + "</code>";
+    img.replaceWith(hueco);
+  };
+  return img;
+}
+
+// Fotos principales
+document.getElementById("foto-portada").append(crearFoto(CONFIG.fotoPortada));
+document.getElementById("foto-sobre").append(crearFoto(CONFIG.fotoSobre));
+document.getElementById("foto-entorno").append(crearFoto(CONFIG.fotoEntorno));
+
+// Servicios
+const cajaServicios = document.getElementById("lista-servicios");
+CONFIG.servicios.forEach(s => {
+  const div = document.createElement("div");
+  div.className = "servicio";
+  div.innerHTML = `<div class="icono">${s.icono}</div><h3>${s.titulo}</h3><p>${s.texto}</p>`;
+  cajaServicios.append(div);
+});
+
+// Opiniones
+const cajaOpiniones = document.getElementById("lista-opiniones");
+CONFIG.opiniones.forEach(o => {
+  const div = document.createElement("div");
+  div.className = "opinion";
+  div.innerHTML = `<div class="estrellas">★★★★★</div><p>"${o.texto}"</p><div class="autor">${o.autor}</div>`;
+  cajaOpiniones.append(div);
+});
+
+// Plataformas de reserva (Disponibilidad)
+const cajaPlataformas = document.getElementById("plataformas-reserva");
+if(CONFIG.enlaceAirbnb){
+  const a = document.createElement("a");
+  a.className = "boton airbnb";
+  a.href = CONFIG.enlaceAirbnb;
+  a.target = "_blank";
+  a.rel = "noopener";
+  a.innerHTML = `<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M12 .5c-.825 0-1.55.637-2.338 1.75C8.444 3.67 7.2 6.1 6.225 8.5 5.5 10.2 5 11.7 5 12.75c0 3.45 3.15 6.25 7 6.25s7-2.8 7-6.25c0-1.05-.5-2.55-1.225-4.25C16.8 6.1 15.556 3.67 14.338 2.25 13.55 1.137 12.825.5 12 .5zm0 1.5c.3 0 .75.35 1.35 1.1 1.125 1.325 2.3 3.65 3.225 5.9.7 1.65 1.175 3.05 1.175 3.75 0 2.65-2.575 4.75-5.75 4.75S6.25 15.4 6.25 12.75c0-.7.475-2.1 1.175-3.75.925-2.25 2.1-4.575 3.225-5.9.6-.75 1.05-1.1 1.35-1.1z"/></svg> Ver en Airbnb`;
+  cajaPlataformas.append(a);
+}
+if(CONFIG.enlaceBooking){
+  const a = document.createElement("a");
+  a.className = "boton";
+  a.href = CONFIG.enlaceBooking;
+  a.target = "_blank";
+  a.rel = "noopener";
+  a.textContent = "Ver en Booking.com";
+  cajaPlataformas.append(a);
+}
+// Contacto directo
+const aTel = document.createElement("a");
+aTel.className = "boton secundario";
+aTel.style.background = "var(--oliva)";
+aTel.href = "tel:" + CONFIG.telefono.replace(/\s/g,"");
+aTel.textContent = "Llamar directamente";
+cajaPlataformas.append(aTel);
+
+// Calendario iCal embed
+const calContainer = document.getElementById("calendario-container");
+if(CONFIG.calendarioSrc){
+  const wrap = document.createElement("div");
+  wrap.className = "calendario-wrap";
+  const iframe = document.createElement("iframe");
+  iframe.src = CONFIG.calendarioSrc;
+  iframe.title = "Calendario de disponibilidad";
+  iframe.setAttribute("loading","lazy");
+  wrap.append(iframe);
+  calContainer.append(wrap);
+} else {
+  const ayuda = document.createElement("div");
+  ayuda.className = "calendario-ayuda";
+  ayuda.innerHTML = `<strong>¿Cómo añadir el calendario de Airbnb?</strong><br>
+    1. En Airbnb → Calendario → Disponibilidad → <em>Sincronizar calendarios</em> → exporta el enlace iCal.<br>
+    2. Importa ese enlace en un <strong>Google Calendar público</strong> (calendar.google.com).<br>
+    3. En Ajustes del calendario → Integrar → copia el <strong>src del iframe</strong> y pégalo en <code>CONFIG.calendarioSrc</code> de este archivo.`;
+  calContainer.append(ayuda);
+}
+
+// Botones CTA footer
+const cajaCTA = document.getElementById("botones-cta");
+if(CONFIG.enlaceAirbnb){
+  const a = document.createElement("a");
+  a.className = "boton airbnb";
+  a.href = CONFIG.enlaceAirbnb;
+  a.target = "_blank";
+  a.rel = "noopener";
+  a.textContent = "Reservar en Airbnb";
+  cajaCTA.append(a);
+}
+if(CONFIG.whatsapp){
+  const a = document.createElement("a");
+  a.className = "boton whatsapp";
+  a.href = "https://wa.me/" + CONFIG.whatsapp + "?text=" + encodeURIComponent("Hola, me gustaría reservar " + CONFIG.nombre);
+  a.target = "_blank";
+  a.rel = "noopener";
+  a.textContent = "WhatsApp";
+  cajaCTA.append(a);
+}
+const aLlamar = document.createElement("a");
+aLlamar.className = "boton secundario";
+aLlamar.href = "tel:" + CONFIG.telefono.replace(/\s/g,"");
+aLlamar.textContent = "Llamar";
+cajaCTA.append(aLlamar);
+
+// Galería + visor
+const cajaGaleria = document.getElementById("lista-galeria");
+const visor = document.getElementById("visor");
+const visorImg = document.getElementById("visor-img");
+const visorPie = document.getElementById("visor-pie");
+let fotoActual = 0;
+
+CONFIG.galeria.forEach((foto,i) => {
+  const fig = document.createElement("figure");
+  fig.tabIndex = 0;
+  fig.setAttribute("role","button");
+  fig.setAttribute("aria-label","Ampliar foto: " + (foto.titulo || ""));
+  fig.append(crearFoto(foto));
+  if(foto.titulo){
+    const cap = document.createElement("figcaption");
+    cap.textContent = foto.titulo;
+    fig.append(cap);
+  }
+  const abrir = () => { fotoActual = i; mostrarFoto(); visor.classList.add("abierto"); };
+  fig.addEventListener("click",abrir);
+  fig.addEventListener("keydown",e => { if(e.key==="Enter"||e.key===" "){ e.preventDefault(); abrir(); } });
+  cajaGaleria.append(fig);
+});
+
+function mostrarFoto(){
+  const f = CONFIG.galeria[fotoActual];
+  visorImg.src = f.src;
+  visorImg.alt = f.titulo || "";
+  visorPie.textContent = (f.titulo || "") + "  ·  " + (fotoActual+1) + " / " + CONFIG.galeria.length;
+}
+function moverFoto(paso){
+  fotoActual = (fotoActual + paso + CONFIG.galeria.length) % CONFIG.galeria.length;
+  mostrarFoto();
+}
+visor.querySelector(".cerrar").addEventListener("click",() => visor.classList.remove("abierto"));
+visor.querySelector(".anterior").addEventListener("click",() => moverFoto(-1));
+visor.querySelector(".siguiente").addEventListener("click",() => moverFoto(1));
+visor.addEventListener("click",e => { if(e.target===visor) visor.classList.remove("abierto"); });
+document.addEventListener("keydown",e => {
+  if(!visor.classList.contains("abierto")) return;
+  if(e.key==="Escape") visor.classList.remove("abierto");
+  if(e.key==="ArrowLeft") moverFoto(-1);
+  if(e.key==="ArrowRight") moverFoto(1);
+});
+
+// Header scroll
+const cabecera = document.getElementById("cabecera");
+const onScroll = () => cabecera.classList.toggle("scrolled", window.scrollY > 40);
+window.addEventListener("scroll",onScroll,{passive:true});
+onScroll();
+
+// Menú móvil
+const toggle = document.getElementById("menu-toggle");
+const navMenu = document.getElementById("nav-menu");
+toggle.addEventListener("click",() => {
+  const abierto = navMenu.classList.toggle("abierta");
+  toggle.classList.toggle("abierto",abierto);
+  toggle.setAttribute("aria-expanded",abierto);
+  document.body.style.overflow = abierto ? "hidden" : "";
+});
+function cerrarMenu(){
+  navMenu.classList.remove("abierta");
+  toggle.classList.remove("abierto");
+  toggle.setAttribute("aria-expanded","false");
+  document.body.style.overflow = "";
+}
+</script>
+</body>
+</html>
