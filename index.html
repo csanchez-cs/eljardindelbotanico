@@ -514,7 +514,7 @@ footer .legal{
 <div class="visor" id="visor" role="dialog" aria-modal="true" aria-label="Visor de fotos">
   <button class="cerrar" aria-label="Cerrar">✕</button>
   <button class="anterior" aria-label="Foto anterior">‹</button>
-  <img id="visor-img" src="" alt="">
+  <img id="visor-img" alt="" style="display:none">
   <button class="siguiente" aria-label="Foto siguiente">›</button>
   <p class="pie-visor" id="visor-pie"></p>
 </div>
@@ -553,7 +553,13 @@ function crearFoto(foto,alt){
   img.onerror = () => {
     const hueco = document.createElement("div");
     hueco.className = "hueco-foto";
-    hueco.innerHTML = "<strong>Falta esta foto</strong><span>Guarda tu imagen como:</span><code>" + foto.src + "</code>";
+    const titulo = document.createElement("strong");
+    titulo.textContent = "Falta esta foto";
+    const aviso = document.createElement("span");
+    aviso.textContent = "Guarda tu imagen como:";
+    const ruta = document.createElement("code");
+    ruta.textContent = foto.src;
+    hueco.append(titulo, aviso, ruta);
     img.replaceWith(hueco);
   };
   return img;
@@ -569,7 +575,14 @@ const cajaServicios = document.getElementById("lista-servicios");
 CONFIG.servicios.forEach(s => {
   const div = document.createElement("div");
   div.className = "servicio";
-  div.innerHTML = `<div class="icono">${s.icono}</div><h3>${s.titulo}</h3><p>${s.texto}</p>`;
+  const icono = document.createElement("div");
+  icono.className = "icono";
+  icono.textContent = s.icono;
+  const h3 = document.createElement("h3");
+  h3.textContent = s.titulo;
+  const p = document.createElement("p");
+  p.textContent = s.texto;
+  div.append(icono, h3, p);
   cajaServicios.append(div);
 });
 
@@ -578,7 +591,15 @@ const cajaOpiniones = document.getElementById("lista-opiniones");
 CONFIG.opiniones.forEach(o => {
   const div = document.createElement("div");
   div.className = "opinion";
-  div.innerHTML = `<div class="estrellas">★★★★★</div><p>"${o.texto}"</p><div class="autor">${o.autor}</div>`;
+  const estrellas = document.createElement("div");
+  estrellas.className = "estrellas";
+  estrellas.textContent = "★★★★★";
+  const p = document.createElement("p");
+  p.textContent = '"' + o.texto + '"';
+  const autor = document.createElement("div");
+  autor.className = "autor";
+  autor.textContent = o.autor;
+  div.append(estrellas, p, autor);
   cajaOpiniones.append(div);
 });
 
@@ -604,8 +625,7 @@ if(CONFIG.enlaceBooking){
 }
 // Contacto directo
 const aTel = document.createElement("a");
-aTel.className = "boton secundario";
-aTel.style.background = "var(--oliva)";
+aTel.className = "boton";
 aTel.href = "tel:" + CONFIG.telefono.replace(/\s/g,"");
 aTel.textContent = "Llamar directamente";
 cajaPlataformas.append(aTel);
@@ -683,6 +703,7 @@ CONFIG.galeria.forEach((foto,i) => {
 
 function mostrarFoto(){
   const f = CONFIG.galeria[fotoActual];
+  visorImg.style.display = "";
   visorImg.src = f.src;
   visorImg.alt = f.titulo || "";
   visorPie.textContent = (f.titulo || "") + "  ·  " + (fotoActual+1) + " / " + CONFIG.galeria.length;
