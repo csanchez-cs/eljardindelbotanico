@@ -141,7 +141,7 @@ const CONFIG = {
      ════════════════════════════════════════════════════════════ */
   disponibilidadEtiqueta: "Disponibilidad",
   disponibilidadTitulo: "Comprueba fechas y reserva",
-  disponibilidadIntro: "Consulta el calendario de disponibilidad y reserva directamente en Airbnb o contáctanos para una reserva directa.",
+  disponibilidadIntro: "La forma más rápida de reservar es contactarnos directamente por teléfono o WhatsApp: te confirmamos las fechas en el día. También puedes reservar a través de Airbnb o Booking.",
   /* Deja vacío ("") los enlaces que no uses. */
   enlaceAirbnb:  "https://www.airbnb.es/rooms/603506462080632274",
   enlaceBooking: "https://www.booking.com/hotel/es/el-jardin-del-botanico.es.html",
@@ -188,7 +188,6 @@ const CONFIG = {
   --teja:#b5562f;
   --piedra:#e9e3d3;
   --piedra-borde:#d8cfb9;
-  --airbnb:#ff5a5f;
   --header-h:74px;
   --sombra-s:0 2px 8px rgba(43,47,38,.06),0 8px 24px rgba(43,47,38,.06);
   --sombra-m:0 6px 16px rgba(43,47,38,.08),0 18px 40px rgba(43,47,38,.10);
@@ -215,7 +214,7 @@ body{
 h1,h2,h3{font-family:"Fraunces",Georgia,serif;font-weight:500;line-height:1.12;letter-spacing:-.015em}
 img{display:block;max-width:100%}
 a{color:inherit}
-.contenedor{max-width:1160px;margin:0 auto;padding:0 24px}
+.contenedor{max-width:1220px;margin:0 auto;padding:0 24px}
 .ojal{
   font-size:13px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;
   color:var(--teja);margin-bottom:16px;display:flex;align-items:center;gap:10px;
@@ -235,10 +234,14 @@ a{color:inherit}
 .boton:active{transform:translateY(-1px)}
 .boton.secundario{background:rgba(255,255,255,.08);color:#fff;border:1.5px solid rgba(255,255,255,.75);box-shadow:none;backdrop-filter:blur(4px)}
 .boton.secundario:hover{background:rgba(255,255,255,.18);box-shadow:none}
-.boton.airbnb{background:var(--airbnb);box-shadow:0 6px 18px rgba(255,90,95,.34)}
-.boton.airbnb:hover{background:#e04448}
 .boton.whatsapp{background:#25d366;box-shadow:0 6px 18px rgba(37,211,102,.34)}
 .boton.whatsapp:hover{background:#1da851}
+/* Botón discreto para plataformas externas (Airbnb, Booking) sobre fondo claro */
+.boton.plataforma{background:#fff;color:var(--tinta);border:1.5px solid var(--piedra-borde);box-shadow:var(--sombra-s)}
+.boton.plataforma:hover{background:#f4efe2;border-color:#c9bfa4;box-shadow:var(--sombra-m)}
+/* Botón claro para destacar sobre el fondo oscuro del bloque de reserva */
+.boton.claro{background:#fff;color:var(--oliva-oscuro);box-shadow:0 6px 18px rgba(0,0,0,.2)}
+.boton.claro:hover{background:#f3d9b0;color:var(--oliva-oscuro)}
 :focus-visible{outline:3px solid var(--teja);outline-offset:3px;border-radius:4px}
 
 /* Animación de aparición al hacer scroll */
@@ -354,7 +357,7 @@ section{padding:100px 0}
 .titulo-seccion{font-size:clamp(32px,4.4vw,50px);margin-bottom:18px}
 
 /* Sobre la casa */
-.sobre{display:grid;grid-template-columns:1.05fr .95fr;gap:64px;align-items:center}
+.sobre{display:grid;grid-template-columns:1.2fr .8fr;gap:52px;align-items:center}
 .sobre .marco{border-radius:var(--radio);overflow:hidden;box-shadow:var(--sombra-l);position:relative}
 .sobre .marco::after{content:"";position:absolute;inset:0;border-radius:var(--radio);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
 .sobre .marco img,.sobre .marco .hueco-foto{aspect-ratio:4/3;width:100%;object-fit:cover;transition:transform .8s cubic-bezier(.2,.8,.2,1)}
@@ -384,8 +387,8 @@ section{padding:100px 0}
 @media(max-width:860px){.servicios{grid-template-columns:1fr 1fr}}
 @media(max-width:560px){.servicios{grid-template-columns:1fr}}
 
-/* Galería tipo masonry */
-.galeria{columns:3;column-gap:18px;margin-top:48px}
+/* Galería tipo masonry (2 columnas anchas para que las fotos se vean grandes) */
+.galeria{columns:2;column-gap:22px;margin-top:48px}
 .galeria figure{
   position:relative;border-radius:18px;overflow:hidden;cursor:pointer;
   background:var(--piedra);border:none;padding:0;margin:0 0 18px;
@@ -401,8 +404,7 @@ section{padding:100px 0}
   pointer-events:none;opacity:0;transform:translateY(8px);transition:opacity .3s,transform .3s;
 }
 .galeria figure:hover figcaption,.galeria figure:focus-visible figcaption{opacity:1;transform:none}
-@media(max-width:860px){.galeria{columns:2}}
-@media(max-width:560px){.galeria{columns:1}}
+@media(max-width:640px){.galeria{columns:1}}
 
 /* Hueco para fotos que faltan */
 .hueco-foto{
@@ -417,7 +419,7 @@ section{padding:100px 0}
 }
 
 /* Entorno */
-.entorno{display:grid;grid-template-columns:.95fr 1.05fr;gap:64px;align-items:center}
+.entorno{display:grid;grid-template-columns:.8fr 1.2fr;gap:52px;align-items:center}
 .entorno .marco{border-radius:var(--radio);overflow:hidden;box-shadow:var(--sombra-l);order:2;position:relative}
 .entorno .marco::after{content:"";position:absolute;inset:0;border-radius:var(--radio);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
 .entorno .marco img,.entorno .marco .hueco-foto{aspect-ratio:4/3;width:100%;object-fit:cover;transition:transform .8s cubic-bezier(.2,.8,.2,1)}
@@ -811,31 +813,40 @@ CONFIG.opiniones.forEach((o,i) => {
 });
 
 // Plataformas de reserva (Disponibilidad)
+// La reserva directa (WhatsApp y teléfono) va primero; Airbnb y Booking después, en estilo discreto.
 const cajaPlataformas = document.getElementById("plataformas-reserva");
+if(CONFIG.whatsapp){
+  const a = document.createElement("a");
+  a.className = "boton whatsapp";
+  a.href = "https://wa.me/" + CONFIG.whatsapp + "?text=" + encodeURIComponent("Hola, me gustaría consultar la disponibilidad de " + CONFIG.nombre);
+  a.target = "_blank";
+  a.rel = "noopener";
+  a.innerHTML = `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg> Reservar por WhatsApp`;
+  cajaPlataformas.append(a);
+}
+const aTel = document.createElement("a");
+aTel.className = "boton";
+aTel.href = "tel:" + CONFIG.telefono.replace(/\s/g,"");
+aTel.textContent = "Llamar directamente";
+cajaPlataformas.append(aTel);
 if(CONFIG.enlaceAirbnb){
   const a = document.createElement("a");
-  a.className = "boton airbnb";
+  a.className = "boton plataforma";
   a.href = CONFIG.enlaceAirbnb;
   a.target = "_blank";
   a.rel = "noopener";
-  a.innerHTML = `<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M12 .5c-.825 0-1.55.637-2.338 1.75C8.444 3.67 7.2 6.1 6.225 8.5 5.5 10.2 5 11.7 5 12.75c0 3.45 3.15 6.25 7 6.25s7-2.8 7-6.25c0-1.05-.5-2.55-1.225-4.25C16.8 6.1 15.556 3.67 14.338 2.25 13.55 1.137 12.825.5 12 .5zm0 1.5c.3 0 .75.35 1.35 1.1 1.125 1.325 2.3 3.65 3.225 5.9.7 1.65 1.175 3.05 1.175 3.75 0 2.65-2.575 4.75-5.75 4.75S6.25 15.4 6.25 12.75c0-.7.475-2.1 1.175-3.75.925-2.25 2.1-4.575 3.225-5.9.6-.75 1.05-1.1 1.35-1.1z"/></svg> Ver en Airbnb`;
+  a.textContent = "Ver en Airbnb";
   cajaPlataformas.append(a);
 }
 if(CONFIG.enlaceBooking){
   const a = document.createElement("a");
-  a.className = "boton";
+  a.className = "boton plataforma";
   a.href = CONFIG.enlaceBooking;
   a.target = "_blank";
   a.rel = "noopener";
   a.textContent = "Ver en Booking.com";
   cajaPlataformas.append(a);
 }
-// Contacto directo
-const aTel = document.createElement("a");
-aTel.className = "boton";
-aTel.href = "tel:" + CONFIG.telefono.replace(/\s/g,"");
-aTel.textContent = "Llamar directamente";
-cajaPlataformas.append(aTel);
 
 // Calendario iCal embed
 const calContainer = document.getElementById("calendario-container");
@@ -858,31 +869,31 @@ if(CONFIG.calendarioSrc){
   calContainer.append(ayuda);
 }
 
-// Botones CTA footer
+// Botones CTA footer: contacto directo primero, Airbnb como alternativa discreta
 const cajaCTA = document.getElementById("botones-cta");
-if(CONFIG.enlaceAirbnb){
-  const a = document.createElement("a");
-  a.className = "boton airbnb";
-  a.href = CONFIG.enlaceAirbnb;
-  a.target = "_blank";
-  a.rel = "noopener";
-  a.textContent = "Reservar en Airbnb";
-  cajaCTA.append(a);
-}
 if(CONFIG.whatsapp){
   const a = document.createElement("a");
   a.className = "boton whatsapp";
   a.href = "https://wa.me/" + CONFIG.whatsapp + "?text=" + encodeURIComponent("Hola, me gustaría reservar " + CONFIG.nombre);
   a.target = "_blank";
   a.rel = "noopener";
-  a.textContent = "WhatsApp";
+  a.textContent = "Reservar por WhatsApp";
   cajaCTA.append(a);
 }
 const aLlamar = document.createElement("a");
-aLlamar.className = "boton secundario";
+aLlamar.className = "boton claro";
 aLlamar.href = "tel:" + CONFIG.telefono.replace(/\s/g,"");
-aLlamar.textContent = "Llamar";
+aLlamar.textContent = "Llamar: " + CONFIG.telefono;
 cajaCTA.append(aLlamar);
+if(CONFIG.enlaceAirbnb){
+  const a = document.createElement("a");
+  a.className = "boton secundario";
+  a.href = CONFIG.enlaceAirbnb;
+  a.target = "_blank";
+  a.rel = "noopener";
+  a.textContent = "También en Airbnb";
+  cajaCTA.append(a);
+}
 
 // Galería + visor
 const cajaGaleria = document.getElementById("lista-galeria");
