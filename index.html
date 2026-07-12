@@ -10,36 +10,43 @@
 <meta property="og:type" content="website">
 
 <!-- ============================================================
-     CÓMO CAMBIAR LAS FOTOS Y LOS TEXTOS (lee esto primero)
+     CÓMO CAMBIAR LOS TEXTOS Y LAS FOTOS (lee esto primero)
      ============================================================
-     1. Crea una carpeta llamada "fotos" junto a este archivo.
-     2. Guarda ahí tus imágenes con los nombres que aparecen en
-        el bloque CONFIG de abajo (o cambia los nombres en CONFIG
-        para que coincidan con tus archivos).
-     3. Para AÑADIR una foto a la galería: añade una línea nueva
+     TEXTOS
+     1. TODOS los textos de la web están en el bloque CONFIG de
+        abajo, agrupados por secciones y en el MISMO ORDEN en que
+        aparecen en la página: PORTADA, CIFRAS, LA CASA,
+        COMODIDADES, GALERÍA, ENTORNO, DISPONIBILIDAD, OPINIONES
+        y RESERVA.
+     2. Busca el rótulo de la sección y edita el texto entre
+        comillas. No borres las comillas ni las comas del final.
+     3. La descripción de la PORTADA ("descripcionPortada") y el
+        texto de la sección LA CASA ("casaTexto1") son
+        INDEPENDIENTES: puedes cambiar uno sin afectar al otro.
+     4. El texto que muestra Google en los resultados de búsqueda
+        se edita arriba del todo, en <meta name="description">.
+     FOTOS
+     5. Guarda tus imágenes en la carpeta "imagenes" con los
+        nombres que aparecen en CONFIG (o cambia los nombres en
+        CONFIG para que coincidan con tus archivos).
+     6. Para AÑADIR una foto a la galería: añade una línea nueva
         dentro de "galeria" copiando el formato de las demás.
-     4. Para QUITAR una foto: borra su línea de "galeria".
-     5. Para CAMBIAR una foto: sustituye el archivo en la carpeta
-        "fotos" manteniendo el mismo nombre. No hace falta tocar
-        nada más.
-     6. Los textos (nombre de la casa, teléfono, descripciones...)
-        también se cambian en CONFIG.
-     7. AIRBNB / DISPONIBILIDAD:
-        - Pon la URL de tu anuncio de Airbnb en "enlaceAirbnb".
-        - (Opcional) Para mostrar un calendario de disponibilidad,
-          crea un Google Calendar público, importa el iCal de
-          Airbnb y pega el src del iframe en "calendarioSrc".
-          Deja vacío ("") para ocultarlo.
+        Para QUITAR una foto: borra su línea.
+     AIRBNB / DISPONIBILIDAD
+     7. Pon la URL de tu anuncio de Airbnb en "enlaceAirbnb".
+        (Opcional) Para mostrar un calendario de disponibilidad,
+        crea un Google Calendar público, importa el iCal de
+        Airbnb y pega el src del iframe en "calendarioSrc".
+        Deja vacío ("") para ocultarlo.
      ============================================================ -->
 
 <script>
 const CONFIG = {
 
-  /* ---------- DATOS DE LA CASA (edita libremente) ---------- */
+  /* ════════════════════════════════════════════════════════════
+     1 · DATOS GENERALES (contacto, dirección y licencia)
+     ════════════════════════════════════════════════════════════ */
   nombre: "El Jardín del Botánico",
-  lema: "Villa con jardín de más de 2000 m² en el corazón de Doñana",
-  descripcionCorta: "Hermoso chalet con un espectacular jardín de más de 2000 m² en el pueblo de Hinojos, a escasos metros de un hermoso pinar, en pleno corazón del Parque Natural de Doñana. A 30 minutos de Sevilla, Huelva y la playa de Matalascañas. Con piscina, chimenea, dos grandes terrazas, zona de juegos con billar y diana, barbacoa y wifi. El lugar perfecto para descansar y pasar unas vacaciones con todas las comodidades.",
-  capacidad: "Hasta 11 viajeros · 5 dormitorios · 7 camas · 3 baños",
   telefono: "+34 600 000 000",
   whatsapp: "34600000000",            // Sin el + ni espacios
   email: "reservas@eljardindelbotanico.com",
@@ -48,27 +55,61 @@ const CONFIG = {
   enlaceMapa: "https://maps.google.com/?q=Hinojos,+Huelva",
   enlaceResenas: "https://www.airbnb.es/rooms/603506462080632274#reviews",
 
-  /* ---------- RESERVAS ONLINE ----------
-     Deja vacío ("") los que no uses.                          */
-  enlaceAirbnb:  "https://www.airbnb.es/rooms/603506462080632274",
-  enlaceBooking: "https://www.booking.com/hotel/es/el-jardin-del-botanico.es.html",
+  /* ════════════════════════════════════════════════════════════
+     2 · PORTADA (primera pantalla, sobre la foto grande)
+     ════════════════════════════════════════════════════════════ */
+  lema: "Villa con jardín de más de 2000 m² en el corazón de Doñana",
+  descripcionPortada: "Hermoso chalet con un espectacular jardín de más de 2000 m² en el pueblo de Hinojos, a escasos metros de un hermoso pinar, en pleno corazón del Parque Natural de Doñana. A 30 minutos de Sevilla, Huelva y la playa de Matalascañas. Con piscina, chimenea, dos grandes terrazas, zona de juegos con billar y diana, barbacoa y wifi. El lugar perfecto para descansar y pasar unas vacaciones con todas las comodidades.",
+  botonPortada1: "Consultar disponibilidad",
+  botonPortada2: "Ver la casa",
+  valoracionNota: "4,91",
+  valoracionTexto: "33 evaluaciones",
+  fotoPortada: { src: "imagenes/aerea_1.avif", alt: "Vista aérea de El Jardín del Botánico" },
 
-  /* ---------- CALENDARIO DE DISPONIBILIDAD ----------
-     Para mostrarlo:
-     1. Crea un Google Calendar público (calendar.google.com).
-     2. En Ajustes del calendario → Integrar → copia el src del iframe.
-     3. Pégalo aquí entre comillas.
-     Deja "" para ocultar la sección.                          */
-  calendarioSrc: "",
+  /* ════════════════════════════════════════════════════════════
+     3 · CIFRAS DESTACADAS (banda verde bajo la portada)
+     ════════════════════════════════════════════════════════════ */
+  cifras: [
+    { num: "11",       texto: "Viajeros" },
+    { num: "5",        texto: "Dormitorios" },
+    { num: "+2000 m²", texto: "de jardín" },
+    { num: "4,91★",    texto: "Valoración en Airbnb" },
+  ],
 
-  /* ---------- FOTOS PRINCIPALES ---------- */
-  fotoPortada: { src: "imagenes/aerea_1.avif",         alt: "Vista aérea de El Jardín del Botánico" },
-  fotoSobre:   { src: "imagenes/porche_delantero_1.avif", alt: "Porche delantero de la villa" },
-  fotoEntorno: { src: "imagenes/jardin_trasero.avif",  alt: "Jardín trasero con pinar al fondo" },
+  /* ════════════════════════════════════════════════════════════
+     4 · SECCIÓN «LA CASA»
+     Su texto ("casaTexto1") es independiente del de la portada.
+     ════════════════════════════════════════════════════════════ */
+  casaEtiqueta: "La casa",
+  casaTitulo: "Una villa para desconectar en Doñana",
+  casaTexto1: "Hermoso chalet con un espectacular jardín de más de 2000 m² en el pueblo de Hinojos, a escasos metros de un hermoso pinar, en pleno corazón del Parque Natural de Doñana. A 30 minutos de Sevilla, Huelva y la playa de Matalascañas. Con piscina, chimenea, dos grandes terrazas, zona de juegos con billar y diana, barbacoa y wifi. El lugar perfecto para descansar y pasar unas vacaciones con todas las comodidades.",
+  casaTexto2: "Casa de una sola planta, zona de trabajo con wifi y todo lo necesario para una escapada en familia o con amigos: cuna y trona disponibles, lavadora, plancha y ropa de cama y toallas de algodón.",
+  capacidad: "Hasta 11 viajeros · 5 dormitorios · 7 camas · 3 baños",
+  fotoCasa: { src: "imagenes/porche_delantero_1.avif", alt: "Porche delantero de la villa" },
 
-  /* ---------- GALERÍA ----------
+  /* ════════════════════════════════════════════════════════════
+     5 · SECCIÓN «COMODIDADES» (añade o quita líneas en la lista)
+     ════════════════════════════════════════════════════════════ */
+  serviciosEtiqueta: "Comodidades",
+  serviciosTitulo: "Todo tipo de prestaciones",
+  serviciosIntro: "Tradición y confort: la casa conserva su encanto original pero está equipada con todas las comodidades para tu estancia.",
+  servicios: [
+    { icono: "🏊", titulo: "Piscina privada", texto: "Piscina privada descubierta para disfrutar durante la temporada de baño." },
+    { icono: "🌳", titulo: "Jardín de más de 2000 m²", texto: "Espectacular jardín vallado con dos grandes terrazas, mobiliario exterior y comedor al aire libre." },
+    { icono: "🎱", titulo: "Zona de juegos", texto: "Mesa de billar, diana, libros y televisión HD de 43 pulgadas para los días tranquilos." },
+    { icono: "🍳", titulo: "Cocina completa", texto: "Lavavajillas, horno, cafetera expreso, barbacoa con utensilios y todo el menaje necesario." },
+    { icono: "❄️", titulo: "Clima todo el año", texto: "Aire acondicionado, ventiladores de techo, calefacción y chimenea interior de leña." },
+    { icono: "🚗", titulo: "Aparcamiento y llegada fácil", texto: "6 plazas gratuitas dentro de la propiedad y llegada autónoma con caja de seguridad para llaves." },
+  ],
+
+  /* ════════════════════════════════════════════════════════════
+     6 · SECCIÓN «GALERÍA»
      Añade, quita o reordena líneas. Formato:
-     { src: "imagenes/nombre-archivo.avif", titulo: "Texto que aparece sobre la foto" }, */
+     { src: "imagenes/nombre-archivo.avif", titulo: "Texto que aparece sobre la foto" },
+     ════════════════════════════════════════════════════════════ */
+  galeriaEtiqueta: "Galería",
+  galeriaTitulo: "Conoce cada rincón",
+  galeriaIntro: "Haz clic en cualquier foto para verla a tamaño completo.",
   galeria: [
     { src: "imagenes/piscina.avif",           titulo: "Piscina privada" },
     { src: "imagenes/jardin_trasero.avif",     titulo: "Jardín de más de 2000 m²" },
@@ -84,22 +125,51 @@ const CONFIG = {
     { src: "imagenes/comedor.avif",            titulo: "Comedor interior" },
   ],
 
-  /* ---------- SERVICIOS (añade o quita líneas) ---------- */
-  servicios: [
-    { icono: "🏊", titulo: "Piscina privada", texto: "Piscina privada descubierta para disfrutar durante la temporada de baño." },
-    { icono: "🌳", titulo: "Jardín de más de 2000 m²", texto: "Espectacular jardín vallado con dos grandes terrazas, mobiliario exterior y comedor al aire libre." },
-    { icono: "🎱", titulo: "Zona de juegos", texto: "Mesa de billar, diana, libros y televisión HD de 43 pulgadas para los días tranquilos." },
-    { icono: "🍳", titulo: "Cocina completa", texto: "Lavavajillas, horno, cafetera expreso, barbacoa con utensilios y todo el menaje necesario." },
-    { icono: "❄️", titulo: "Clima todo el año", texto: "Aire acondicionado, ventiladores de techo, calefacción y chimenea interior de leña." },
-    { icono: "🚗", titulo: "Aparcamiento y llegada fácil", texto: "6 plazas gratuitas dentro de la propiedad y llegada autónoma con caja de seguridad para llaves." },
-  ],
+  /* ════════════════════════════════════════════════════════════
+     7 · SECCIÓN «EL ENTORNO»
+     ════════════════════════════════════════════════════════════ */
+  entornoEtiqueta: "El entorno",
+  entornoTitulo: "En pleno corazón de Doñana",
+  entornoTexto1: "La casa está en Hinojos (Huelva), a escasos metros de un hermoso pinar y en pleno Parque Natural de Doñana, uno de los espacios naturales más valiosos de Europa. A solo media hora tienes Sevilla, Huelva y la playa de Matalascañas.",
+  entornoTexto2: "La casa se encuentra en el casco urbano, a dos minutos andando del centro de este pueblo tranquilo y con encanto andaluz, con todas las comodidades: supermercados, farmacias, tiendas, restaurantes y parque infantil. Pregúntanos al llegar: te recomendaremos los mejores planes según la época del año.",
+  fotoEntorno: { src: "imagenes/jardin_trasero.avif", alt: "Jardín trasero con pinar al fondo" },
 
-  /* ---------- OPINIONES (reseñas reales de Airbnb) ---------- */
+  /* ════════════════════════════════════════════════════════════
+     8 · SECCIÓN «DISPONIBILIDAD» Y RESERVAS ONLINE
+     ════════════════════════════════════════════════════════════ */
+  disponibilidadEtiqueta: "Disponibilidad",
+  disponibilidadTitulo: "Comprueba fechas y reserva",
+  disponibilidadIntro: "Consulta el calendario de disponibilidad y reserva directamente en Airbnb o contáctanos para una reserva directa.",
+  /* Deja vacío ("") los enlaces que no uses. */
+  enlaceAirbnb:  "https://www.airbnb.es/rooms/603506462080632274",
+  enlaceBooking: "https://www.booking.com/hotel/es/el-jardin-del-botanico.es.html",
+  /* CALENDARIO: para mostrarlo, crea un Google Calendar público,
+     importa el iCal de Airbnb y pega aquí el src del iframe
+     (Ajustes del calendario → Integrar). Deja "" para ocultarlo. */
+  calendarioSrc: "",
+
+  /* ════════════════════════════════════════════════════════════
+     9 · SECCIÓN «OPINIONES» (reseñas reales de Airbnb)
+     En "opinionesIntro" puedes usar <strong>...</strong> para
+     poner una parte del texto en negrita.
+     ════════════════════════════════════════════════════════════ */
+  opinionesEtiqueta: "Opiniones",
+  opinionesTitulo: "Lo que dicen nuestros huéspedes",
+  opinionesIntro: "Valoración media de <strong>4,91 sobre 5</strong> en Airbnb, con más de 33 evaluaciones. Uno de los alojamientos favoritos de los viajeros.",
+  opinionesPregunta: "¿Has estado en nuestra casa?",
+  opinionesEnlace: "Comparte tu experiencia",
   opiniones: [
     { autor: "Jose Mari", texto: "María ha sido una anfitriona de 10. Todo muy limpio y con todas las comodidades para pasar unos días tranquilos en una casa muy íntima, con amplios jardines y zonas de estar muy acogedoras. Recomiendo al 100% tanto el alojamiento como a María." },
     { autor: "Eve", texto: "La villa es preciosa, relajante y tiene todo lo que necesitas. Los jardines eran preciosos, la piscina era un lugar fantástico para relajarse y María fue la anfitriona perfecta, con muchas recomendaciones de actividades en Hinojos y Sevilla." },
     { autor: "Cedric", texto: "Un oasis verde ubicado en un pequeño y tranquilo pueblo andaluz. Siempre nos sentimos cómodos y María siempre estaba disponible para cualquier pregunta. ¡Con gusto volveremos!" },
   ],
+
+  /* ════════════════════════════════════════════════════════════
+     10 · BLOQUE FINAL «RESERVA»
+     ════════════════════════════════════════════════════════════ */
+  reservaEtiqueta: "¿Listo para reservar?",
+  reservaTitulo: "Realiza tu reserva",
+  reservaTexto: "Escríbenos o llámanos y te confirmaremos las fechas disponibles en el día.",
 };
 </script>
 
@@ -487,15 +557,15 @@ footer .legal{
   <div class="contenedor contenido">
     <p class="ojal" data-texto="lema"></p>
     <h1 data-texto="nombre"></h1>
-    <p data-texto="descripcionCorta"></p>
+    <p data-texto="descripcionPortada"></p>
     <div class="botones">
-      <a class="boton" href="#disponibilidad">Consultar disponibilidad</a>
-      <a class="boton secundario" href="#galeria">Ver la casa</a>
+      <a class="boton" href="#disponibilidad" data-texto="botonPortada1"></a>
+      <a class="boton secundario" href="#galeria" data-texto="botonPortada2"></a>
       <span class="rating-chip">
         <span class="estrella">★</span>
-        <span class="nota">4,91</span>
+        <span class="nota" data-texto="valoracionNota"></span>
         <span class="sep">·</span>
-        <span>33 evaluaciones</span>
+        <span data-texto="valoracionTexto"></span>
       </span>
     </div>
   </div>
@@ -504,12 +574,7 @@ footer .legal{
 
 <!-- ================= ESTADÍSTICAS ================= -->
 <section class="stats" style="padding:0" aria-label="Datos del alojamiento">
-  <div class="contenedor">
-    <div class="stat revelar"><div class="num">11</div><div class="etq">Viajeros</div></div>
-    <div class="stat revelar d1"><div class="num">5</div><div class="etq">Dormitorios</div></div>
-    <div class="stat revelar d2"><div class="num">+2000 m²</div><div class="etq">de jardín</div></div>
-    <div class="stat revelar d3"><div class="num">4,91★</div><div class="etq">Valoración en Airbnb</div></div>
-  </div>
+  <div class="contenedor" id="lista-cifras"></div>
 </section>
 
 <!-- ================= LA CASA ================= -->
@@ -517,10 +582,10 @@ footer .legal{
   <div class="contenedor sobre">
     <div class="marco revelar" id="foto-sobre"></div>
     <div class="revelar d1">
-      <p class="ojal">La casa</p>
-      <h2 class="titulo-seccion">Una villa para desconectar en Doñana</h2>
-      <p data-texto="descripcionCorta"></p>
-      <p style="margin-top:14px">Casa de una sola planta, zona de trabajo con wifi y todo lo necesario para una escapada en familia o con amigos: cuna y trona disponibles, lavadora, plancha y ropa de cama y toallas de algodón.</p>
+      <p class="ojal" data-texto="casaEtiqueta"></p>
+      <h2 class="titulo-seccion" data-texto="casaTitulo"></h2>
+      <p data-texto="casaTexto1"></p>
+      <p style="margin-top:14px" data-texto="casaTexto2"></p>
       <span class="capacidad" data-texto="capacidad"></span>
     </div>
   </div>
@@ -529,9 +594,9 @@ footer .legal{
 <!-- ================= SERVICIOS ================= -->
 <section class="fondo-piedra">
   <div class="contenedor">
-    <p class="ojal revelar">Comodidades</p>
-    <h2 class="titulo-seccion revelar">Todo tipo de prestaciones</h2>
-    <p class="revelar" style="max-width:640px">Tradición y confort: la casa conserva su encanto original pero está equipada con todas las comodidades para tu estancia.</p>
+    <p class="ojal revelar" data-texto="serviciosEtiqueta"></p>
+    <h2 class="titulo-seccion revelar" data-texto="serviciosTitulo"></h2>
+    <p class="revelar" style="max-width:640px" data-texto="serviciosIntro"></p>
     <div class="servicios" id="lista-servicios"></div>
   </div>
 </section>
@@ -539,9 +604,9 @@ footer .legal{
 <!-- ================= GALERÍA ================= -->
 <section id="galeria">
   <div class="contenedor">
-    <p class="ojal revelar">Galería</p>
-    <h2 class="titulo-seccion revelar">Conoce cada rincón</h2>
-    <p class="revelar" style="max-width:640px">Haz clic en cualquier foto para verla a tamaño completo.</p>
+    <p class="ojal revelar" data-texto="galeriaEtiqueta"></p>
+    <h2 class="titulo-seccion revelar" data-texto="galeriaTitulo"></h2>
+    <p class="revelar" style="max-width:640px" data-texto="galeriaIntro"></p>
     <div class="galeria" id="lista-galeria"></div>
   </div>
 </section>
@@ -550,10 +615,10 @@ footer .legal{
 <section class="fondo-piedra" id="entorno">
   <div class="contenedor entorno">
     <div class="revelar">
-      <p class="ojal">El entorno</p>
-      <h2 class="titulo-seccion">En pleno corazón de Doñana</h2>
-      <p>La casa está en Hinojos (Huelva), a escasos metros de un hermoso pinar y en pleno Parque Natural de Doñana, uno de los espacios naturales más valiosos de Europa. A solo media hora tienes Sevilla, Huelva y la playa de Matalascañas.</p>
-      <p style="margin-top:14px">La casa se encuentra en el casco urbano, a dos minutos andando del centro de este pueblo tranquilo y con encanto andaluz, con todas las comodidades: supermercados, farmacias, tiendas, restaurantes y parque infantil. Pregúntanos al llegar: te recomendaremos los mejores planes según la época del año.</p>
+      <p class="ojal" data-texto="entornoEtiqueta"></p>
+      <h2 class="titulo-seccion" data-texto="entornoTitulo"></h2>
+      <p data-texto="entornoTexto1"></p>
+      <p style="margin-top:14px" data-texto="entornoTexto2"></p>
     </div>
     <div class="marco revelar d1" id="foto-entorno"></div>
   </div>
@@ -562,9 +627,9 @@ footer .legal{
 <!-- ================= DISPONIBILIDAD ================= -->
 <section id="disponibilidad">
   <div class="contenedor disponibilidad">
-    <p class="ojal revelar">Disponibilidad</p>
-    <h2 class="titulo-seccion revelar">Comprueba fechas y reserva</h2>
-    <p class="subtitulo revelar">Consulta el calendario de disponibilidad y reserva directamente en Airbnb o contáctanos para una reserva directa.</p>
+    <p class="ojal revelar" data-texto="disponibilidadEtiqueta"></p>
+    <h2 class="titulo-seccion revelar" data-texto="disponibilidadTitulo"></h2>
+    <p class="subtitulo revelar" data-texto="disponibilidadIntro"></p>
     <div class="plataformas" id="plataformas-reserva"></div>
     <div id="calendario-container"></div>
   </div>
@@ -573,20 +638,20 @@ footer .legal{
 <!-- ================= OPINIONES ================= -->
 <section id="opiniones">
   <div class="contenedor">
-    <p class="ojal revelar">Opiniones</p>
-    <h2 class="titulo-seccion revelar">Lo que dicen nuestros huéspedes</h2>
-    <p class="revelar" style="max-width:640px">Valoración media de <strong>4,91 sobre 5</strong> en Airbnb, con más de 33 evaluaciones. Uno de los alojamientos favoritos de los viajeros.</p>
+    <p class="ojal revelar" data-texto="opinionesEtiqueta"></p>
+    <h2 class="titulo-seccion revelar" data-texto="opinionesTitulo"></h2>
+    <p class="revelar" style="max-width:640px" data-texto-html="opinionesIntro"></p>
     <div class="opiniones" id="lista-opiniones"></div>
-    <p style="margin-top:30px">¿Has estado en nuestra casa? <a id="enlace-resenas" href="#" target="_blank" rel="noopener" style="color:var(--teja);font-weight:700">Comparte tu experiencia</a></p>
+    <p style="margin-top:30px"><span data-texto="opinionesPregunta"></span> <a id="enlace-resenas" href="#" target="_blank" rel="noopener" style="color:var(--teja);font-weight:700" data-texto="opinionesEnlace"></a></p>
   </div>
 </section>
 
 <!-- ================= RESERVA CTA ================= -->
 <div class="contenedor" style="padding:0" id="contacto">
   <div class="reserva revelar">
-    <p class="ojal" style="color:#f3d9b0">¿Listo para reservar?</p>
-    <h2>Realiza tu reserva</h2>
-    <p>Escríbenos o llámanos y te confirmaremos las fechas disponibles en el día.</p>
+    <p class="ojal" style="color:#f3d9b0" data-texto="reservaEtiqueta"></p>
+    <h2 data-texto="reservaTitulo"></h2>
+    <p data-texto="reservaTexto"></p>
     <div class="botones-cta" id="botones-cta"></div>
   </div>
 </div>
@@ -643,9 +708,13 @@ footer .legal{
    Todo se rellena automáticamente desde CONFIG.
    ============================================================ */
 
-// Textos
+// Textos: cada elemento con data-texto="clave" muestra CONFIG.clave
 document.querySelectorAll("[data-texto]").forEach(el => {
   el.textContent = CONFIG[el.dataset.texto] || "";
+});
+// Igual que data-texto, pero admite etiquetas HTML como <strong>
+document.querySelectorAll("[data-texto-html]").forEach(el => {
+  el.innerHTML = CONFIG[el.dataset.textoHtml] || "";
 });
 document.title = CONFIG.nombre + " — " + CONFIG.lema;
 document.getElementById("anio").textContent = new Date().getFullYear();
@@ -685,8 +754,23 @@ function crearFoto(foto,alt){
 
 // Fotos principales
 document.getElementById("foto-portada").append(crearFoto(CONFIG.fotoPortada));
-document.getElementById("foto-sobre").append(crearFoto(CONFIG.fotoSobre));
+document.getElementById("foto-sobre").append(crearFoto(CONFIG.fotoCasa));
 document.getElementById("foto-entorno").append(crearFoto(CONFIG.fotoEntorno));
+
+// Cifras destacadas
+const cajaCifras = document.getElementById("lista-cifras");
+CONFIG.cifras.forEach((c,i) => {
+  const div = document.createElement("div");
+  div.className = "stat revelar" + (i ? " d" + i : "");
+  const num = document.createElement("div");
+  num.className = "num";
+  num.textContent = c.num;
+  const etq = document.createElement("div");
+  etq.className = "etq";
+  etq.textContent = c.texto;
+  div.append(num, etq);
+  cajaCifras.append(div);
+});
 
 // Servicios
 const cajaServicios = document.getElementById("lista-servicios");
