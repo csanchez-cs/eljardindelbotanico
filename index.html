@@ -991,9 +991,11 @@ function pintarCalendario(ocupados){
   calContainer.append(panel);
 }
 function crearUrlsLecturaIcal(url){
+  const urlCodificada = encodeURIComponent(url);
   return [
-    "https://api.allorigins.win/raw?url=" + encodeURIComponent(url),
-    "https://corsproxy.io/?" + encodeURIComponent(url),
+    "/.netlify/functions/ical?url=" + urlCodificada,
+    "https://api.allorigins.win/raw?url=" + urlCodificada,
+    "https://corsproxy.io/?" + urlCodificada,
     url
   ];
 }
