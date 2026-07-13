@@ -69,35 +69,21 @@ Pon tu número en `CONFIG.whatsapp` (solo dígitos, con prefijo internacional, s
 
 ---
 
-## Calendario de disponibilidad (integración iCal / Airbnb)
+## Calendario de disponibilidad (iCal / Airbnb)
 
-La web puede mostrar un calendario embebido con las fechas ocupadas de Airbnb. Son **tres pasos**:
-
-**Paso 1 — Exportar el iCal de Airbnb**
-
-1. Ve a **Airbnb → Anfitrión → Calendario**.
-2. Haz clic en **Disponibilidad → Sincronizar calendarios**.
-3. Copia el enlace **Exportar calendario** (termina en `.ics`).
-
-**Paso 2 — Crear un Google Calendar público**
-
-1. Entra en [calendar.google.com](https://calendar.google.com) con tu cuenta Google.
-2. Crea un calendario nuevo (p.ej. "Disponibilidad Jardín del Botánico").
-3. En **Configuración del calendario → Otros calendarios → Desde URL**, pega el enlace `.ics` de Airbnb.
-4. En **Configuración del calendario → Integrar el calendario**, activa la visibilidad **Pública**.
-5. Copia el código `src` del iframe que aparece en esa misma sección.
-
-**Paso 3 — Pegar el src en CONFIG**
-
-Abre `index.html`, busca `calendarioSrc:` y pega el src:
+La web muestra un calendario con las fechas ocupadas leyendo el enlace iCal de Airbnb configurado en `index.html`:
 
 ```js
-calendarioSrc: "https://calendar.google.com/calendar/embed?src=XXXXX&ctz=Europe%2FMadrid",
+calendarioIcalUrl: "https://www.airbnb.es/calendar/ical/...",
 ```
 
-Guarda el archivo. El calendario aparecerá automáticamente en la sección "Disponibilidad".
+Para cambiarlo, ve a **Airbnb → Anfitrión → Calendario → Disponibilidad → Sincronizar calendarios**, copia el enlace **Exportar calendario** (termina en `.ics`) y pégalo en `CONFIG.calendarioIcalUrl`.
 
-> **Actualización automática**: Airbnb y Google Calendar sincronizan cada pocas horas, así que el calendario se actualiza solo sin que tengas que hacer nada más.
+> **Actualización automática**: si la web está publicada en Netlify, la función `netlify/functions/airbnb-calendar.js` lee el calendario desde el servidor para evitar el bloqueo CORS de Airbnb. Si se publica en un hosting solo estático (por ejemplo GitHub Pages), el navegador intentará leer el iCal directamente y después mediante un proxy público, pero Airbnb puede bloquearlo.
+
+### Alternativa con Google Calendar
+
+Si prefieres usar un calendario público embebido de Google, deja `calendarioIcalUrl: ""` y pega el `src` del iframe en `calendarioSrc`.
 
 ---
 
