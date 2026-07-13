@@ -1,4 +1,0 @@
-# Disponibilidad real: la genera GitHub Actions en cada despliegue
-# (scripts/generar-disponibilidad.mjs). No debe versionarse.
-# Para probar en local, copia datos/disponibilidad.ejemplo.json a esta ruta.
-datos/disponibilidad.json
