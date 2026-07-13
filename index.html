@@ -154,9 +154,9 @@ const CONFIG = {
   /* Deja vacío ("") los enlaces que no uses. */
   enlaceAirbnb:  "https://www.airbnb.es/rooms/603506462080632274",
   enlaceBooking: "https://www.booking.com/hotel/es/el-jardin-del-botanico.es.html",
-  /* CALENDARIO: para mostrarlo, crea un Google Calendar público,
-     importa el iCal de Airbnb y pega aquí el src del iframe
-     (Ajustes del calendario → Integrar). Deja "" para ocultarlo. */
+  /* CALENDAR: paste the Airbnb iCal export URL here to show occupied days.
+     Keep calendarioSrc only if you prefer to embed a public Google Calendar. */
+  calendarioIcalUrl: "https://www.airbnb.es/calendar/ical/603506462080632274.ics?t=87c58da3bad8485cbaaa608d0436e683",
   calendarioSrc: "",
 
   /* ════════════════════════════════════════════════════════════
@@ -483,6 +483,35 @@ section{padding:100px 0}
   box-shadow:0 8px 32px rgba(0,0,0,.1);
 }
 .calendario-wrap iframe{display:block;width:100%;height:520px;border:none}
+.calendario-panel{
+  max-width:900px;margin:0 auto;
+  background:#fff;border:1px solid var(--piedra-borde);border-radius:20px;
+  box-shadow:0 8px 32px rgba(0,0,0,.1);overflow:hidden;text-align:left;
+}
+.calendario-cabecera{
+  display:flex;justify-content:space-between;align-items:center;gap:16px;
+  padding:18px 22px;background:var(--oliva-oscuro);color:#fff;
+}
+.calendario-cabecera strong{font-family:"Fraunces",Georgia,serif;font-size:24px;font-weight:500}
+.calendario-leyenda{display:flex;gap:14px;flex-wrap:wrap;font-size:14px}
+.calendario-leyenda span{display:inline-flex;align-items:center;gap:7px}
+.calendario-leyenda span::before{content:"";width:12px;height:12px;border-radius:50%;background:#fff}
+.calendario-leyenda .ocupado::before{background:var(--teja)}
+.calendario-grid{display:grid;grid-template-columns:repeat(7,1fr);border-top:1px solid var(--piedra-borde)}
+.calendario-dia-semana,.calendario-dia{padding:12px;border-right:1px solid var(--piedra-borde);border-bottom:1px solid var(--piedra-borde)}
+.calendario-dia-semana{background:var(--piedra);font-weight:700;text-align:center;font-size:14px}
+.calendario-dia{min-height:78px;background:#fff;font-weight:700;color:var(--tinta)}
+.calendario-dia:nth-child(7n){border-right:none}
+.calendario-dia.fuera{background:#faf8f1;color:#aaa}
+.calendario-dia.ocupado{background:#fff2ec;color:#8f3f22;box-shadow:inset 0 0 0 2px rgba(181,86,47,.18)}
+.calendario-dia.ocupado::after{content:"Ocupada";display:block;margin-top:8px;font-size:12px;font-weight:700;color:#8f3f22}
+.calendario-estado{max-width:900px;margin:14px auto 0;font-size:14px;color:#7a7361;text-align:center}
+@media(max-width:620px){
+  .calendario-cabecera{align-items:flex-start;flex-direction:column}
+  .calendario-dia-semana,.calendario-dia{padding:8px 6px;font-size:14px}
+  .calendario-dia{min-height:58px}
+  .calendario-dia.ocupado::after{font-size:10px}
+}
 .calendario-ayuda{
   margin-top:20px;font-size:14px;color:#7a7361;
   background:var(--piedra);border-radius:12px;padding:16px 22px;
@@ -868,9 +897,120 @@ if(CONFIG.enlaceBooking){
   cajaPlataformas.append(a);
 }
 
-// Calendario iCal embed
+// Availability calendar
 const calContainer = document.getElementById("calendario-container");
-if(CONFIG.calendarioSrc){
+function crearEstadoCalendario(texto){
+  const estado = document.createElement("p");
+  estado.className = "calendario-estado";
+  estado.textContent = texto;
+  calContainer.append(estado);
+  return estado;
+}
+function fechaLocalDesdeIcal(valor){
+  const year = Number(valor.slice(0,4));
+  const month = Number(valor.slice(4,6)) - 1;
+  const day = Number(valor.slice(6,8));
+  return new Date(year, month, day);
+}
+function claveFecha(fecha){
+  const year = fecha.getFullYear();
+  const month = String(fecha.getMonth() + 1).padStart(2,"0");
+  const day = String(fecha.getDate()).padStart(2,"0");
+  return year + "-" + month + "-" + day;
+}
+function sumarDias(fecha,dias){
+  const copia = new Date(fecha);
+  copia.setDate(copia.getDate() + dias);
+  return copia;
+}
+function extraerCampoIcal(evento,nombre){
+  const lineas = evento.split(/\r?\n/);
+  for(let i = 0; i < lineas.length; i += 1){
+    if(lineas[i].startsWith(nombre)){
+      return lineas[i].split(":").pop().trim();
+    }
+  }
+  return "";
+}
+function obtenerDiasOcupados(ical){
+  const ocupados = new Set();
+  const eventos = ical.split("BEGIN:VEVENT");
+  eventos.forEach(evento => {
+    const inicio = extraerCampoIcal(evento,"DTSTART");
+    const fin = extraerCampoIcal(evento,"DTEND");
+    if(!inicio || !fin) return;
+    let fecha = fechaLocalDesdeIcal(inicio);
+    const fechaFin = fechaLocalDesdeIcal(fin);
+    while(fecha < fechaFin){
+      ocupados.add(claveFecha(fecha));
+      fecha = sumarDias(fecha,1);
+    }
+  });
+  return ocupados;
+}
+function pintarCalendario(ocupados){
+  const hoy = new Date();
+  const inicioMes = new Date(hoy.getFullYear(), hoy.getMonth(), 1);
+  const primerDia = (inicioMes.getDay() + 6) % 7;
+  const inicioGrid = sumarDias(inicioMes, -primerDia);
+  const panel = document.createElement("div");
+  panel.className = "calendario-panel";
+  const cabecera = document.createElement("div");
+  cabecera.className = "calendario-cabecera";
+  const titulo = document.createElement("strong");
+  titulo.textContent = inicioMes.toLocaleDateString("es-ES", { month:"long", year:"numeric" });
+  const leyenda = document.createElement("div");
+  leyenda.className = "calendario-leyenda";
+  leyenda.innerHTML = '<span>Disponible</span><span class="ocupado">Ocupada</span>';
+  cabecera.append(titulo, leyenda);
+  const grid = document.createElement("div");
+  grid.className = "calendario-grid";
+  ["L","M","X","J","V","S","D"].forEach(dia => {
+    const celda = document.createElement("div");
+    celda.className = "calendario-dia-semana";
+    celda.textContent = dia;
+    grid.append(celda);
+  });
+  for(let i = 0; i < 42; i += 1){
+    const fecha = sumarDias(inicioGrid,i);
+    const celda = document.createElement("div");
+    celda.className = "calendario-dia";
+    if(fecha.getMonth() !== inicioMes.getMonth()) celda.className += " fuera";
+    if(ocupados.has(claveFecha(fecha))) celda.className += " ocupado";
+    celda.textContent = String(fecha.getDate());
+    grid.append(celda);
+  }
+  panel.append(cabecera, grid);
+  calContainer.append(panel);
+}
+async function descargarIcal(url){
+  const urls = [url, "https://api.allorigins.win/raw?url=" + encodeURIComponent(url)];
+  let ultimoError = null;
+  for(let i = 0; i < urls.length; i += 1){
+    try{
+      const respuesta = await fetch(urls[i]);
+      if(!respuesta.ok) throw new Error("No se pudo leer el calendario");
+      return await respuesta.text();
+    } catch(error){
+      ultimoError = error;
+    }
+  }
+  throw ultimoError;
+}
+async function cargarCalendarioIcal(){
+  const estado = crearEstadoCalendario("Cargando disponibilidad desde Airbnb…");
+  try{
+    const ical = await descargarIcal(CONFIG.calendarioIcalUrl);
+    calContainer.innerHTML = "";
+    pintarCalendario(obtenerDiasOcupados(ical));
+    crearEstadoCalendario("Calendario actualizado automáticamente desde Airbnb.");
+  } catch(error){
+    estado.innerHTML = 'No se ha podido cargar el calendario automáticamente. <a href="' + CONFIG.calendarioIcalUrl + '" target="_blank" rel="noopener">Abrir calendario de Airbnb</a>.';
+  }
+}
+if(CONFIG.calendarioIcalUrl){
+  cargarCalendarioIcal();
+} else if(CONFIG.calendarioSrc){
   const wrap = document.createElement("div");
   wrap.className = "calendario-wrap";
   const iframe = document.createElement("iframe");
@@ -879,14 +1019,6 @@ if(CONFIG.calendarioSrc){
   iframe.setAttribute("loading","lazy");
   wrap.append(iframe);
   calContainer.append(wrap);
-} else {
-  const ayuda = document.createElement("div");
-  ayuda.className = "calendario-ayuda";
-  ayuda.innerHTML = `<strong>¿Cómo añadir el calendario de Airbnb?</strong><br>
-    1. En Airbnb → Calendario → Disponibilidad → <em>Sincronizar calendarios</em> → exporta el enlace iCal.<br>
-    2. Importa ese enlace en un <strong>Google Calendar público</strong> (calendar.google.com).<br>
-    3. En Ajustes del calendario → Integrar → copia el <strong>src del iframe</strong> y pégalo en <code>CONFIG.calendarioSrc</code> de este archivo.`;
-  calContainer.append(ayuda);
 }
 
 // Botones CTA footer: contacto directo primero, Airbnb como alternativa discreta
