@@ -34,10 +34,11 @@
         Para QUITAR una foto: borra su línea.
      AIRBNB / DISPONIBILIDAD
      7. Pon la URL de tu anuncio de Airbnb en "enlaceAirbnb".
-        (Opcional) Para mostrar un calendario de disponibilidad,
-        crea un Google Calendar público, importa el iCal de
-        Airbnb y pega el src del iframe en "calendarioSrc".
-        Deja vacío ("") para ocultarlo.
+        El calendario de disponibilidad se rellena solo: GitHub
+        Actions descarga el calendario privado de Airbnb (secreto
+        AIRBNB_ICAL_URL) y publica únicamente las fechas ocupadas
+        en "datos/disponibilidad.json". Ver README, sección
+        «Configuración del calendario de disponibilidad».
      ============================================================ -->
 
 <script>
@@ -154,10 +155,20 @@ const CONFIG = {
   /* Deja vacío ("") los enlaces que no uses. */
   enlaceAirbnb:  "https://www.airbnb.es/rooms/603506462080632274",
   enlaceBooking: "https://www.booking.com/hotel/es/el-jardin-del-botanico.es.html",
-  /* CALENDARIO: para mostrarlo, crea un Google Calendar público,
-     importa el iCal de Airbnb y pega aquí el src del iframe
-     (Ajustes del calendario → Integrar). Deja "" para ocultarlo. */
-  calendarioSrc: "",
+  /* CALENDARIO: se rellena automáticamente con las fechas ocupadas de
+     Airbnb que publica GitHub Actions en el archivo de abajo (ver README,
+     sección «Configuración del calendario de disponibilidad»). */
+  calendarioDatos: "datos/disponibilidad.json",
+  calendarioLeyendaDisponible: "Disponible",
+  calendarioLeyendaNoDisponible: "No disponible",
+  calendarioNota: "Calendario informativo. La disponibilidad definitiva se confirmará al realizar la reserva.",
+  calendarioError: "No ha sido posible consultar la disponibilidad en este momento.",
+  calendarioCargando: "Consultando disponibilidad…",
+  calendarioTituloAccesible: "Calendario de disponibilidad",
+  calendarioMesAnterior: "Mes anterior",
+  calendarioMesSiguiente: "Mes siguiente",
+  calendarioHoy: "hoy",
+  calendarioFechaPasada: "fecha pasada",
 
   /* ════════════════════════════════════════════════════════════
      9 · SECCIÓN «OPINIONES» (reseñas reales de Airbnb)
@@ -476,19 +487,58 @@ section{padding:100px 0}
   display:flex;justify-content:center;gap:20px;flex-wrap:wrap;margin-bottom:44px;
 }
 .plataformas .boton{font-size:17px;padding:16px 36px}
-.calendario-wrap{
-  border-radius:20px;overflow:hidden;
-  border:1px solid var(--piedra-borde);
-  max-width:900px;margin:0 auto;
-  box-shadow:0 8px 32px rgba(0,0,0,.1);
+/* Calendario mensual de solo lectura (datos generados desde Airbnb).
+   Estados marcados con algo más que el color: los días ocupados llevan
+   rayado diagonal y número tachado; los pasados van atenuados. */
+.calendario{
+  max-width:620px;margin:0 auto;
+  background:#fff;border:1px solid var(--piedra-borde);border-radius:20px;
+  padding:26px 26px 18px;box-shadow:var(--sombra-s);
 }
-.calendario-wrap iframe{display:block;width:100%;height:520px;border:none}
-.calendario-ayuda{
-  margin-top:20px;font-size:14px;color:#7a7361;
-  background:var(--piedra);border-radius:12px;padding:16px 22px;
-  max-width:700px;margin:20px auto 0;text-align:left;
+.cal-cabecera{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.cal-mes{font-family:"Fraunces",Georgia,serif;font-size:23px;font-weight:500;letter-spacing:-.01em}
+.cal-nav{
+  width:42px;height:42px;flex-shrink:0;border-radius:50%;
+  border:1.5px solid var(--piedra-borde);background:var(--cal);color:var(--tinta);
+  font-size:20px;line-height:1;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  transition:background .2s,border-color .2s,color .2s;
 }
-.calendario-ayuda strong{color:var(--tinta)}
+.cal-nav:hover:not(:disabled){background:var(--oliva);border-color:var(--oliva);color:#fff}
+.cal-nav:disabled{opacity:.35;cursor:not-allowed}
+.cal-tabla{width:100%;border-collapse:separate;border-spacing:5px;table-layout:fixed}
+.cal-tabla th{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#7a7361;padding:2px 0 6px}
+.cal-dia{height:46px;text-align:center;vertical-align:middle;border-radius:12px;font-size:15px;font-weight:500}
+.cal-dia.libre{background:#f2eee0;box-shadow:inset 0 0 0 1px #e2dac4}
+.cal-dia.ocupado{
+  background:repeating-linear-gradient(135deg,#e7e0cc 0 5px,#f0ead9 5px 10px);
+  color:#5c5642;text-decoration:line-through;
+}
+.cal-dia.pasado{color:#a49d8b}
+.cal-dia.sindatos{background:#f7f4ea;color:#a49d8b}
+.cal-dia.hoy{box-shadow:inset 0 0 0 2px var(--teja)}
+.cal-leyenda{
+  display:flex;justify-content:center;flex-wrap:wrap;gap:10px 24px;
+  margin-top:14px;font-size:14.5px;color:#5c6051;visibility:hidden;
+}
+.cal-leyenda.visible{visibility:visible}
+.cal-leyenda span{display:inline-flex;align-items:center;gap:8px}
+.cal-muestra{width:16px;height:16px;border-radius:5px;flex-shrink:0}
+.cal-muestra.libre{background:#f2eee0;box-shadow:inset 0 0 0 1px #d8cfb9}
+.cal-muestra.ocupado{
+  background:repeating-linear-gradient(135deg,#e7e0cc 0 5px,#f0ead9 5px 10px);
+  box-shadow:inset 0 0 0 1px #d8cfb9;
+}
+.cal-estado{min-height:24px;margin-top:8px;font-size:14px;color:#7a7361}
+.cal-nota{max-width:560px;margin:18px auto 0;font-size:14px;color:#7a7361}
+.sr-solo{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+@media(max-width:560px){
+  .calendario{padding:16px 12px 12px}
+  .cal-mes{font-size:19px}
+  .cal-nav{width:38px;height:38px}
+  .cal-dia{height:40px;font-size:14px;border-radius:10px}
+  .cal-tabla{border-spacing:3px}
+}
 
 /* Reserva CTA */
 .reserva{
@@ -868,26 +918,179 @@ if(CONFIG.enlaceBooking){
   cajaPlataformas.append(a);
 }
 
-// Calendario iCal embed
-const calContainer = document.getElementById("calendario-container");
-if(CONFIG.calendarioSrc){
-  const wrap = document.createElement("div");
-  wrap.className = "calendario-wrap";
-  const iframe = document.createElement("iframe");
-  iframe.src = CONFIG.calendarioSrc;
-  iframe.title = "Calendario de disponibilidad";
-  iframe.setAttribute("loading","lazy");
-  wrap.append(iframe);
-  calContainer.append(wrap);
-} else {
-  const ayuda = document.createElement("div");
-  ayuda.className = "calendario-ayuda";
-  ayuda.innerHTML = `<strong>¿Cómo añadir el calendario de Airbnb?</strong><br>
-    1. En Airbnb → Calendario → Disponibilidad → <em>Sincronizar calendarios</em> → exporta el enlace iCal.<br>
-    2. Importa ese enlace en un <strong>Google Calendar público</strong> (calendar.google.com).<br>
-    3. En Ajustes del calendario → Integrar → copia el <strong>src del iframe</strong> y pégalo en <code>CONFIG.calendarioSrc</code> de este archivo.`;
-  calContainer.append(ayuda);
-}
+// Calendario de disponibilidad: calendario mensual de SOLO LECTURA.
+// Lee CONFIG.calendarioDatos, un JSON con rangos { start, end } (end
+// exclusivo, como DTEND en iCal: es el día de salida) que GitHub Actions
+// genera desde el iCal privado de Airbnb. Aquí nunca se llama a Airbnb ni
+// llega ningún dato de las reservas: solo fechas.
+(function(){
+  const contenedor = document.getElementById("calendario-container");
+  if(!contenedor) return;
+  const t = clave => CONFIG[clave] || "";
+  const rel2 = n => String(n).padStart(2,"0");
+
+  // Nombres de meses y días siempre en español, con la semana en lunes
+  // (el 1-1-2024 fue lunes; se usa UTC para que el día no se desplace).
+  const fmtMes = new Intl.DateTimeFormat("es-ES",{month:"long",year:"numeric"});
+  const fmtDiaCorto = new Intl.DateTimeFormat("es-ES",{weekday:"short",timeZone:"UTC"});
+  const fmtDiaLargo = new Intl.DateTimeFormat("es-ES",{weekday:"long",timeZone:"UTC"});
+  const diasSemana = [0,1,2,3,4,5,6].map(i => {
+    const d = new Date(Date.UTC(2024,0,1+i));
+    return { corto: fmtDiaCorto.format(d).replace(/\./g,""), largo: fmtDiaLargo.format(d) };
+  });
+
+  const ahora = new Date();
+  const hoyISO = ahora.getFullYear() + "-" + rel2(ahora.getMonth()+1) + "-" + rel2(ahora.getDate());
+  const MESES_VISIBLES = 12;                              // meses navegables desde el actual
+  const vistaMin = ahora.getFullYear()*12 + ahora.getMonth();
+  const vistaMax = vistaMin + MESES_VISIBLES - 1;
+  let vista = vistaMin;                                   // mes mostrado (año*12 + mes)
+  let rangos = null;                                      // null = aún sin datos (cargando o error)
+
+  // Estructura fija (se crea una sola vez y siempre con 6 filas para que
+  // el alto no cambie al cargar los datos ni al cambiar de mes).
+  const tarjeta = document.createElement("div");
+  tarjeta.className = "calendario revelar";
+
+  const cabecera = document.createElement("div");
+  cabecera.className = "cal-cabecera";
+  const crearNav = (simbolo, etiqueta) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "cal-nav";
+    btn.textContent = simbolo;
+    btn.setAttribute("aria-label", etiqueta);
+    return btn;
+  };
+  const btnAnterior = crearNav("‹", t("calendarioMesAnterior"));
+  const btnSiguiente = crearNav("›", t("calendarioMesSiguiente"));
+  const tituloMes = document.createElement("p");
+  tituloMes.className = "cal-mes";
+  tituloMes.setAttribute("aria-live","polite");
+  cabecera.append(btnAnterior, tituloMes, btnSiguiente);
+
+  const tabla = document.createElement("table");
+  tabla.className = "cal-tabla";
+  const leyendaTabla = document.createElement("caption");
+  leyendaTabla.className = "sr-solo";
+  leyendaTabla.textContent = t("calendarioTituloAccesible");
+  const cabeceraTabla = document.createElement("thead");
+  const filaDias = document.createElement("tr");
+  diasSemana.forEach(dia => {
+    const th = document.createElement("th");
+    th.scope = "col";
+    const abreviatura = document.createElement("span");
+    abreviatura.setAttribute("aria-hidden","true");
+    abreviatura.textContent = dia.corto;
+    const nombreCompleto = document.createElement("span");
+    nombreCompleto.className = "sr-solo";
+    nombreCompleto.textContent = dia.largo;
+    th.append(abreviatura, nombreCompleto);
+    filaDias.append(th);
+  });
+  cabeceraTabla.append(filaDias);
+  const cuerpoTabla = document.createElement("tbody");
+  const celdas = [];
+  for(let fila = 0; fila < 6; fila++){
+    const tr = document.createElement("tr");
+    for(let col = 0; col < 7; col++){
+      const td = document.createElement("td");
+      td.className = "cal-dia";
+      tr.append(td);
+      celdas.push(td);
+    }
+    cuerpoTabla.append(tr);
+  }
+  tabla.append(leyendaTabla, cabeceraTabla, cuerpoTabla);
+
+  const leyenda = document.createElement("div");
+  leyenda.className = "cal-leyenda";
+  [["libre", t("calendarioLeyendaDisponible")],["ocupado", t("calendarioLeyendaNoDisponible")]].forEach(([clase, texto]) => {
+    const item = document.createElement("span");
+    const muestra = document.createElement("span");
+    muestra.className = "cal-muestra " + clase;
+    muestra.setAttribute("aria-hidden","true");
+    item.append(muestra, document.createTextNode(texto));
+    leyenda.append(item);
+  });
+
+  const estado = document.createElement("p");
+  estado.className = "cal-estado";
+  estado.setAttribute("role","status");
+  estado.textContent = t("calendarioCargando");
+
+  const nota = document.createElement("p");
+  nota.className = "cal-nota";
+  nota.textContent = t("calendarioNota");
+
+  tarjeta.append(cabecera, tabla, leyenda, estado);
+  contenedor.append(tarjeta, nota);
+
+  // Un día está ocupado si cae dentro de algún rango [start, end).
+  const ocupado = iso => rangos.some(r => r.start <= iso && iso < r.end);
+
+  function pintar(){
+    const anio = Math.floor(vista/12), mes = vista % 12;
+    const nombreMes = fmtMes.format(new Date(anio, mes, 1));
+    tituloMes.textContent = nombreMes.charAt(0).toUpperCase() + nombreMes.slice(1);
+    // Si el botón con el foco se desactiva, el foco pasa al otro (hay que
+    // capturar el foco antes: al desactivarlo, el navegador lo suelta).
+    const focoPrevio = document.activeElement;
+    btnAnterior.disabled = vista <= vistaMin;
+    btnSiguiente.disabled = vista >= vistaMax;
+    if(focoPrevio === btnAnterior && btnAnterior.disabled) btnSiguiente.focus();
+    if(focoPrevio === btnSiguiente && btnSiguiente.disabled) btnAnterior.focus();
+
+    const primeraColumna = (new Date(anio, mes, 1).getDay() + 6) % 7;   // 0 = lunes
+    const diasDelMes = new Date(anio, mes + 1, 0).getDate();
+
+    celdas.forEach((td, i) => {
+      const dia = i - primeraColumna + 1;
+      td.textContent = "";
+      if(dia < 1 || dia > diasDelMes){ td.className = "cal-dia"; return; }
+      const iso = anio + "-" + rel2(mes+1) + "-" + rel2(dia);
+      let clase, textoEstado;
+      if(iso < hoyISO){ clase = "pasado"; textoEstado = t("calendarioFechaPasada"); }
+      else if(rangos === null){ clase = "sindatos"; textoEstado = ""; }
+      else if(ocupado(iso)){ clase = "ocupado"; textoEstado = t("calendarioLeyendaNoDisponible").toLowerCase(); }
+      else { clase = "libre"; textoEstado = t("calendarioLeyendaDisponible").toLowerCase(); }
+      const esHoy = iso === hoyISO;
+      td.className = "cal-dia " + clase + (esHoy ? " hoy" : "");
+      td.append(document.createTextNode(dia));
+      const detalle = (esHoy ? ", " + t("calendarioHoy") : "") + (textoEstado ? ", " + textoEstado : "");
+      if(detalle){
+        const sr = document.createElement("span");
+        sr.className = "sr-solo";
+        sr.textContent = detalle;
+        td.append(sr);
+      }
+    });
+  }
+
+  btnAnterior.addEventListener("click", () => { if(vista > vistaMin){ vista--; pintar(); } });
+  btnSiguiente.addEventListener("click", () => { if(vista < vistaMax){ vista++; pintar(); } });
+
+  pintar(); // primer dibujo inmediato, sin esperar a los datos
+
+  fetch(t("calendarioDatos"), { cache: "no-store" })
+    .then(respuesta => {
+      if(!respuesta.ok) throw new Error("HTTP " + respuesta.status);
+      return respuesta.json();
+    })
+    .then(datos => {
+      if(!Array.isArray(datos)) throw new Error("formato inesperado");
+      const fechaValida = v => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v);
+      rangos = datos.filter(r => r && fechaValida(r.start) && fechaValida(r.end) && r.start < r.end);
+      estado.textContent = "";
+      leyenda.classList.add("visible");
+      pintar();
+    })
+    .catch(() => {
+      rangos = null;
+      estado.textContent = t("calendarioError");
+      pintar();
+    });
+})();
 
 // Botones CTA footer: contacto directo primero, Airbnb como alternativa discreta
 const cajaCTA = document.getElementById("botones-cta");

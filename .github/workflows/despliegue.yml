@@ -1,0 +1,77 @@
+# Publica la web en GitHub Pages con el calendario de disponibilidad.
+#
+# En cada ejecución:
+#   1. Comprueba el analizador de fechas (tests).
+#   2. Genera datos/disponibilidad.json desde el iCal privado de Airbnb,
+#      leído del secreto AIRBNB_ICAL_URL (la URL nunca aparece en los logs
+#      ni en el repositorio; el JSON solo contiene rangos de fechas).
+#   3. Despliega toda la web (repositorio + JSON generado) en GitHub Pages.
+#
+# Si Airbnb no responde, se conserva el último JSON válido (guardado en la
+# caché de Actions) y el paso lo avisa con un warning. Si no está configurado
+# el secreto AIRBNB_ICAL_URL, la ejecución falla con un error claro.
+#
+# Requisito (solo la primera vez): Settings → Pages → Source → GitHub Actions.
+
+name: Desplegar web y disponibilidad
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "*/30 * * * *" # cada 30 minutos (GitHub puede retrasarlo unos minutos)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Un despliegue cada vez; los que estén en curso no se cancelan.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  desplegar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.despliegue.outputs.page_url }}
+    steps:
+      - name: Descargar el repositorio
+        uses: actions/checkout@v4
+
+      - name: Comprobar el analizador de fechas
+        run: node --test scripts/generar-disponibilidad.test.mjs
+
+      - name: Recuperar la última disponibilidad válida
+        uses: actions/cache/restore@v4
+        with:
+          path: datos/disponibilidad.json
+          key: disponibilidad-${{ github.run_id }}
+          restore-keys: disponibilidad-
+
+      - name: Generar la disponibilidad desde Airbnb
+        env:
+          AIRBNB_ICAL_URL: ${{ secrets.AIRBNB_ICAL_URL }}
+        run: node scripts/generar-disponibilidad.mjs
+
+      - name: Guardar la disponibilidad en la caché
+        uses: actions/cache/save@v4
+        with:
+          path: datos/disponibilidad.json
+          key: disponibilidad-${{ github.run_id }}
+
+      - name: Configurar GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Empaquetar la web
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+
+      - name: Publicar en GitHub Pages
+        id: despliegue
+        uses: actions/deploy-pages@v4
