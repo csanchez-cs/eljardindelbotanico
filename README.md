@@ -79,7 +79,7 @@ calendarioIcalUrl: "https://www.airbnb.es/calendar/ical/...",
 
 Para cambiarlo, ve a **Airbnb → Anfitrión → Calendario → Disponibilidad → Sincronizar calendarios**, copia el enlace **Exportar calendario** (termina en `.ics`) y pégalo en `CONFIG.calendarioIcalUrl`.
 
-> **Actualización automática**: el calendario se consulta desde el navegador cada vez que se abre la página. Si Airbnb bloquea temporalmente la lectura directa, la web intenta una segunda lectura mediante un proxy público y, si tampoco funciona, muestra un enlace para abrir el calendario original.
+> **Actualización automática**: el calendario se consulta desde el navegador cada vez que se abre la página. Como los enlaces `.ics` de Airbnb están pensados para sincronización y el navegador puede descargarlos si se abren directamente, la web intenta leerlos mediante proxies públicos de solo lectura. Si Airbnb o el proxy bloquean temporalmente la consulta, se muestra un enlace a la página de reserva en lugar de enlazar al fichero `.ics`.
 
 ### Alternativa con Google Calendar
 

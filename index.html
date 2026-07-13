@@ -923,18 +923,25 @@ function sumarDias(fecha,dias){
   copia.setDate(copia.getDate() + dias);
   return copia;
 }
+function normalizarIcal(ical){
+  return ical.replace(/\r?\n[ \t]/g, "");
+}
 function extraerCampoIcal(evento,nombre){
-  const lineas = evento.split(/\r?\n/);
+  const lineas = normalizarIcal(evento).split(/\r?\n/);
   for(let i = 0; i < lineas.length; i += 1){
-    if(lineas[i].startsWith(nombre)){
-      return lineas[i].split(":").pop().trim();
+    const linea = lineas[i];
+    if(linea.startsWith(nombre + ":") || linea.startsWith(nombre + ";")){
+      const separador = linea.indexOf(":");
+      if(separador !== -1){
+        return linea.slice(separador + 1).trim();
+      }
     }
   }
   return "";
 }
 function obtenerDiasOcupados(ical){
   const ocupados = new Set();
-  const eventos = ical.split("BEGIN:VEVENT");
+  const eventos = normalizarIcal(ical).split("BEGIN:VEVENT");
   eventos.forEach(evento => {
     const inicio = extraerCampoIcal(evento,"DTSTART");
     const fin = extraerCampoIcal(evento,"DTEND");
@@ -983,19 +990,35 @@ function pintarCalendario(ocupados){
   panel.append(cabecera, grid);
   calContainer.append(panel);
 }
+function crearUrlsLecturaIcal(url){
+  return [
+    "https://api.allorigins.win/raw?url=" + encodeURIComponent(url),
+    "https://corsproxy.io/?" + encodeURIComponent(url),
+    url
+  ];
+}
+function esIcalValido(texto){
+  return texto.indexOf("BEGIN:VCALENDAR") !== -1 && texto.indexOf("BEGIN:VEVENT") !== -1;
+}
 async function descargarIcal(url){
-  const urls = [url, "https://api.allorigins.win/raw?url=" + encodeURIComponent(url)];
+  const urls = crearUrlsLecturaIcal(url);
   let ultimoError = null;
   for(let i = 0; i < urls.length; i += 1){
     try{
-      const respuesta = await fetch(urls[i]);
+      const respuesta = await fetch(urls[i], { cache: "no-store" });
       if(!respuesta.ok) throw new Error("No se pudo leer el calendario");
-      return await respuesta.text();
+      const texto = await respuesta.text();
+      if(!esIcalValido(texto)) throw new Error("La respuesta no es un calendario iCal válido");
+      return texto;
     } catch(error){
       ultimoError = error;
     }
   }
   throw ultimoError;
+}
+function pintarErrorCalendario(estado){
+  const enlaceReserva = CONFIG.enlaceAirbnb || CONFIG.enlaceBooking || "#contacto";
+  estado.innerHTML = 'No se ha podido cargar el calendario automáticamente. Consulta la disponibilidad desde <a href="' + enlaceReserva + '" target="_blank" rel="noopener">la página de reserva</a> o contacta directamente por WhatsApp.';
 }
 async function cargarCalendarioIcal(){
   const estado = crearEstadoCalendario("Cargando disponibilidad desde Airbnb…");
@@ -1005,7 +1028,7 @@ async function cargarCalendarioIcal(){
     pintarCalendario(obtenerDiasOcupados(ical));
     crearEstadoCalendario("Calendario actualizado automáticamente desde Airbnb.");
   } catch(error){
-    estado.innerHTML = 'No se ha podido cargar el calendario automáticamente. <a href="' + CONFIG.calendarioIcalUrl + '" target="_blank" rel="noopener">Abrir calendario de Airbnb</a>.';
+    pintarErrorCalendario(estado);
   }
 }
 if(CONFIG.calendarioIcalUrl){
