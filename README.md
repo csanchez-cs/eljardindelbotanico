@@ -135,10 +135,10 @@ Google actualiza los calendarios importados automáticamente cada pocas horas. S
 `mapaEmbed` usa la inserción de Google Maps, que no necesita clave:
 
 ```js
-mapaEmbed: "https://maps.google.com/maps?q=Hinojos,%20Huelva&z=13&output=embed",
+mapaEmbed: "https://maps.google.com/maps?q=37.2919423,-6.3845704&z=17&output=embed",
 ```
 
-Cambia lo que va tras `q=` para centrar el mapa en otro sitio (los espacios se escriben `%20`), y `z=` para el zoom. La lista `distancias` es la tarjeta que aparece sobre el mapa.
+Tras `q=` van las coordenadas exactas de la chincheta (latitud,longitud) y `z=` es el zoom. Para obtener las coordenadas de un punto, haz clic derecho sobre él en Google Maps y copia la primera línea del menú. También puedes escribir una dirección (los espacios se escriben `%20`), pero entonces Google pone el punto en el centro de esa zona. `enlaceMapa` es el enlace «Cómo llegar» y admite el enlace corto de Google Maps (`https://maps.app.goo.gl/...`). La lista `distancias` es la tarjeta que aparece sobre el mapa.
 
 ---
 
