@@ -1,140 +1,166 @@
 # El Jardín del Botánico — Página web
 
-Página web estática para casa rural: una sola archivo HTML, sin instalaciones, sin servidor. Ábrete en cualquier navegador.
+Web de la villa **El Jardín del Botánico** (Hinojos, Huelva — Parque Natural de Doñana).
+
+Es una página estática: un único archivo `index.html` más la carpeta `imagenes/`. No necesita instalación, servidor ni base de datos. Para verla, abre `index.html` con doble clic.
 
 ---
 
-## Inicio rápido
+## Estructura
 
-1. Descarga o clona este repositorio.
-2. Crea una carpeta `fotos/` junto al archivo `index.html`.
-3. Guarda tus imágenes dentro con los nombres indicados abajo.
-4. Abre `index.html` con doble clic → se abre en el navegador.
+```
+eljardindelbotanico/
+├── index.html    # Toda la web (HTML + CSS + JavaScript)
+├── README.md     # Esta guía
+└── imagenes/     # Fotos de la casa (.avif)
+```
 
 ---
 
 ## Cambiar textos
 
-Todos los textos (nombre, lema, teléfono, email, dirección, licencia…) están al principio de `index.html`, en el bloque `const CONFIG`. Edítalos con cualquier editor de texto (Bloc de notas, VS Code, etc.) y guarda.
+Todo el contenido está al principio de `index.html`, en el bloque `const CONFIG = { ... }`. Está dividido en secciones numeradas, en el mismo orden en que aparecen en la página:
+
+| Sección de CONFIG | Qué controla |
+|---|---|
+| 1 · Datos generales | Nombre, teléfono, WhatsApp, email, dirección, licencia |
+| 2 · Portada | Lema, descripción, tarjeta de fechas, valoración |
+| 3 · Cifras destacadas | La franja de cifras bajo la portada |
+| 4 · La casa | Textos, etiquetas de capacidad y foto |
+| 5 · Comodidades | Tarjetas de servicios |
+| 6 · Galería | Fotos de la galería |
+| 7 · El entorno | Textos y foto |
+| 8 · Ubicación | Mapa y tabla de distancias |
+| 9 · Disponibilidad | Botones de reserva, normas de la casa y calendario |
+| 10 · Opiniones | Reseñas de huéspedes |
+| 11 · Reserva | Bloque final y su foto de fondo |
+
+Edita solo el texto que va **entre comillas** y no borres las comas del final de cada línea. El texto que muestra Google en los resultados de búsqueda está arriba del todo, en `<meta name="description">`.
+
+Si dejas vacío (`""`) un campo opcional, la web oculta lo que depende de él. Por ejemplo, con `email: ""` no aparece el email en el pie, y con `mapaEmbed: ""` desaparece la sección de ubicación.
 
 ---
 
 ## Cambiar fotos
 
-Crea la carpeta `fotos/` junto al `index.html` y guarda tus imágenes con estos nombres:
-
-| Archivo              | Dónde aparece                        |
-|----------------------|--------------------------------------|
-| `fotos/portada.jpg`  | Foto de fondo de la portada          |
-| `fotos/fachada.jpg`  | Sección "La casa"                    |
-| `fotos/entorno.jpg`  | Sección "El entorno"                 |
-| `fotos/galeria-1.jpg` … `galeria-6.jpg` | Galería de fotos |
-
-Si una foto falta, la web muestra un aviso con el nombre exacto del archivo que hay que añadir.
-
-### Añadir más fotos a la galería
-
-Abre `index.html`, busca el bloque `galeria:` en CONFIG y añade una línea:
+Las fotos están en la carpeta `imagenes/` y se asignan en CONFIG con su ruta, por ejemplo:
 
 ```js
-{ src: "fotos/galeria-7.jpg", titulo: "Vista desde la terraza" },
+fotoPortada: { src: "imagenes/aerea_1.avif", alt: "Vista aérea de El Jardín del Botánico" },
 ```
 
-### Quitar una foto de la galería
+Para **cambiar** una foto, sustituye el archivo manteniendo el nombre o cambia la ruta en CONFIG. Si una foto no existe, la web muestra un aviso con el nombre exacto del archivo que falta.
 
-Borra su línea del bloque `galeria:`.
+### Galería
 
-### Consejos para las fotos
+- **Añadir** una foto: copia una línea dentro de `galeria: [ ... ]` y cambia `src` y `titulo`.
+- **Quitar** una foto: borra su línea.
+- **Reordenar**: mueve las líneas.
+- `galeriaVisibles` indica cuántas fotos se ven al principio; el resto aparece al pulsar «Ver las N fotos». Todas se pueden recorrer en el visor a pantalla completa (con flechas del teclado o deslizando el dedo en el móvil).
 
-- Formato JPG, horizontal preferiblemente.
-- Ancho recomendado: 1600–2000 px (portada puede ser mayor).
-- Comprime antes de subir: [tinypng.com](https://tinypng.com) o [squoosh.app](https://squoosh.app).
+### Comodidades
+
+Cada línea de `servicios` es una tarjeta. Además de `icono`, `titulo` y `texto`, admite dos opciones:
+
+```js
+{ icono: "🌳", titulo: "Jardín", texto: "...", foto: "imagenes/pozo.avif", tamano: "grande" },
+```
+
+- `foto`: la tarjeta lleva esa imagen de fondo.
+- `tamano: "grande"`: tarjeta grande (ocupa 2 × 2). `tamano: "ancho"`: ocupa toda la fila.
+
+### Consejos
+
+- Formato recomendado: AVIF o WebP (más ligeros); JPG también sirve.
+- Ancho recomendado: 1600–2000 px.
+- Comprime antes de subir, por ejemplo con [squoosh.app](https://squoosh.app).
 
 ---
 
-## Reservas y disponibilidad
+## Reservas
 
-### Airbnb
+La web prioriza la **reserva directa**: WhatsApp y teléfono aparecen siempre primero, y Airbnb y Booking como alternativa.
 
-1. Pon la URL de tu anuncio en `CONFIG.enlaceAirbnb`.
-2. Aparecerá un botón "Ver en Airbnb" tanto en la sección de disponibilidad como en el CTA final.
+| Campo | Para qué sirve |
+|---|---|
+| `telefono` | Botones «Llamar» (formato libre, p. ej. `+34 623 81 99 00`) |
+| `whatsapp` | Solo dígitos con prefijo, sin `+` ni espacios (`34623819900`). Activa el botón flotante, la barra inferior en móvil y los botones de WhatsApp |
+| `enlaceAirbnb` | URL del anuncio de Airbnb (`""` para ocultarlo) |
+| `enlaceBooking` | URL del anuncio de Booking.com (`""` para ocultarlo) |
 
-### Booking.com (opcional)
+### Tarjeta de fechas de la portada
 
-Pon la URL de tu anuncio en `CONFIG.enlaceBooking`. Deja `""` para ocultarlo.
+El visitante elige llegada, salida y número de viajeros (`maxViajeros` fija el máximo). Al pulsar «Consultar por WhatsApp» se abre WhatsApp con un mensaje ya escrito, por ejemplo:
 
-### WhatsApp
+> Hola, me gustaría consultar la disponibilidad de El Jardín del Botánico del 10/05/2027 al 12/05/2027 (2 noches) para 6 viajeros.
 
-Pon tu número en `CONFIG.whatsapp` (solo dígitos, con prefijo internacional, sin el `+`). Aparecerá un botón flotante en todas las páginas y un botón en el CTA final.
+Los enlaces a Airbnb y Booking de toda la página se actualizan con esas fechas y viajeros, para que el visitante vea directamente el precio de su estancia.
+
+### Normas de la casa
+
+La lista `normas` aparece bajo los botones de reserva. Añade o quita líneas libremente.
 
 ---
 
-## Calendario de disponibilidad (iCal / Airbnb)
+## Calendario de disponibilidad (Google Calendar)
 
-La web muestra un calendario con las fechas ocupadas leyendo el enlace iCal de Airbnb configurado en `index.html`:
+La sección «Disponibilidad» muestra un Google Calendar público sincronizado con Airbnb. Para configurarlo o cambiarlo:
+
+1. En **Airbnb → Calendario → Disponibilidad → Sincronizar calendarios**, copia el enlace **Exportar calendario** (termina en `.ics`).
+2. En [calendar.google.com](https://calendar.google.com): **Otros calendarios → Desde URL**, pega el enlace `.ics`.
+3. En la configuración de ese calendario, hazlo **público** y, en **Integrar el calendario**, copia la dirección del `src` del iframe.
+4. Pégala en `calendarioSrc` dentro de CONFIG.
+
+Google actualiza el calendario importado automáticamente cada pocas horas. Deja `calendarioSrc: ""` para ocultarlo.
+
+---
+
+## Mapa
+
+`mapaEmbed` usa la inserción de Google Maps, que no necesita clave:
 
 ```js
-calendarioIcalUrl: "https://www.airbnb.es/calendar/ical/...",
+mapaEmbed: "https://maps.google.com/maps?q=Hinojos,%20Huelva&z=13&output=embed",
 ```
 
-Para cambiarlo, ve a **Airbnb → Anfitrión → Calendario → Disponibilidad → Sincronizar calendarios**, copia el enlace **Exportar calendario** (termina en `.ics`) y pégalo en `CONFIG.calendarioIcalUrl`.
-
-> **Actualización automática**: el calendario se consulta cada vez que se abre la página. En Netlify se usa primero la función propia `/.netlify/functions/ical`, porque los navegadores no pueden leer directamente muchos enlaces `.ics` de Airbnb por las reglas CORS aunque `wget` o `curl` sí puedan descargarlos. Si la función no está disponible, la web intenta proxies públicos de solo lectura como respaldo. Si Airbnb o un proxy bloquean temporalmente la consulta, se muestra un enlace a la página de reserva en lugar de enlazar al fichero `.ics`.
-
-### Alternativa con Google Calendar
-
-Si prefieres usar un calendario público embebido de Google, deja `calendarioIcalUrl: ""` y pega el `src` del iframe en `calendarioSrc`.
+Cambia lo que va tras `q=` para centrar el mapa en otro sitio (los espacios se escriben `%20`), y `z=` para el zoom. La lista `distancias` es la tarjeta que aparece sobre el mapa.
 
 ---
 
 ## Publicar en internet (gratis)
 
-### Opción A — Netlify (más fácil)
+### GitHub Pages
 
-1. Ve a [netlify.com](https://netlify.com) y crea una cuenta gratuita.
-2. Arrastra la carpeta completa (con `index.html` y la carpeta `fotos/`) a la zona de despliegue.
-3. En segundos obtendrás una URL pública. Puedes conectar tu propio dominio.
+1. En el repositorio de GitHub: **Settings → Pages**.
+2. **Source: Deploy from a branch → `main` → `/ (root)` → Save**.
+3. En un par de minutos estará en `https://csanchez-cs.github.io/eljardindelbotanico/`.
 
-### Opción B — GitHub Pages
+Cada cambio que llegue a `main` se publica solo.
 
-1. Sube este repositorio a GitHub.
-2. Ve a **Settings → Pages → Source → Deploy from a branch → main / root**.
-3. La web estará disponible en `https://TU-USUARIO.github.io/NOMBRE-REPO/`.
+### Netlify
 
-### Opción C — Cualquier hosting
+Crea una cuenta en [netlify.com](https://netlify.com) y conecta el repositorio de GitHub, o arrastra la carpeta del proyecto a la zona de despliegue.
 
-Sube la carpeta completa (el `index.html` + la carpeta `fotos/`) por FTP a tu hosting. No se necesita base de datos ni lenguaje de servidor.
+### Cualquier hosting
 
----
+Sube `index.html` y la carpeta `imagenes/` por FTP.
 
-## Estructura del proyecto
-
-```
-eljardindelbotanico/
-├── index.html       # Toda la web (HTML + CSS + JS en un solo archivo)
-├── README.md        # Esta guía
-└── fotos/           # Crea esta carpeta y añade tus imágenes
-    ├── portada.jpg
-    ├── fachada.jpg
-    ├── entorno.jpg
-    ├── galeria-1.jpg
-    └── ...
-```
+En los tres casos puedes conectar un dominio propio con HTTPS gratuito.
 
 ---
 
 ## Personalización avanzada
 
-| Qué cambiar | Dónde está |
+| Qué cambiar | Dónde |
 |---|---|
-| Colores del sitio | Variables CSS `:root` al inicio del `<style>` |
-| Fuentes tipográficas | Enlace de Google Fonts en el `<head>` + propiedad `font-family` |
-| Secciones de servicios | Array `servicios:` en CONFIG |
-| Opiniones / reseñas | Array `opiniones:` en CONFIG |
-| Añadir/quitar secciones | Editar el HTML directamente |
+| Colores | Variables CSS en `:root`, al inicio de `<style>` |
+| Tipografías | Enlace de Google Fonts en `<head>` y variables `--serif` / `--sans` |
+| Añadir o quitar secciones | HTML, entre `<main>` y `</main>` |
+
+La web respeta la preferencia del sistema «reducir movimiento»: si está activada, se desactivan las animaciones.
 
 ---
 
 ## Licencia
 
-Uso libre para el proyecto personal de esta casa rural.
+Uso libre para el proyecto de esta casa rural.
