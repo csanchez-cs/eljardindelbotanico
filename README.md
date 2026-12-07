@@ -104,14 +104,29 @@ La lista `normas` aparece bajo los botones de reserva. Añade o quita líneas li
 
 ## Calendario de disponibilidad (Google Calendar)
 
-La sección «Disponibilidad» muestra un Google Calendar público sincronizado con Airbnb. Para configurarlo o cambiarlo:
+La sección «Disponibilidad» muestra en un mismo cuadro los calendarios de **Airbnb** y **Booking**, cada uno de un color y con una leyenda debajo. Cada plataforma es un Google Calendar público que importa el calendario `.ics` de esa plataforma. Se configuran en CONFIG:
 
-1. En **Airbnb → Calendario → Disponibilidad → Sincronizar calendarios**, copia el enlace **Exportar calendario** (termina en `.ics`).
-2. En [calendar.google.com](https://calendar.google.com): **Otros calendarios → Desde URL**, pega el enlace `.ics`.
-3. En la configuración de ese calendario, hazlo **público** y, en **Integrar el calendario**, copia la dirección del `src` del iframe.
-4. Pégala en `calendarioSrc` dentro de CONFIG.
+```js
+calendarios: [
+  { nombre: "Airbnb",  id: "4ko819...@import.calendar.google.com", color: "#E67C73" },
+  { nombre: "Booking", id: "spdbgt...@import.calendar.google.com", color: "#3F51B5" },
+],
+calendarioZonaHoraria: "Europe/Madrid",
+```
 
-Google actualiza el calendario importado automáticamente cada pocas horas. Deja `calendarioSrc: ""` para ocultarlo.
+### Añadir o cambiar un calendario
+
+1. Copia el enlace `.ics` de exportación de la plataforma:
+   - **Airbnb**: Calendario → Disponibilidad → Sincronizar calendarios → **Exportar calendario**.
+   - **Booking.com** (Extranet): Tarifas y disponibilidad → Sincronizar calendarios → **Exportar calendario**.
+2. En [calendar.google.com](https://calendar.google.com): **Otros calendarios (+) → Desde URL**, pega el enlace `.ics`.
+3. En la configuración de ese calendario: **Permisos de acceso → Hacer disponible públicamente** (si no, los visitantes no lo ven).
+4. En **Integrar el calendario**, copia el **ID del calendario** y ponlo en `id` dentro de la lista `calendarios`.
+
+- `nombre` es el texto de la leyenda (la leyenda solo aparece si hay más de un calendario).
+- `color` debe ser uno de los colores de Google Calendar, que son los únicos que respeta: `#D50000`, `#E67C73`, `#F4511E`, `#F6BF26`, `#33B679`, `#0B8043`, `#039BE5`, `#3F51B5`, `#7986CB`, `#8E24AA`, `#616161`.
+
+Google actualiza los calendarios importados automáticamente cada pocas horas. Si Airbnb y Booking están sincronizados entre sí, una misma reserva puede aparecer en los dos colores. Deja `calendarios: []` para ocultar el calendario.
 
 ---
 

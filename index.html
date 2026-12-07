@@ -37,9 +37,9 @@
         Para QUITAR una foto: borra su línea.
      AIRBNB / DISPONIBILIDAD
      7. Pon la URL de tu anuncio de Airbnb en "enlaceAirbnb".
-        Para mostrar el calendario de disponibilidad, pega el src
-        de Google Calendar en "calendarioSrc". Deja vacío ("")
-        para ocultarlo.
+        Para mostrar el calendario de disponibilidad, pon los IDs
+        de Google Calendar en la lista "calendarios". Deja la lista
+        vacía ([]) para ocultarlo.
      ============================================================ -->
 
 <script>
@@ -196,8 +196,15 @@ const CONFIG = {
     "Llegada autónoma con caja de seguridad para llaves",
   ],
   calendarioTitulo: "Calendario de ocupación",
-  /* CALENDARIO: pega aquí el src del iframe de Google Calendar. */
-  calendarioSrc: "https://calendar.google.com/calendar/embed?src=4ko819flq8g2dh70c1jo8ol0l49icbls%40import.calendar.google.com&ctz=UTC",
+  /* CALENDARIOS: un Google Calendar público por plataforma (el ID está en
+     Google Calendar → Configuración del calendario → Integrar el calendario).
+     "color" debe ser uno de los colores de Google Calendar (ver README).
+     Deja la lista vacía ([]) para ocultar el calendario. */
+  calendarios: [
+    { nombre: "Airbnb",  id: "4ko819flq8g2dh70c1jo8ol0l49icbls@import.calendar.google.com", color: "#E67C73" },
+    { nombre: "Booking", id: "spdbgti74hm7abv0r8h5k2kplaorta0m@import.calendar.google.com", color: "#3F51B5" },
+  ],
+  calendarioZonaHoraria: "Europe/Madrid",
 
   /* ════════════════════════════════════════════════════════════
      10 · SECCIÓN «OPINIONES» (reseñas reales de Airbnb)
@@ -549,6 +556,9 @@ nav a:hover,nav a[aria-current="true"]{background:rgba(255,255,255,.16)}
 .calendario-panel{padding:26px}
 .calendario-panel h3{margin:4px 6px 18px}
 .calendario-panel iframe{display:block;width:100%;height:560px;border:0;border-radius:16px;background:var(--arena)}
+.calendario-leyenda{display:flex;flex-wrap:wrap;gap:8px 22px;margin:16px 6px 2px;font-size:14px;color:var(--gris)}
+.calendario-leyenda li{display:flex;align-items:center;gap:8px}
+.calendario-leyenda span{width:12px;height:12px;border-radius:4px;flex-shrink:0}
 @media(max-width:940px){.dispo-grid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:560px){
   .panel{padding:26px 22px}
@@ -1097,12 +1107,25 @@ if(CONFIG.normas && CONFIG.normas.length){
 } else {
   $("bloque-normas").remove();
 }
-if(CONFIG.calendarioSrc){
+const calendarios = (CONFIG.calendarios || []).filter(c => c.id);
+if(calendarios.length){
+  const params = new URLSearchParams({ ctz: CONFIG.calendarioZonaHoraria || "Europe/Madrid", hl: "es", showCalendars: "0", showPrint: "0" });
+  calendarios.forEach(c => { params.append("src", c.id); if(c.color) params.append("color", c.color); });
   const cal = crear("iframe");
-  cal.src = CONFIG.calendarioSrc;
+  cal.src = "https://calendar.google.com/calendar/embed?" + params;
   cal.title = "Calendario de disponibilidad";
   cal.loading = "lazy";
   $("calendario-container").append(cal);
+  if(calendarios.length > 1){
+    const leyenda = crear("ul", "calendario-leyenda");
+    calendarios.forEach(c => {
+      const li = crear("li"), punto = crear("span");
+      punto.style.background = c.color || "var(--oliva)";
+      li.append(punto, c.nombre);
+      leyenda.append(li);
+    });
+    $("calendario-container").append(leyenda);
+  }
 } else {
   $("calendario-container").remove();
   $("dispo-grid").classList.add("sin-calendario");
