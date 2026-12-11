@@ -12,6 +12,9 @@ Es una página estática: un único archivo `index.html` más la carpeta `imagen
 eljardindelbotanico/
 ├── index.html    # Toda la web (HTML + CSS + JavaScript)
 ├── README.md     # Esta guía
+├── CNAME         # Dominio propio de GitHub Pages (eljardindelbotanico.es)
+├── sitemap.xml   # Lista de páginas para los buscadores
+├── robots.txt    # Reglas de rastreo para los buscadores
 └── imagenes/     # Fotos de la casa (.avif)
 ```
 
@@ -161,6 +164,45 @@ Crea una cuenta en [netlify.com](https://netlify.com) y conecta el repositorio d
 Sube `index.html` y la carpeta `imagenes/` por FTP.
 
 En los tres casos puedes conectar un dominio propio con HTTPS gratuito.
+
+---
+
+## Buscadores: sitemap.xml y robots.txt
+
+Los dos archivos están en la raíz del repositorio, junto a `index.html`. GitHub Pages los publica tal cual en la raíz del dominio:
+
+| Archivo | Dirección pública | Para qué sirve |
+|---|---|---|
+| `sitemap.xml` | `https://eljardindelbotanico.es/sitemap.xml` | Indica a Google y a otros buscadores qué páginas deben indexar |
+| `robots.txt` | `https://eljardindelbotanico.es/robots.txt` | Permite rastrear toda la web (incluidos CSS, JavaScript e imágenes) e indica dónde está el sitemap |
+
+`robots.txt` no oculta nada: todo lo que hay en el repositorio es público. No lo uses para proteger información.
+
+### Mantener el sitemap al día
+
+La web es una sola página, así que el sitemap contiene una única URL: `https://eljardindelbotanico.es/`. Las secciones del menú (`#casa`, `#galeria`…) son partes de esa misma página y no se añaden.
+
+- **Cambios importantes en el contenido** (textos, fotos, servicios): pon en `<lastmod>` la fecha en que se publican, en formato `AAAA-MM-DD`. No la cambies por retoques menores: Google solo tiene en cuenta esta fecha si es fiable.
+- **Página nueva** (por ejemplo `normas.html`): añade otro bloque `<url>` con su dirección completa:
+
+  ```xml
+  <url>
+    <loc>https://eljardindelbotanico.es/normas.html</loc>
+    <lastmod>2027-01-15</lastmod>
+  </url>
+  ```
+
+  Usa siempre `https://eljardindelbotanico.es/…`. No pongas direcciones `github.io`, anclas (`#`) ni parámetros (`?utm_…`).
+- **Versión en otro idioma** con su propia dirección (por ejemplo `/en/`): añádela también y enlaza las versiones entre sí con `hreflang`, siguiendo la [guía de Google sobre versiones localizadas](https://developers.google.com/search/docs/specialty/international/localized-versions).
+
+### Registrar el sitemap en Google Search Console
+
+1. Entra en [Google Search Console](https://search.google.com/search-console) y elige la propiedad de `eljardindelbotanico.es`.
+2. En el menú lateral, abre **Indexación → Sitemaps**.
+3. Escribe `sitemap.xml` en el campo para añadir un sitemap nuevo y pulsa **Enviar**.
+4. Al cabo de unos minutos el estado debe ser **Correcto**, con 1 página descubierta.
+
+No hace falta volver a enviarlo cada vez que lo cambies: Google lo vuelve a leer periódicamente.
 
 ---
 
