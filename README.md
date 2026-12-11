@@ -15,7 +15,7 @@ eljardindelbotanico/
 ├── CNAME         # Dominio propio de GitHub Pages (eljardindelbotanico.es)
 ├── sitemap.xml   # Lista de páginas para los buscadores
 ├── robots.txt    # Reglas de rastreo para los buscadores
-└── imagenes/     # Fotos de la casa (.avif)
+└── imagenes/     # Fotos de la casa (.avif) e imagen para redes sociales (.jpg)
 ```
 
 ---
@@ -203,6 +203,54 @@ La web es una sola página, así que el sitemap contiene una única URL: `https:
 4. Al cabo de unos minutos el estado debe ser **Correcto**, con 1 página descubierta.
 
 No hace falta volver a enviarlo cada vez que lo cambies: Google lo vuelve a leer periódicamente.
+
+---
+
+## Metadatos SEO y redes sociales
+
+Al principio del `<head>` de `index.html`, en el bloque comentado **«METADATOS SEO Y REDES SOCIALES»**, están las etiquetas que leen Google y las redes sociales. Están escritas tal cual en el HTML (no las genera JavaScript), porque WhatsApp, Facebook, X o LinkedIn no ejecutan JavaScript al crear la vista previa de un enlace.
+
+| Etiqueta | Para qué sirve |
+|---|---|
+| `<title>` | Título del resultado en Google y de la pestaña del navegador. Unos 50-60 caracteres |
+| `<meta name="description">` | Texto bajo el título en Google (si Google decide usarlo). Unos 140-160 caracteres |
+| `<link rel="canonical">` | Dirección oficial de la página: siempre `https://eljardindelbotanico.es/` |
+| `og:*` (Open Graph) | Vista previa al compartir en WhatsApp, Facebook, LinkedIn, Telegram... |
+| `twitter:*` | Vista previa en X (Twitter), con imagen grande (`summary_large_image`) |
+
+### Cambiar el título o la descripción
+
+El mismo texto aparece en varios sitios. Cámbialo en todos para que no se contradigan:
+
+1. `<title>`, `og:title` y `twitter:title`.
+2. `<meta name="description">`, `og:description` y `twitter:description`.
+3. En los datos estructurados, entidad `WebPage`: `name` (= título) y `description`.
+
+Escribe textos naturales y ciertos, que se correspondan con lo que se ve en la página. No repitas palabras clave ni uses `meta keywords` (Google la ignora). El título de la pestaña no se toca desde `CONFIG`: el JavaScript ya no lo sobrescribe.
+
+### Dirección canónica
+
+`canonical`, `og:url`, la `<loc>` de `sitemap.xml` y la `url` del JSON-LD deben ser la misma: `https://eljardindelbotanico.es/`, con HTTPS, sin `www`, sin `github.io`, sin anclas (`#galeria`) ni parámetros (`?utm_…`). Debe haber una sola etiqueta `canonical`.
+
+### Imagen para compartir
+
+La imagen es `imagenes/og-casa-rural-piscina-jardin-donana.jpg`: un recorte de `imagenes/piscina.avif` (la foto original no se ha modificado) a **1200 × 630 px en JPEG**, el formato que aceptan todas las redes (AVIF no es compatible con varias de ellas). Pesa unos 190 KB.
+
+Para cambiarla:
+
+1. Prepara una foto real de la casa en JPEG de 1200 × 630 px (proporción 1,91:1), recortada sin deformar, de menos de 300 KB si es posible.
+2. Guárdala en `imagenes/` con un nombre sin espacios, tildes ni `ñ`.
+3. Actualiza `og:image`, `og:image:secure_url` y `twitter:image` con la dirección completa (`https://eljardindelbotanico.es/imagenes/...`), y `og:image:width`, `og:image:height`, `og:image:type` y los dos `...:image:alt` con los datos reales.
+
+Las redes guardan la vista previa en caché durante días. Tras publicar un cambio, fuérzala con el [Depurador de compartir de Facebook](https://developers.facebook.com/tools/debug/) (sirve también para WhatsApp) y el [Post Inspector de LinkedIn](https://www.linkedin.com/post-inspector/).
+
+### Idiomas
+
+La web está solo en español (`<html lang="es">`, `og:locale` `es_ES`) y tiene una única dirección, así que no lleva etiquetas `hreflang`. Si algún día se crea una versión en otro idioma con su propia dirección (por ejemplo `/en/`), esa página necesitará su propio título, descripción, `canonical`, `og:locale` (`en_GB`), etiquetas `hreflang` recíprocas en ambas versiones y su entrada en `sitemap.xml`. No añadas `hreflang` que apunten todas a la misma dirección.
+
+### Cuenta de X
+
+No se usa `twitter:site` porque el alojamiento no tiene cuenta oficial en X. Si se crea, añade `<meta name="twitter:site" content="@cuenta">` junto a las demás etiquetas `twitter:*`.
 
 ---
 
