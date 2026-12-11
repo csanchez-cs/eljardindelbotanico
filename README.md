@@ -206,6 +206,59 @@ No hace falta volver a enviarlo cada vez que lo cambies: Google lo vuelve a leer
 
 ---
 
+## Datos estructurados (Schema.org)
+
+Para que Google, Bing y otros buscadores entiendan qué es el alojamiento, dónde está y qué ofrece, `index.html` lleva en el `<head>` un único bloque `<script type="application/ld+json">`, justo debajo de las etiquetas `<meta>`. No se ve en la página y no usa JavaScript: está escrito tal cual en el HTML.
+
+El bloque usa `@graph` con tres entidades enlazadas por `@id`:
+
+| Entidad | `@id` | Qué representa |
+|---|---|---|
+| `WebSite` | `https://eljardindelbotanico.es/#website` | La web oficial |
+| `WebPage` | `https://eljardindelbotanico.es/#webpage` | La página de inicio. Apunta a la web (`isPartOf`) y al alojamiento (`mainEntity`) |
+| `VacationRental` | `https://eljardindelbotanico.es/#alojamiento` | La villa: nombre, descripción, teléfono, horarios, dirección, coordenadas, fotos, perfiles de Airbnb y Booking (`sameAs`) |
+
+Dentro de `VacationRental`, `containsPlace` (tipo `Accommodation`) recoge la capacidad (`occupancy`), los dormitorios, los baños, las camas (`bed`) y las comodidades (`amenityFeature`), incluido el número de registro turístico (`licenseNum`).
+
+### Mantenerlos al día
+
+Los datos estructurados **repiten** información del bloque `CONFIG`. Si cambias algo de esta lista en `CONFIG`, cámbialo también en el JSON-LD:
+
+| Dato en CONFIG | Propiedad en el JSON-LD |
+|---|---|
+| `telefono` | `telephone` |
+| `licencia` | `amenityFeature` → `licenseNum` |
+| `capacidad`, `maxViajeros` | `occupancy`, `numberOfBedrooms`, `numberOfBathroomsTotal`, `bed` |
+| `servicios`, `casaTexto2` | `amenityFeature` |
+| `normas` (horas de llegada y salida) | `checkinTime`, `checkoutTime` (formato `HH:MM:SS`) |
+| `mapaEmbed` (coordenadas) | `geo` |
+| `enlaceAirbnb`, `enlaceBooking` | `sameAs` |
+| Fotos de `imagenes/` | `image` |
+
+Reglas:
+
+- **No cambies** `identifier` (`eljardindelbotanico-hinojos`) ni los `@id`: Google los usa para reconocer el mismo alojamiento a lo largo del tiempo.
+- Los nombres de comodidades que entiende Google van **en inglés** y con la grafía exacta de su [lista](https://developers.google.com/search/docs/appearance/structured-data/vacation-rental) (`pool`, `wifi`, `ac`, `fireplace`…). Las que no están en esa lista se escriben en español y Google puede ignorarlas.
+- Pon solo datos que también aparezcan en la web y sean ciertos. No añadas precios, disponibilidad ni valoraciones copiadas de Airbnb o Booking.
+- Las fotos van con dirección completa (`https://eljardindelbotanico.es/imagenes/...`). La `ñ` se escribe `%C3%B1` (por ejemplo `ba%C3%B1o_torreta.avif`). Google pide al menos 8, con dormitorio, baño y zona común.
+- Si añades una dirección postal o el código postal, hazlo dentro de `address` (`streetAddress`, `postalCode`) y solo si quieres que sean públicos.
+
+### Validar después de cada cambio
+
+1. Comprueba que el JSON es válido (una coma de más lo invalida entero). Por ejemplo, pega el contenido del bloque en [jsonlint.com](https://jsonlint.com).
+2. Publica el cambio y pasa la dirección `https://eljardindelbotanico.es/` por:
+   - [Schema Markup Validator](https://validator.schema.org/): validez según Schema.org. Debe salir sin errores.
+   - [Prueba de resultados enriquecidos de Google](https://search.google.com/test/rich-results): requisitos de Google.
+3. En Search Console, **Inspección de URLs → Solicitar indexación** si el cambio es importante.
+
+### Limitaciones
+
+- Un marcado válido no garantiza resultados enriquecidos. Los resultados de alquiler vacacional de Google están reservados a proveedores integrados con **Google Hotel Center** (por invitación o mediante su formulario de interés). Para una web propia como esta, el marcado sirve sobre todo para que los buscadores identifiquen bien el alojamiento.
+- Por eso es normal que la Prueba de resultados enriquecidos diga que la página no es apta para un tipo concreto de resultado, aunque Schema Markup Validator no muestre errores.
+- No se incluyen valoraciones (`aggregateRating`, `review`): las de la web proceden de Airbnb, y Google no admite marcar reseñas recogidas en otras plataformas.
+
+---
+
 ## Personalización avanzada
 
 | Qué cambiar | Dónde |
