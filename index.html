@@ -10,6 +10,131 @@
 <meta property="og:type" content="website">
 <meta property="og:image" content="imagenes/aerea_1.avif">
 <meta name="theme-color" content="#1e2a1d">
+
+<!-- ============================================================
+     DATOS ESTRUCTURADOS (Schema.org, JSON-LD) para buscadores
+     No se ven en la página. Repiten datos del bloque CONFIG de
+     abajo: si cambias el teléfono, la licencia, la capacidad, las
+     comodidades, las fotos o los horarios, cámbialos también aquí.
+     Guía completa en README.md → «Datos estructurados».
+     ============================================================ -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://eljardindelbotanico.es/#website",
+      "url": "https://eljardindelbotanico.es/",
+      "name": "El Jardín del Botánico",
+      "description": "Web oficial de El Jardín del Botánico, villa con jardín de más de 2000 m² y piscina en Hinojos (Huelva), en el entorno de Doñana.",
+      "inLanguage": "es"
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://eljardindelbotanico.es/#webpage",
+      "url": "https://eljardindelbotanico.es/",
+      "name": "El Jardín del Botánico — Alojamiento rural en Andalucía",
+      "description": "Villa con jardín de más de 2000 m² y piscina en Hinojos (Huelva), en pleno Parque Natural de Doñana. Hasta 11 viajeros.",
+      "inLanguage": "es",
+      "isPartOf": { "@id": "https://eljardindelbotanico.es/#website" },
+      "mainEntity": { "@id": "https://eljardindelbotanico.es/#alojamiento" },
+      "primaryImageOfPage": {
+        "@type": "ImageObject",
+        "@id": "https://eljardindelbotanico.es/#imagen-principal",
+        "url": "https://eljardindelbotanico.es/imagenes/aerea_1.avif",
+        "contentUrl": "https://eljardindelbotanico.es/imagenes/aerea_1.avif",
+        "width": 1920,
+        "height": 1080,
+        "caption": "Vista aérea de El Jardín del Botánico"
+      }
+    },
+    {
+      "@type": "VacationRental",
+      "@id": "https://eljardindelbotanico.es/#alojamiento",
+      "identifier": "eljardindelbotanico-hinojos",
+      "name": "El Jardín del Botánico",
+      "additionalType": "Villa",
+      "description": "Chalet de una sola planta con un jardín de más de 2000 m² en Hinojos (Huelva), a pocos metros de un pinar en el entorno del Parque Natural de Doñana y a 30 minutos de Sevilla, Huelva y la playa de Matalascañas. Con piscina privada, chimenea, dos grandes terrazas, barbacoa, zona de juegos con billar y diana, y wifi.",
+      "url": "https://eljardindelbotanico.es/",
+      "mainEntityOfPage": { "@id": "https://eljardindelbotanico.es/#webpage" },
+      "telephone": "+34 623 81 99 00",
+      "checkinTime": "15:00:00",
+      "checkoutTime": "11:00:00",
+      "address": {
+        "@type": "PostalAddress",
+        "addressLocality": "Hinojos",
+        "addressRegion": "Huelva",
+        "addressCountry": "ES"
+      },
+      "geo": {
+        "@type": "GeoCoordinates",
+        "latitude": 37.2919423,
+        "longitude": -6.3845704
+      },
+      "hasMap": "https://maps.app.goo.gl/vVWH55kz3ZXNzA3r6",
+      "image": [
+        "https://eljardindelbotanico.es/imagenes/aerea_1.avif",
+        "https://eljardindelbotanico.es/imagenes/piscina.avif",
+        "https://eljardindelbotanico.es/imagenes/jardin_trasero.avif",
+        "https://eljardindelbotanico.es/imagenes/porche_trasero_1.avif",
+        "https://eljardindelbotanico.es/imagenes/porche_delantero_3.avif",
+        "https://eljardindelbotanico.es/imagenes/salon_1.avif",
+        "https://eljardindelbotanico.es/imagenes/comedor.avif",
+        "https://eljardindelbotanico.es/imagenes/cocina.avif",
+        "https://eljardindelbotanico.es/imagenes/zona_juegos_1.avif",
+        "https://eljardindelbotanico.es/imagenes/dormitorio_2.avif",
+        "https://eljardindelbotanico.es/imagenes/dormitorio_3.avif",
+        "https://eljardindelbotanico.es/imagenes/dormitorio_torreta.avif",
+        "https://eljardindelbotanico.es/imagenes/ba%C3%B1o_habitacion.avif",
+        "https://eljardindelbotanico.es/imagenes/ba%C3%B1o_torreta.avif"
+      ],
+      "sameAs": [
+        "https://www.airbnb.es/rooms/603506462080632274",
+        "https://www.booking.com/hotel/es/el-jardin-del-botanico.es.html"
+      ],
+      "containsPlace": {
+        "@type": "Accommodation",
+        "additionalType": "EntirePlace",
+        "occupancy": {
+          "@type": "QuantitativeValue",
+          "maxValue": 11,
+          "value": 11
+        },
+        "numberOfBedrooms": 5,
+        "numberOfBathroomsTotal": 3,
+        "bed": {
+          "@type": "BedDetails",
+          "numberOfBeds": 7
+        },
+        "amenityFeature": [
+          { "@type": "LocationFeatureSpecification", "name": "licenseNum", "value": "Andalucía: VTAR/HU/009267" },
+          { "@type": "LocationFeatureSpecification", "name": "pool", "value": true },
+          { "@type": "LocationFeatureSpecification", "name": "poolType", "value": "Outdoor" },
+          { "@type": "LocationFeatureSpecification", "name": "wifi", "value": true },
+          { "@type": "LocationFeatureSpecification", "name": "ac", "value": true },
+          { "@type": "LocationFeatureSpecification", "name": "heating", "value": true },
+          { "@type": "LocationFeatureSpecification", "name": "fireplace", "value": true },
+          { "@type": "LocationFeatureSpecification", "name": "kitchen", "value": true },
+          { "@type": "LocationFeatureSpecification", "name": "ovenStove", "value": true },
+          { "@type": "LocationFeatureSpecification", "name": "outdoorGrill", "value": true },
+          { "@type": "LocationFeatureSpecification", "name": "patio", "value": true },
+          { "@type": "LocationFeatureSpecification", "name": "tv", "value": true },
+          { "@type": "LocationFeatureSpecification", "name": "washerDryer", "value": true },
+          { "@type": "LocationFeatureSpecification", "name": "crib", "value": true },
+          { "@type": "LocationFeatureSpecification", "name": "selfCheckinCheckout", "value": true },
+          { "@type": "LocationFeatureSpecification", "name": "parkingType", "value": "Free" },
+          { "@type": "LocationFeatureSpecification", "name": "Jardín privado vallado de más de 2000 m²", "value": true },
+          { "@type": "LocationFeatureSpecification", "name": "Mesa de billar y diana", "value": true },
+          { "@type": "LocationFeatureSpecification", "name": "Lavavajillas", "value": true },
+          { "@type": "LocationFeatureSpecification", "name": "Trona", "value": true },
+          { "@type": "LocationFeatureSpecification", "name": "Zona de trabajo", "value": true }
+        ]
+      }
+    }
+  ]
+}
+</script>
 <script>document.documentElement.classList.add("js");</script>
 
 <!-- ============================================================
