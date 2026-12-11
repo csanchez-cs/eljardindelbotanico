@@ -3,12 +3,40 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>El Jardín del Botánico — Alojamiento rural en Andalucía</title>
-<meta name="description" content="Villa con jardín de más de 2000 m² y piscina en Hinojos (Huelva), en pleno Parque Natural de Doñana. Hasta 11 viajeros. ¡Reserva ahora!">
-<meta property="og:title" content="El Jardín del Botánico — Villa en Doñana">
-<meta property="og:description" content="Villa con jardín de más de 2000 m² y piscina en Hinojos, corazón de Doñana. A 30 min de Sevilla, Huelva y la playa.">
+<!-- ============================================================
+     METADATOS SEO Y REDES SOCIALES (estáticos, en el HTML inicial)
+     · <title> y description: lo que muestra Google en resultados.
+     · Open Graph (og:*) y Twitter Cards (twitter:*): la vista
+       previa al compartir en WhatsApp, Facebook, X, LinkedIn...
+     Si cambias el título o la descripción, cámbialos en los tres
+     sitios (title/description, og:* y twitter:*) y en el bloque
+     "WebPage" de los datos estructurados de abajo.
+     La URL canónica y og:url deben ser siempre
+     https://eljardindelbotanico.es/ (igual que en sitemap.xml).
+     Guía completa en README.md → «Metadatos SEO y redes sociales».
+     ============================================================ -->
+<title>Casa rural con piscina en Doñana | El Jardín del Botánico</title>
+<meta name="description" content="Alojamiento rural con piscina privada y jardín de más de 2000 m² en Hinojos (Huelva), junto a Doñana. Hasta 11 viajeros, a 30 minutos de Sevilla y la playa.">
+<link rel="canonical" href="https://eljardindelbotanico.es/">
+
 <meta property="og:type" content="website">
-<meta property="og:image" content="imagenes/aerea_1.avif">
+<meta property="og:site_name" content="El Jardín del Botánico">
+<meta property="og:locale" content="es_ES">
+<meta property="og:url" content="https://eljardindelbotanico.es/">
+<meta property="og:title" content="Casa rural con piscina en Doñana | El Jardín del Botánico">
+<meta property="og:description" content="Alojamiento rural con piscina privada y jardín de más de 2000 m² en Hinojos (Huelva), junto a Doñana. Hasta 11 viajeros, a 30 minutos de Sevilla y la playa.">
+<meta property="og:image" content="https://eljardindelbotanico.es/imagenes/og-casa-rural-piscina-jardin-donana.jpg">
+<meta property="og:image:secure_url" content="https://eljardindelbotanico.es/imagenes/og-casa-rural-piscina-jardin-donana.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Piscina privada y jardín frente al porche de El Jardín del Botánico, en Hinojos (Huelva)">
+
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Casa rural con piscina en Doñana | El Jardín del Botánico">
+<meta name="twitter:description" content="Alojamiento rural con piscina privada y jardín de más de 2000 m² en Hinojos (Huelva), junto a Doñana. Hasta 11 viajeros, a 30 minutos de Sevilla y la playa.">
+<meta name="twitter:image" content="https://eljardindelbotanico.es/imagenes/og-casa-rural-piscina-jardin-donana.jpg">
+<meta name="twitter:image:alt" content="Piscina privada y jardín frente al porche de El Jardín del Botánico, en Hinojos (Huelva)">
 <meta name="theme-color" content="#1e2a1d">
 
 <!-- ============================================================
@@ -34,8 +62,8 @@
       "@type": "WebPage",
       "@id": "https://eljardindelbotanico.es/#webpage",
       "url": "https://eljardindelbotanico.es/",
-      "name": "El Jardín del Botánico — Alojamiento rural en Andalucía",
-      "description": "Villa con jardín de más de 2000 m² y piscina en Hinojos (Huelva), en pleno Parque Natural de Doñana. Hasta 11 viajeros.",
+      "name": "Casa rural con piscina en Doñana | El Jardín del Botánico",
+      "description": "Alojamiento rural con piscina privada y jardín de más de 2000 m² en Hinojos (Huelva), junto a Doñana. Hasta 11 viajeros, a 30 minutos de Sevilla y la playa.",
       "inLanguage": "es",
       "isPartOf": { "@id": "https://eljardindelbotanico.es/#website" },
       "mainEntity": { "@id": "https://eljardindelbotanico.es/#alojamiento" },
@@ -151,8 +179,9 @@
      3. La descripción de la PORTADA ("descripcionPortada") y el
         texto de la sección LA CASA ("casaTexto1") son
         INDEPENDIENTES: puedes cambiar uno sin afectar al otro.
-     4. El texto que muestra Google en los resultados de búsqueda
-        se edita arriba del todo, en <meta name="description">.
+     4. El título y el texto que muestran Google y las redes
+        sociales se editan arriba del todo, en el bloque
+        «METADATOS SEO Y REDES SOCIALES» (no en CONFIG).
      FOTOS
      5. Guarda tus imágenes en la carpeta "imagenes" con los
         nombres que aparecen en CONFIG (o cambia los nombres en
@@ -1117,7 +1146,9 @@ const msgBase = "Hola, me gustaría consultar la disponibilidad de " + CONFIG.no
 /* ---------- Textos ---------- */
 document.querySelectorAll("[data-texto]").forEach(el => { el.textContent = CONFIG[el.dataset.texto] || ""; });
 document.querySelectorAll("[data-texto-html]").forEach(el => { el.innerHTML = CONFIG[el.dataset.textoHtml] || ""; });
-document.title = CONFIG.nombre + " — " + CONFIG.lema;
+/* El título de la pestaña (<title>) se define en el HTML, en el bloque
+   «METADATOS SEO Y REDES SOCIALES»: no se sobrescribe aquí para que
+   coincida con lo que leen Google y las redes sociales. */
 $("anio").textContent = new Date().getFullYear();
 $("enlace-resenas").href = CONFIG.enlaceResenas;
 $("boton-ver-casa").insertAdjacentHTML("beforeend", ICONO.flecha);
