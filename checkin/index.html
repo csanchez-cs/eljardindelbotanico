@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<!-- Política de seguridad del contenido. Si cambias el servidor de
+     Nextcloud (ORIGEN_NEXTCLOUD en checkin.js), cambia también aquí
+     el valor de frame-src. Guía: REGISTRO-VIAJEROS.md -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; frame-src https://secloud.duckdns.org; connect-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Registro de viajeros · El Jardín del Botánico</title>
+<meta name="theme-color" content="#1e2a1d">
+<link rel="stylesheet" href="checkin.css">
+<script src="checkin.js" defer></script>
+</head>
+<body>
+
+<!-- Sin enlaces internos con «#»: el fragmento de la URL es el
+     identificador de la reserva y no debe sustituirse. -->
+<header class="cabecera">
+  <div class="cabecera-barra">
+    <a class="logo" href="../">El Jardín del Botánico</a>
+    <a class="volver" href="../">Volver a la web</a>
+  </div>
+</header>
+
+<main class="contenido">
+  <h1>Registro de viajeros</h1>
+  <p class="intro">Completa una ficha por cada persona que se alojará en El Jardín del Botánico, incluidos los bebés. Puedes compartir el enlace con quienes viajan contigo.</p>
+  <p class="nota">Si viajas con menores de 14 años, completa también sus fichas. Ten a mano tu documento de identidad. No necesitamos fotos del documento ni datos bancarios.</p>
+
+  <noscript>
+    <section class="panel aviso" aria-labelledby="sin-js-titulo">
+      <h2 id="sin-js-titulo">Activa JavaScript para ver el formulario</h2>
+      <p>Este registro necesita JavaScript para mostrar el formulario de tu reserva. Actívalo en el navegador o escríbenos y te ayudamos a completarlo.</p>
+    </section>
+  </noscript>
+
+  <!-- Formulario de la reserva: se muestra solo con un enlace válido -->
+  <section class="registro" id="registro" aria-labelledby="registro-titulo" hidden>
+    <h2 class="sr-only" id="registro-titulo" tabindex="-1">Ficha de viajero</h2>
+
+    <p class="estado" id="estado" role="status" aria-live="polite"></p>
+
+    <div class="panel exito" id="exito" hidden>
+      <p class="exito-texto" id="exito-texto" role="status" aria-live="polite"></p>
+      <p>Si alguien más se aloja con vosotros, puede abrir este mismo enlace en su móvil o registrarse desde aquí.</p>
+      <button type="button" class="boton" id="otra-persona">Registrar a otra persona</button>
+    </div>
+
+    <div class="panel aviso" id="aviso-lento" hidden>
+      <p><strong>¿El formulario no aparece o muestra un error?</strong> Prueba a abrirlo en otra pestaña con el enlace de abajo. Si indica que no está disponible o ha caducado, pídenos un enlace nuevo.</p>
+      <p>Si ya has empezado a rellenarlo, al volver a cargarlo se borrará lo que hayas escrito.</p>
+      <button type="button" class="boton contorno" id="recargar">Volver a cargar el formulario</button>
+    </div>
+
+    <div class="marco" id="marco"></div>
+
+    <p class="alternativa">
+      <a class="enlace-externo" id="pestana" target="_blank" rel="noopener noreferrer" hidden>Abrir el formulario en otra pestaña</a>
+      <span class="nota">Se abre en el servidor de Nextcloud del alojamiento. Si el formulario indica que está cerrado o caducado, pídenos un enlace nuevo.</span>
+    </p>
+  </section>
+
+  <!-- Enlace sin identificador o con formato incorrecto -->
+  <section class="panel aviso" id="enlace-invalido" aria-labelledby="invalido-titulo" hidden>
+    <h2 id="invalido-titulo" tabindex="-1">No encontramos el formulario de tu reserva</h2>
+    <p>Abre el enlace completo que te enviamos con la reserva. Si no lo encuentras, contacta con nosotros.</p>
+    <p><a class="boton contorno" href="../">Volver a la web</a></p>
+  </section>
+
+  <p class="nota legal">Finalidad: registro documental de viajeros exigido por el Real Decreto 933/2021. Esta ficha solo recoge los datos; la comprobación de la identidad, la firma del parte y su comunicación a las autoridades son pasos posteriores y separados. El aviso de privacidad está al principio del formulario.</p>
+
+  <!-- Contacto público. Si cambian el teléfono o el WhatsApp de la web
+       (CONFIG.telefono y CONFIG.whatsapp en ../index.html), cámbialos aquí. -->
+  <section class="ayuda" aria-labelledby="ayuda-titulo">
+    <h2 id="ayuda-titulo">¿Necesitas ayuda?</h2>
+    <p>Escríbenos o llámanos y te ayudamos a completar el registro.</p>
+    <ul class="ayuda-acciones">
+      <li><a class="boton whatsapp" href="https://wa.me/34623819900?text=Hola%2C%20necesito%20ayuda%20con%20el%20registro%20de%20viajeros" target="_blank" rel="noopener noreferrer">Escribir por WhatsApp</a></li>
+      <li><a class="boton contorno" href="tel:+34623819900">Llamar: +34 623 81 99 00</a></li>
+    </ul>
+  </section>
+</main>
+
+<footer class="pie">
+  <p>El Jardín del Botánico · Hinojos (Huelva) · <a href="../">eljardindelbotanico.es</a></p>
+</footer>
+
+</body>
+</html>

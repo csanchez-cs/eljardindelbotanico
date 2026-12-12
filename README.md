@@ -15,6 +15,11 @@ eljardindelbotanico/
 ├── CNAME         # Dominio propio de GitHub Pages (eljardindelbotanico.es)
 ├── sitemap.xml   # Lista de páginas para los buscadores
 ├── robots.txt    # Reglas de rastreo para los buscadores
+├── REGISTRO-VIAJEROS.md  # Guía del registro de viajeros
+├── checkin/      # Registro de viajeros (página por invitación, no indexada)
+│   ├── index.html
+│   ├── checkin.css
+│   └── checkin.js
 └── imagenes/     # Fotos de la casa (.avif) e imagen para redes sociales (.jpg)
 ```
 
@@ -304,6 +309,16 @@ Reglas:
 - Un marcado válido no garantiza resultados enriquecidos. Los resultados de alquiler vacacional de Google están reservados a proveedores integrados con **Google Hotel Center** (por invitación o mediante su formulario de interés). Para una web propia como esta, el marcado sirve sobre todo para que los buscadores identifiquen bien el alojamiento.
 - Por eso es normal que la Prueba de resultados enriquecidos diga que la página no es apta para un tipo concreto de resultado, aunque Schema Markup Validator no muestre errores.
 - No se incluyen valoraciones (`aggregateRating`, `review`): las de la web proceden de Airbnb, y Google no admite marcar reseñas recogidas en otras plataformas.
+
+---
+
+## Registro de viajeros
+
+La página `https://eljardindelbotanico.es/checkin/#IDENTIFICADOR` muestra el formulario de Nextcloud Forms de cada reserva para que cada huésped complete su ficha desde el móvil. Es la misma para todas las reservas: crear una reserva nueva no requiere cambiar el código. No está enlazada desde la portada ni el sitemap y lleva `noindex`.
+
+El servidor de Nextcloud se configura en un único punto (`AJUSTES` al principio de `checkin/checkin.js`), junto con la línea `Content-Security-Policy` de `checkin/index.html`.
+
+Guía completa (preparación, procedimiento por reserva, pruebas y cómo revertir): **[REGISTRO-VIAJEROS.md](REGISTRO-VIAJEROS.md)**.
 
 ---
 

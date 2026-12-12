@@ -1,0 +1,128 @@
+/* Registro de viajeros · El Jardín del Botánico
+   Misma paleta que la portada (../index.html, variables de :root).
+   Sin tipografías externas: Georgia y las fuentes del sistema.
+   No intentes dar estilo al interior del iframe: es de otro origen. */
+
+:root{
+  --bosque:#1e2a1d;
+  --bosque-2:#2b3a29;
+  --oliva:#4f6136;
+  --salvia:#c9d3b4;
+  --arena:#f7f3ec;
+  --piedra:#eee7d9;
+  --linea:#ded4c1;
+  --tinta:#22261e;
+  --gris:#5a5f50;
+  --teja:#b0552f;
+  --wa:#167a3b;
+  --serif:Georgia,"Times New Roman",serif;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --ancho:880px;
+}
+
+*,*::before,*::after{box-sizing:border-box}
+*{margin:0;padding:0}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{
+  font-family:var(--sans);font-size:16.5px;line-height:1.6;color:var(--tinta);
+  background:var(--arena);min-height:100vh;display:flex;flex-direction:column;
+  overflow-wrap:break-word;
+}
+a{color:var(--oliva);text-underline-offset:3px}
+a:hover{color:var(--bosque)}
+ul{list-style:none}
+button{font:inherit}
+:focus-visible{outline:3px solid var(--teja);outline-offset:3px;border-radius:6px}
+.sr-only{
+  position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;
+  overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;
+}
+
+/* ---------- Cabecera compacta ---------- */
+.cabecera{background:var(--bosque);color:#fff}
+.cabecera-barra{
+  max-width:var(--ancho);margin:0 auto;padding:10px 18px;min-height:56px;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+}
+.logo{font-family:var(--serif);font-size:21px;line-height:1.15;color:#fff;text-decoration:none}
+.logo:hover{color:var(--salvia)}
+.volver{
+  color:#fff;font-size:14.5px;font-weight:600;text-decoration:none;
+  padding:10px 4px;min-height:44px;display:inline-flex;align-items:center;
+}
+.volver:hover{color:var(--salvia);text-decoration:underline}
+.cabecera :focus-visible{outline-color:#f1d7a8}
+
+/* ---------- Contenido ---------- */
+.contenido{flex:1;width:100%;max-width:var(--ancho);margin:0 auto;padding:20px 16px 40px}
+h1{font-family:var(--serif);font-weight:400;font-size:clamp(30px,6vw,42px);line-height:1.1;color:var(--bosque);margin-bottom:10px}
+h2{font-family:var(--serif);font-weight:400;font-size:24px;line-height:1.2;color:var(--bosque);margin-bottom:8px}
+.intro{font-size:17px;margin-bottom:8px}
+.nota{font-size:14.5px;color:var(--gris);margin-bottom:6px}
+.nota.legal{margin:20px 0 0}
+.contenido > .nota{margin-bottom:12px}
+.panel p + p{margin-top:8px}
+
+/* ---------- Paneles ---------- */
+.panel{border:1px solid var(--linea);border-radius:14px;background:#fff;padding:16px 18px;margin:12px 0}
+.panel.aviso{border-left:4px solid var(--teja)}
+.panel.exito{border-left:4px solid var(--oliva);background:#f3f6ec}
+.exito-texto{font-weight:700;color:var(--bosque)}
+.panel .boton{margin-top:12px}
+
+/* ---------- Estado de carga ---------- */
+.estado{font-size:14.5px;color:var(--gris);min-height:0;margin:4px 0}
+.estado:empty{display:none}
+.estado.cargando::before{
+  content:"";display:inline-block;width:14px;height:14px;margin-right:8px;vertical-align:-2px;
+  border:2px solid var(--linea);border-top-color:var(--oliva);border-radius:50%;
+  animation:girar .9s linear infinite;
+}
+@keyframes girar{to{transform:rotate(360deg)}}
+
+/* ---------- Formulario incrustado ---------- */
+.marco{width:100%;margin:8px 0 0;border:1px solid var(--linea);border-radius:14px;overflow:hidden;background:#fff}
+.marco:empty{display:none}
+.marco iframe{display:block;width:100%;max-width:100%;border:0;background:#fff}
+.alternativa{margin-top:12px}
+.alternativa .nota{display:block;margin-top:2px}
+.enlace-externo{
+  font-weight:700;display:inline-flex;align-items:center;min-height:44px;padding:4px 0;
+}
+.enlace-externo::after{content:" ↗";white-space:pre}
+
+/* ---------- Botones ---------- */
+.boton{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  min-height:48px;padding:12px 22px;border-radius:999px;border:1.5px solid transparent;cursor:pointer;
+  background:var(--bosque);color:#fff;text-decoration:none;font-weight:700;font-size:15.5px;line-height:1.25;
+  text-align:center;max-width:100%;
+}
+.boton:hover{background:var(--bosque-2);color:#fff}
+.boton.contorno{background:#fff;color:var(--tinta);border-color:#b9ac93}
+.boton.contorno:hover{background:var(--piedra);color:var(--tinta)}
+.boton.whatsapp{background:var(--wa)}
+.boton.whatsapp:hover{background:#106330}
+
+/* ---------- Ayuda ---------- */
+.ayuda{margin-top:28px;padding-top:20px;border-top:1px solid var(--linea)}
+.ayuda-acciones{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.ayuda-acciones li{max-width:100%}
+
+/* ---------- Pie ---------- */
+.pie{border-top:1px solid var(--linea);padding:16px;text-align:center;font-size:13.5px;color:var(--gris)}
+
+@media(max-width:420px){
+  .contenido{padding:14px 12px 32px}
+  h1{font-size:30px;margin-bottom:6px}
+  .intro{font-size:16px;line-height:1.5;margin-bottom:6px}
+  .contenido > .nota{line-height:1.5}
+  .ayuda-acciones{flex-direction:column}
+  .ayuda-acciones .boton{width:100%}
+  .panel{padding:14px}
+}
+@media(prefers-reduced-motion:reduce){
+  .estado.cargando::before{animation:none}
+}
+@media print{.cabecera,.ayuda,.pie{display:none}}
