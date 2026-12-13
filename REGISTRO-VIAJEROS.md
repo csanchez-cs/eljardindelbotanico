@@ -63,6 +63,14 @@ var AJUSTES = Object.freeze({
 - **`PREFIJO_RUTA`**: déjalo en `""` si los enlaces de Forms son `…/apps/forms/s/…`. Pon `"/index.php"` si son `…/index.php/apps/forms/s/…`.
 - **Contacto de ayuda**: el teléfono y el WhatsApp están escritos en `checkin/index.html` (bloque «¿Necesitas ayuda?»). Son los mismos que `CONFIG.telefono` y `CONFIG.whatsapp` de la portada: si cambian allí, cámbialos aquí también. El mensaje de WhatsApp es fijo («Hola, necesito ayuda con el registro de viajeros») y nunca incluye el enlace ni datos del huésped.
 
+### Desplazamiento dentro del formulario
+
+La página está pensada para que solo se desplace la página y nunca el formulario por dentro. Para eso hace el iframe tan alto como el formulario, usando la altura que comunica Forms (mensaje `resize-iframe`) más un margen de seguridad (`MARGEN_ALTURA`, 80 px). Forms mide solo hasta el final del formulario y no cuenta los márgenes inferiores de su propia página, así que sin ese margen el formulario se quedaría unos píxeles corto y se desplazaría por dentro, tapando el título. En cuanto llega ese mensaje, la página también quita la barra de desplazamiento propia del iframe (`scrolling="no"`), de modo que la rueda del ratón y el dedo mueven solo la página. Si el mensaje no llega nunca, el iframe conserva su desplazamiento para que el formulario siga siendo utilizable.
+
+- Si con el servidor real todavía se desplaza por dentro, sube `MARGEN_ALTURA` en `checkin/checkin.js` (por ejemplo, a 120).
+- Si el formulario se desplaza mucho por dentro y la altura no cambia nunca (se queda en unos 1100 px), la versión instalada de Forms no está enviando el mensaje de altura. Esto no se puede corregir desde la web, porque el formulario es de otro dominio. En ese caso habría que actualizar Forms.
+- Opción del lado del servidor (no la hace la web): con la app *Custom CSS* de Nextcloud se puede quitar el desplazamiento interior de los formularios incrustados, tal como indica la documentación de Forms (clase `app-forms-embedded`).
+
 ---
 
 ## Preparación (una sola vez)
@@ -159,6 +167,7 @@ El script de pruebas no está en el repositorio (se publicaría en la web).
 Hazlas con una copia de prueba, un enlace incrustable real y **datos ficticios**:
 
 - [ ] El formulario se ve dentro de `/checkin/` y la altura se ajusta (Android/Chrome, Firefox, Safari en iPhone y Mac).
+- [ ] Con el ratón sobre el formulario, la rueda desplaza la página y no el formulario; el título del formulario no queda tapado (si no, ver «Desplazamiento dentro del formulario»).
 - [ ] Se puede **enviar** desde el formulario incrustado en cada navegador. Safari bloquea las cookies de terceros: si el envío falla dentro de la web, la página no ofrece otra vía y habrá que enviar al huésped el enlace público de Forms (`…/apps/forms/s/…`) como alternativa.
 - [ ] Tras enviar aparece «Hemos recibido la ficha de una persona» (si la versión instalada no avisa a la web, se ve al menos la confirmación del propio Forms).
 - [ ] «Registrar a otra persona» y un segundo envío desde el mismo móvil funcionan.
