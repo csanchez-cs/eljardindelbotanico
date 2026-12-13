@@ -25,13 +25,12 @@ La parte que va detrás de `#` es el **identificador público** de la copia: el 
 - Lee solo lo que va detrás de `#`. Acepta únicamente letras y números (de 16 a 64 caracteres), que es el formato de los enlaces aleatorios de Forms. Cualquier otra cosa (direcciones completas, barras, puntos, `%`, espacios, `?`…) se rechaza sin contactar con Nextcloud y se muestra: «Abre el enlace completo que te enviamos con la reserva. Si no lo encuentras, contacta con nosotros».
 - Con un identificador válido carga un único formulario de `https://secloud.duckdns.org/apps/forms/embed/…`, ajusta su altura con los mensajes que envía Forms y, cuando Forms avisa de que se ha guardado una respuesta, muestra «Hemos recibido la ficha de una persona» y el botón «Registrar a otra persona» (que carga el formulario vacío otra vez).
 - Si en 12 segundos el formulario no da señales, ofrece ayuda y un botón «Volver a cargar el formulario», avisando de que se perdería lo escrito. Nunca recarga sola.
-- Siempre ofrece «Abrir el formulario en otra pestaña» (el enlace público de la misma copia), por si el navegador bloquea el formulario incrustado.
 - No usa cookies, almacenamiento del navegador, analítica, tipografías ni scripts de terceros. Lleva `noindex` para que los buscadores no la indexen y no envía la dirección de procedencia (`no-referrer`).
 
 ### Lo que la página **no** hace (límites importantes)
 
 - **El enlace no es una contraseña.** Cualquiera que lo reciba puede enviar una ficha mientras la copia esté abierta. La web no puede saber quién creó el enlace ni a qué reserva corresponde. Por eso cada reserva tiene su copia, y hay que cerrarla y revocar el enlace al terminar.
-- Lo que va tras `#` no se envía a GitHub Pages, pero sí queda visible en el navegador y viaja a Nextcloud dentro de la ruta del formulario. El dominio de Nextcloud (DuckDNS) se ve en las herramientas del navegador y en «Abrir en otra pestaña».
+- Lo que va tras `#` no se envía a GitHub Pages, pero sí queda visible en el navegador y viaja a Nextcloud dentro de la ruta del formulario. La página no muestra el enlace de Nextcloud, pero su dominio (DuckDNS) sigue viéndose en las herramientas del navegador.
 - La página no puede saber si una copia está cerrada o caducada: lo indica el propio Nextcloud dentro del formulario.
 - No envía nada a SES.HOSPEDAJES ni guarda datos: todo queda en Nextcloud.
 
@@ -56,14 +55,12 @@ var AJUSTES = Object.freeze({
   ORIGEN_NEXTCLOUD: "https://secloud.duckdns.org",
   PREFIJO_RUTA: "",
   RUTA_INCRUSTAR: "/apps/forms/embed/",
-  RUTA_PESTANA: "/apps/forms/s/",
   ...
 });
 ```
 
 - **`ORIGEN_NEXTCLOUD`**: `https://` + dominio, sin barra final. Compáralo con el enlace público que genera Forms. Si Forms muestra otro dominio (por ejemplo `https://otro-nombre.duckdns.org/apps/forms/s/…`), cámbialo aquí **y también** en la línea `Content-Security-Policy` de `checkin/index.html` (`frame-src https://otro-nombre.duckdns.org`). Si solo cambias uno de los dos, el formulario no se cargará. No uses comodines (`*.duckdns.org`).
 - **`PREFIJO_RUTA`**: déjalo en `""` si los enlaces de Forms son `…/apps/forms/s/…`. Pon `"/index.php"` si son `…/index.php/apps/forms/s/…`.
-- **`RUTA_PESTANA`**: si en la prueba real el enlace «Abrir el formulario en otra pestaña» no funciona con `/apps/forms/s/`, cámbialo por `"/apps/forms/embed/"`.
 - **Contacto de ayuda**: el teléfono y el WhatsApp están escritos en `checkin/index.html` (bloque «¿Necesitas ayuda?»). Son los mismos que `CONFIG.telefono` y `CONFIG.whatsapp` de la portada: si cambian allí, cámbialos aquí también. El mensaje de WhatsApp es fijo («Hola, necesito ayuda con el registro de viajeros») y nunca incluye el enlace ni datos del huésped.
 
 ---
@@ -162,11 +159,10 @@ El script de pruebas no está en el repositorio (se publicaría en la web).
 Hazlas con una copia de prueba, un enlace incrustable real y **datos ficticios**:
 
 - [ ] El formulario se ve dentro de `/checkin/` y la altura se ajusta (Android/Chrome, Firefox, Safari en iPhone y Mac).
-- [ ] Se puede **enviar** desde el formulario incrustado en cada navegador. Safari bloquea las cookies de terceros: si el envío falla dentro de la web, comprueba que «Abrir el formulario en otra pestaña» sí funciona.
+- [ ] Se puede **enviar** desde el formulario incrustado en cada navegador. Safari bloquea las cookies de terceros: si el envío falla dentro de la web, la página no ofrece otra vía y habrá que enviar al huésped el enlace público de Forms (`…/apps/forms/s/…`) como alternativa.
 - [ ] Tras enviar aparece «Hemos recibido la ficha de una persona» (si la versión instalada no avisa a la web, se ve al menos la confirmación del propio Forms).
 - [ ] «Registrar a otra persona» y un segundo envío desde el mismo móvil funcionan.
-- [ ] El enlace `/apps/forms/s/…` de «Abrir en otra pestaña» funciona con la incrustación habilitada (si no, ver `RUTA_PESTANA`).
-- [ ] El aviso de privacidad se ve completo antes de enviar, dentro de la web y en la pestaña aparte.
+- [ ] El aviso de privacidad se ve completo antes de enviar, dentro de la web y al abrir directamente el enlace público de Forms.
 - [ ] Desde otra sesión sin la cuenta del alojamiento no se pueden ver los resultados.
 - [ ] Con la copia **cerrada** y con el enlace **revocado**, la página muestra el mensaje de Nextcloud y la ayuda.
 - [ ] El identificador que genera la versión instalada cumple el formato (solo letras y números, 16–64 caracteres).
