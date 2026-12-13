@@ -38,6 +38,12 @@
 
     SEGUNDOS_ESPERA: 12,
     ALTURA_INICIAL: 1100,
+    // Píxeles que se suman a la altura que comunica Forms. Forms mide solo
+    // hasta el final del formulario y no cuenta los márgenes inferiores de
+    // su página, así que sin este margen el iframe se queda unos píxeles
+    // corto y el formulario se desplaza por dentro (tapando el título).
+    // Si en tu servidor aún aparece desplazamiento interior, súbelo.
+    MARGEN_ALTURA: 80,
     ALTURA_MINIMA: 320,
     ALTURA_MAXIMA: 12000
   });
@@ -181,7 +187,12 @@
     if (datos.type === "resize-iframe") {
       var h = datos.payload.height;
       if (typeof h !== "number" || !isFinite(h) || h <= 0) return;
-      activo.iframe.height = String(limitarAltura(h));
+      activo.iframe.height = String(limitarAltura(h + AJUSTES.MARGEN_ALTURA));
+      // Una vez que Forms comunica su altura, el iframe deja de tener barra
+      // de desplazamiento propia: la rueda y el dedo mueven solo la página.
+      // Si el mensaje no llega nunca, se mantiene el desplazamiento interior
+      // para que el formulario siga siendo utilizable.
+      activo.iframe.setAttribute("scrolling", "no");
       senalUtil();
       return;
     }
