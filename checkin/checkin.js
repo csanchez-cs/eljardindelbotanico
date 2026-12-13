@@ -31,11 +31,6 @@
     // Ruta que se carga dentro de la página (incrustación).
     RUTA_INCRUSTAR: "/apps/forms/embed/",
 
-    // Ruta del enlace «Abrir el formulario en otra pestaña». Si en la prueba
-    // real la ruta pública /s/ no funciona tras habilitar la incrustación,
-    // cámbiala por "/apps/forms/embed/".
-    RUTA_PESTANA: "/apps/forms/s/",
-
     // Formato aceptado para el identificador. Nextcloud Forms solo admite
     // letras y números en estas rutas y genera identificadores aleatorios
     // de 24 caracteres. Regla local de formato: no es una autenticación.
@@ -109,8 +104,6 @@
     el.avisoLento.hidden = true;
     el.exito.hidden = true;
     el.exitoTexto.textContent = "";
-    el.pestana.removeAttribute("href");
-    el.pestana.hidden = true;
     ponerEstado("", false);
   }
 
@@ -124,8 +117,7 @@
 
   function montar(identificador, moverFoco) {
     var urlIncrustar = construirUrl(AJUSTES.RUTA_INCRUSTAR, identificador);
-    var urlPestana = construirUrl(AJUSTES.RUTA_PESTANA, identificador);
-    if (!urlIncrustar || !urlPestana) {
+    if (!urlIncrustar) {
       mostrarInvalido();
       return;
     }
@@ -134,9 +126,6 @@
     var gen = generacion;
     el.invalido.hidden = true;
     el.registro.hidden = false;
-
-    el.pestana.href = urlPestana;
-    el.pestana.hidden = false;
 
     var iframe = document.createElement("iframe");
     iframe.title = "Formulario de registro de viajeros";
@@ -234,7 +223,6 @@
     el.exitoTexto = $("exito-texto");
     el.avisoLento = $("aviso-lento");
     el.marco = $("marco");
-    el.pestana = $("pestana");
     el.invalido = $("enlace-invalido");
     el.invalidoTitulo = $("invalido-titulo");
 
