@@ -1,0 +1,13 @@
+# Vista previa en Netlify (Deploy Previews) del sitio estático.
+# No cambia el dominio, el DNS ni GitHub Pages, que sigue publicando main.
+# Publica solo los archivos públicos (sin _desarrollo/, guías ni pruebas).
+# Guía: REGISTRO-VIAJEROS.md → «Vista previa en Netlify».
+[build]
+  command = "node _desarrollo/scripts/construir-publicacion.mjs"
+  publish = "_publicacion"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+[build.processing.html]
+  pretty_urls = false
