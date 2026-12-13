@@ -2,78 +2,358 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<!-- Política de seguridad del contenido. Si cambias el servidor de
-     Nextcloud (ORIGEN_NEXTCLOUD en checkin.js), cambia también aquí
-     el valor de frame-src. Guía: REGISTRO-VIAJEROS.md -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; frame-src https://secloud.duckdns.org; connect-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'">
+<!-- Política de seguridad del contenido. connect-src: el propio sitio (clave
+     pública y recursos) y el servidor de Nextcloud que recibe los archivos.
+     Si cambias baseNextcloud en js/config.js, cámbialo también aquí.
+     frame-ancestors no funciona en <meta>: la protección contra la
+     incrustación va en las cabeceras (netlify.toml) y en js/app.js.
+     Guía: REGISTRO-VIAJEROS.md -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://secloud.duckdns.org; frame-src 'none'; child-src 'none'; worker-src 'none'; manifest-src 'none'; media-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="format-detection" content="telephone=no">
 <title>Registro de viajeros · El Jardín del Botánico</title>
 <meta name="theme-color" content="#1e2a1d">
-<link rel="stylesheet" href="checkin.css">
-<script src="checkin.js" defer></script>
+<link rel="stylesheet" href="/checkin/checkin.css">
+<script type="module" src="/checkin/js/app.js"></script>
 </head>
 <body>
 
-<!-- Sin enlaces internos con «#»: el fragmento de la URL es el
-     identificador de la reserva y no debe sustituirse. -->
+<!-- Sin enlaces internos con «#»: el fragmento de la URL es la invitación
+     de la reserva y no debe sustituirse. -->
 <header class="cabecera">
   <div class="cabecera-barra">
-    <a class="logo" href="../">El Jardín del Botánico</a>
-    <a class="volver" href="../">Volver a la web</a>
+    <a class="logo" href="/">El Jardín del Botánico</a>
+    <a class="volver" href="/">Volver a la web</a>
   </div>
 </header>
 
-<main class="contenido">
+<main class="contenido" id="contenido">
+  <p class="banner-demo" id="banner-demo" hidden><strong>Prueba con datos ficticios. No se enviará ninguna ficha.</strong></p>
+
   <h1>Registro de viajeros</h1>
-  <p class="intro">Completa una ficha por cada persona que se alojará en El Jardín del Botánico. Puedes compartir el enlace con quienes viajan contigo.</p>
-  <p class="nota">Si viajas con menores de 14 años, completa también sus fichas. Ten a mano tu documento de identidad. No necesitamos fotos del documento ni datos bancarios.</p>
 
   <noscript>
-    <section class="panel aviso" aria-labelledby="sin-js-titulo">
-      <h2 id="sin-js-titulo">Activa JavaScript para ver el formulario</h2>
-      <p>Este registro necesita JavaScript para mostrar el formulario de tu reserva. Actívalo en el navegador o escríbenos y te ayudamos a completarlo.</p>
+    <section class="panel aviso">
+      <h2>Activa JavaScript para completar el registro</h2>
+      <p>Este registro necesita JavaScript. Actívalo en el navegador o escríbenos y te ayudamos.</p>
     </section>
   </noscript>
 
-  <!-- Formulario de la reserva: se muestra solo con un enlace válido -->
-  <section class="registro" id="registro" aria-labelledby="registro-titulo" hidden>
-    <h2 class="sr-only" id="registro-titulo" tabindex="-1">Ficha de viajero</h2>
+  <!-- Estados del enlace -->
+  <p class="estado cargando" id="comprobando" role="status" hidden>Comprobando el enlace de tu reserva…</p>
 
-    <p class="estado" id="estado" role="status" aria-live="polite"></p>
+  <section class="panel aviso" id="enlace-invalido" aria-labelledby="invalido-titulo" hidden>
+    <h2 id="invalido-titulo" tabindex="-1">No podemos abrir el registro</h2>
+    <p id="invalido-texto">Abre el enlace completo de tu reserva. Si no funciona, solicita uno nuevo al alojamiento.</p>
+    <p class="solo-demo" id="ofrecer-demo" hidden><a class="boton contorno" id="abrir-demo" href="/checkin/#demo">Abrir la prueba con datos ficticios</a></p>
+  </section>
 
-    <div class="panel exito" id="exito" hidden>
-      <p class="exito-texto" id="exito-texto" role="status" aria-live="polite"></p>
-      <p>Si alguien más se aloja con vosotros, puede abrir este mismo enlace en su móvil o registrarse desde aquí.</p>
+  <section class="panel aviso" id="no-disponible" aria-labelledby="no-disponible-titulo" hidden>
+    <h2 id="no-disponible-titulo" tabindex="-1">El registro en línea no está disponible</h2>
+    <p>Tu enlace es correcto, pero ahora mismo no podemos recibir fichas por internet. Escríbenos y te ayudamos a completar el registro.</p>
+  </section>
+
+  <section class="panel aviso" id="incrustado" hidden>
+    <h2>Abre el registro en su propia página</h2>
+    <p>Por seguridad, el registro de viajeros no funciona dentro de otras páginas. Abre el enlace de tu reserva directamente en el navegador.</p>
+  </section>
+
+  <!-- Registro -->
+  <section class="registro" id="registro" aria-labelledby="reserva-titulo" hidden>
+    <div class="reserva">
+      <h2 id="reserva-titulo" class="reserva-titulo">El Jardín del Botánico</h2>
+      <p class="reserva-fechas" id="reserva-fechas"></p>
+      <p class="reserva-una"><strong>Una ficha por viajero.</strong> Cada persona, incluidos los menores, necesita su propia ficha. Podéis usar este mismo enlace en varios móviles.</p>
+    </div>
+
+    <!-- Resultado tras el envío -->
+    <div class="panel exito" id="recibido" hidden>
+      <h2 id="recibido-titulo" tabindex="-1">Hemos recibido la ficha de una persona</h2>
+      <p>Los datos de esa ficha se han borrado de esta página. Si alguien más se aloja con vosotros, puede registrarse desde aquí o abrir el mismo enlace en su móvil.</p>
       <button type="button" class="boton" id="otra-persona">Registrar a otra persona</button>
     </div>
 
-    <div class="panel aviso" id="aviso-lento" hidden>
-      <p><strong>¿El formulario no aparece o muestra un error?</strong> Prueba a volver a cargarlo. Si indica que no está disponible o ha caducado, pídenos un enlace nuevo.</p>
-      <p>Si ya has empezado a rellenarlo, al volver a cargarlo se borrará lo que hayas escrito.</p>
-      <button type="button" class="boton contorno" id="recargar">Volver a cargar el formulario</button>
+    <div class="panel aviso" id="revision-pendiente" hidden>
+      <h2 id="revision-titulo" tabindex="-1">No hemos podido confirmar la recepción</h2>
+      <p>Es posible que la ficha haya llegado, pero no lo podemos asegurar. El alojamiento la revisará. Si quieres, escríbenos indicando esta referencia: <strong class="referencia" id="revision-ref"></strong>.</p>
+      <button type="button" class="boton contorno" id="otra-persona-revision">Registrar a otra persona</button>
     </div>
 
-    <div class="marco" id="marco"></div>
+    <div class="panel demo-resultado" id="demo-resultado" hidden>
+      <h2 id="demo-titulo" tabindex="-1">Prueba terminada: no se ha enviado nada</h2>
+      <p>Estos archivos se han generado en tu navegador con datos ficticios. Ábrelos para revisarlos; se borran al empezar otra prueba o al cerrar la página.</p>
+      <ul class="demo-archivos">
+        <li><a class="boton contorno" id="demo-pdf" target="_blank" rel="noopener">Ver el PDF de prueba</a></li>
+        <li><a class="boton contorno" id="demo-json" target="_blank" rel="noopener">Ver el JSON de prueba</a></li>
+      </ul>
+      <p class="nota">SHA-256 del PDF: <code id="demo-hash"></code></p>
+      <pre class="demo-json" id="demo-json-texto" tabindex="0" aria-label="Contenido del JSON de prueba"></pre>
+      <button type="button" class="boton" id="otra-prueba">Empezar otra prueba</button>
+    </div>
 
-    <p class="nota alternativa">Si el formulario indica que está cerrado o caducado, pídenos un enlace nuevo.</p>
+    <form id="ficha" class="ficha" novalidate autocomplete="off" aria-labelledby="paso-titulo">
+      <ol class="progreso" id="progreso" aria-label="Pasos del registro">
+        <li data-paso="1"><span class="progreso-num">1</span><span class="progreso-txt">Identidad</span></li>
+        <li data-paso="2"><span class="progreso-num">2</span><span class="progreso-txt">Domicilio y contacto</span></li>
+        <li data-paso="3"><span class="progreso-num">3</span><span class="progreso-txt">Revisión</span></li>
+        <li data-paso="4"><span class="progreso-num">4</span><span class="progreso-txt">Firma</span></li>
+      </ol>
+      <h2 class="paso-titulo" id="paso-titulo" tabindex="-1">Paso 1 de 4: identidad</h2>
+
+      <div class="resumen-errores" id="resumen-errores" role="alert" tabindex="-1" hidden>
+        <h3 id="resumen-titulo">Revisa estos datos</h3>
+        <ul id="resumen-lista"></ul>
+      </div>
+
+      <!-- ===================== Paso 1: identidad ===================== -->
+      <fieldset class="paso" data-paso="1">
+        <legend class="sr-only">Identidad</legend>
+        <p class="nota">Escribe los datos tal como aparecen en el documento de identidad. No necesitamos fotos del documento.</p>
+
+        <div class="campo" data-campo="nombre">
+          <label for="c-nombre">Nombre</label>
+          <input id="c-nombre" name="nombre" type="text" maxlength="60" autocapitalize="words" autocorrect="off" spellcheck="false" aria-describedby="e-nombre">
+          <p class="error" id="e-nombre"></p>
+        </div>
+        <div class="campo" data-campo="apellido1">
+          <label for="c-apellido1">Primer apellido</label>
+          <input id="c-apellido1" name="apellido1" type="text" maxlength="60" autocapitalize="words" autocorrect="off" spellcheck="false" aria-describedby="e-apellido1">
+          <p class="error" id="e-apellido1"></p>
+        </div>
+        <div class="campo" data-campo="apellido2">
+          <label for="c-apellido2">Segundo apellido <span class="opcional" id="apellido2-opcional">(si lo tienes)</span></label>
+          <p class="ayuda-campo" id="a-apellido2">Déjalo en blanco si tu documento no tiene segundo apellido. Con DNI español es obligatorio; si tu DNI no lo tiene, escríbenos.</p>
+          <input id="c-apellido2" name="apellido2" type="text" maxlength="60" autocapitalize="words" autocorrect="off" spellcheck="false" aria-describedby="a-apellido2 e-apellido2">
+          <p class="error" id="e-apellido2"></p>
+        </div>
+
+        <fieldset class="campo grupo-fecha" data-campo="nacimiento" aria-describedby="a-nacimiento e-nacimiento">
+          <legend>Fecha de nacimiento</legend>
+          <p class="ayuda-campo" id="a-nacimiento">Por ejemplo: 7 · marzo · 1985</p>
+          <div class="fecha-partes">
+            <div><label for="c-nacDia">Día</label><input id="c-nacDia" name="nacDia" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" class="corto"></div>
+            <div><label for="c-nacMes">Mes</label>
+              <select id="c-nacMes" name="nacMes">
+                <option value="">Elige</option>
+                <option value="1">enero</option><option value="2">febrero</option><option value="3">marzo</option>
+                <option value="4">abril</option><option value="5">mayo</option><option value="6">junio</option>
+                <option value="7">julio</option><option value="8">agosto</option><option value="9">septiembre</option>
+                <option value="10">octubre</option><option value="11">noviembre</option><option value="12">diciembre</option>
+              </select>
+            </div>
+            <div><label for="c-nacAnio">Año</label><input id="c-nacAnio" name="nacAnio" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" class="medio"></div>
+          </div>
+          <p class="error" id="e-nacimiento"></p>
+          <p class="info-edad" id="info-edad" aria-live="polite"></p>
+        </fieldset>
+
+        <div class="campo" data-campo="nacionalidad">
+          <label for="c-nacionalidad">Nacionalidad</label>
+          <p class="ayuda-campo" id="a-nacionalidad">Escribe para buscar y elige en la lista.</p>
+          <div class="combo"><input id="c-nacionalidad" name="nacionalidad" type="text" aria-describedby="a-nacionalidad e-nacionalidad"></div>
+          <p class="error" id="e-nacionalidad"></p>
+        </div>
+
+        <fieldset class="campo" data-campo="sexo" aria-describedby="e-sexo">
+          <legend>Sexo</legend>
+          <div class="opciones en-linea">
+            <label class="opcion"><input type="radio" name="sexo" value="H"> Hombre</label>
+            <label class="opcion"><input type="radio" name="sexo" value="M"> Mujer</label>
+            <label class="opcion"><input type="radio" name="sexo" value="O"> Otro</label>
+            <label class="opcion"><input type="radio" name="sexo" value="-"> No consta</label>
+          </div>
+          <p class="error" id="e-sexo"></p>
+        </fieldset>
+
+        <div class="campo" data-campo="sinDocumento" hidden>
+          <label class="opcion casilla"><input type="checkbox" id="c-sinDocumento" name="sinDocumento"> Menor de 14 años sin documento</label>
+          <p class="ayuda-campo">Si el menor tiene DNI, NIE o pasaporte, no marques esta casilla y escribe sus datos.</p>
+        </div>
+
+        <fieldset class="campo" data-campo="tipoDocumento" aria-describedby="e-tipoDocumento">
+          <legend>Documento de identidad</legend>
+          <div class="opciones">
+            <label class="opcion"><input type="radio" name="tipoDocumento" value="NIF"> DNI español</label>
+            <label class="opcion"><input type="radio" name="tipoDocumento" value="NIE"> TIE o documento con NIE</label>
+            <label class="opcion"><input type="radio" name="tipoDocumento" value="PAS"> Pasaporte</label>
+            <label class="opcion"><input type="radio" name="tipoDocumento" value="OTRO"> Documento de identidad de otro país u otro documento</label>
+          </div>
+          <p class="error" id="e-tipoDocumento"></p>
+        </fieldset>
+
+        <div class="campo" data-campo="numeroDocumento" hidden>
+          <label for="c-numeroDocumento">Número de documento</label>
+          <p class="ayuda-campo" id="a-numeroDocumento"></p>
+          <input id="c-numeroDocumento" name="numeroDocumento" type="text" maxlength="24" autocapitalize="characters" autocorrect="off" spellcheck="false" aria-describedby="a-numeroDocumento e-numeroDocumento">
+          <p class="error" id="e-numeroDocumento"></p>
+        </div>
+
+        <div class="campo" data-campo="soporteDocumento" hidden>
+          <label for="c-soporteDocumento">Número de soporte</label>
+          <p class="ayuda-campo" id="a-soporteDocumento">Son 9 letras o cifras que identifican la tarjeta física. En el DNI aparece en el anverso junto a «NÚM SOPORT»; en la TIE, junto a «NÚM SOPORTE». No es el CAN (las 6 cifras de la esquina inferior derecha del DNI) ni el número del documento.</p>
+          <input id="c-soporteDocumento" name="soporteDocumento" type="text" maxlength="14" autocapitalize="characters" autocorrect="off" spellcheck="false" aria-describedby="a-soporteDocumento e-soporteDocumento">
+          <p class="error" id="e-soporteDocumento"></p>
+        </div>
+      </fieldset>
+
+      <!-- ===================== Paso 2: domicilio y contacto ===================== -->
+      <fieldset class="paso" data-paso="2" hidden>
+        <legend class="sr-only">Domicilio y contacto</legend>
+
+        <div class="campo" data-campo="pais">
+          <label for="c-pais">País de residencia habitual</label>
+          <p class="ayuda-campo" id="a-pais">Escribe para buscar y elige en la lista.</p>
+          <div class="combo"><input id="c-pais" name="pais" type="text" aria-describedby="a-pais e-pais"></div>
+          <p class="error" id="e-pais"></p>
+        </div>
+        <div class="campo" data-campo="direccion">
+          <label for="c-direccion">Dirección</label>
+          <p class="ayuda-campo" id="a-direccion">Calle, número, piso…</p>
+          <input id="c-direccion" name="direccion" type="text" maxlength="110" autocorrect="off" aria-describedby="a-direccion e-direccion">
+          <p class="error" id="e-direccion"></p>
+        </div>
+        <div class="campo" data-campo="municipio">
+          <label for="c-municipio">Municipio</label>
+          <input id="c-municipio" name="municipio" type="text" maxlength="110" autocorrect="off" aria-describedby="e-municipio">
+          <p class="error" id="e-municipio"></p>
+        </div>
+        <div class="campo" data-campo="codigoPostal">
+          <label for="c-codigoPostal">Código postal</label>
+          <p class="ayuda-campo" id="a-codigoPostal"></p>
+          <input id="c-codigoPostal" name="codigoPostal" type="text" maxlength="24" autocapitalize="characters" autocorrect="off" spellcheck="false" class="medio" aria-describedby="a-codigoPostal e-codigoPostal">
+          <p class="error" id="e-codigoPostal"></p>
+        </div>
+        <div class="campo" data-campo="sinCodigoPostal" hidden>
+          <label class="opcion casilla"><input type="checkbox" id="c-sinCodigoPostal" name="sinCodigoPostal"> Mi dirección no tiene código postal</label>
+          <p class="ayuda-campo">El alojamiento revisará tu ficha antes de comunicarla.</p>
+        </div>
+
+        <fieldset class="campo" data-campo="contacto" aria-describedby="a-contacto e-contacto">
+          <legend>Contacto</legend>
+          <p class="ayuda-campo" id="a-contacto">Un teléfono o un correo electrónico. Para un menor puedes poner el de la persona adulta responsable.</p>
+          <div class="opciones en-linea">
+            <label class="opcion"><input type="radio" name="tipoContacto" value="telefono" checked> Teléfono</label>
+            <label class="opcion"><input type="radio" name="tipoContacto" value="email"> Correo electrónico</label>
+          </div>
+          <label for="c-contacto" class="sr-only" id="etiqueta-contacto">Teléfono</label>
+          <input id="c-contacto" name="contacto" type="tel" maxlength="260" autocorrect="off" spellcheck="false" aria-describedby="a-contacto e-contacto">
+          <p class="error" id="e-contacto"></p>
+        </fieldset>
+
+        <!-- Menores: adulto responsable -->
+        <div class="bloque-relacion" data-campo="acompanante" hidden>
+          <h3>Persona adulta responsable</h3>
+          <p class="ayuda-campo">La persona adulta del grupo que se hace cargo de este menor durante la estancia.</p>
+          <div class="campo">
+            <label for="c-acompNombre">Nombre del adulto</label>
+            <input id="c-acompNombre" name="acompNombre" type="text" maxlength="60" autocapitalize="words" autocorrect="off" spellcheck="false" aria-describedby="e-acompNombre">
+            <p class="error" id="e-acompNombre"></p>
+          </div>
+          <div class="campo">
+            <label for="c-acompApellido">Primer apellido del adulto</label>
+            <input id="c-acompApellido" name="acompApellido" type="text" maxlength="60" autocapitalize="words" autocorrect="off" spellcheck="false" aria-describedby="e-acompApellido">
+            <p class="error" id="e-acompApellido"></p>
+          </div>
+        </div>
+
+        <!-- Adultos: ¿responsable de algún menor? -->
+        <fieldset class="campo" data-campo="responsableMenor" aria-describedby="e-responsableMenor" hidden>
+          <legend>¿Viajas como responsable de algún menor de este grupo?</legend>
+          <div class="opciones en-linea">
+            <label class="opcion"><input type="radio" name="responsableMenor" value="si"> Sí</label>
+            <label class="opcion"><input type="radio" name="responsableMenor" value="no"> No</label>
+          </div>
+          <p class="error" id="e-responsableMenor"></p>
+        </fieldset>
+
+        <div class="campo" data-campo="parentesco" hidden>
+          <label for="c-parentesco" id="etiqueta-parentesco">Relación</label>
+          <p class="ayuda-campo" id="a-parentesco"></p>
+          <select id="c-parentesco" name="parentesco" aria-describedby="a-parentesco e-parentesco">
+            <option value="">Elige</option>
+          </select>
+          <p class="error" id="e-parentesco"></p>
+        </div>
+        <div class="campo" data-campo="aclaracion" hidden>
+          <label for="c-aclaracion">Aclara la relación</label>
+          <p class="ayuda-campo" id="a-aclaracion">Por ejemplo: «amiga de la familia, viaja a su cargo».</p>
+          <input id="c-aclaracion" name="aclaracion" type="text" maxlength="70" autocorrect="off" aria-describedby="a-aclaracion e-aclaracion">
+          <p class="error" id="e-aclaracion"></p>
+        </div>
+      </fieldset>
+
+      <!-- ===================== Paso 3: revisión ===================== -->
+      <fieldset class="paso" data-paso="3" hidden>
+        <legend class="sr-only">Revisión</legend>
+        <p>Comprueba que todo es correcto. Puedes corregir cualquier dato antes de firmar.</p>
+        <div id="revision" class="revision"></div>
+        <section class="privacidad" aria-labelledby="privacidad-titulo">
+          <h3 id="privacidad-titulo">Información sobre protección de datos</h3>
+          <p class="nota">Esta información es distinta de la firma: no te pedimos consentimiento, solo te informamos de cómo se tratan los datos del registro de viajeros.</p>
+          <dl id="privacidad" class="privacidad-lista"></dl>
+          <p class="nota">Solo el alojamiento puede ver las fichas; nadie del grupo ve las de los demás. El enlace se retira al terminar la estancia, el alojamiento revisa cada envío y las fichas se eliminan según los plazos de la normativa aplicable. Versión del aviso: <span id="privacidad-version"></span>.</p>
+        </section>
+      </fieldset>
+
+      <!-- ===================== Paso 4: firma y envío ===================== -->
+      <fieldset class="paso" data-paso="4" hidden>
+        <legend class="sr-only">Firma y envío</legend>
+        <p class="aviso-firma" id="firma-invalidada" role="status" hidden>Has cambiado datos de la ficha después de firmar. Vuelve a firmar, por favor.</p>
+
+        <div id="bloque-firma" hidden>
+          <h3>Firma del viajero</h3>
+          <p>Firma con el dedo, el ratón o un lápiz para confirmar que los datos de <strong id="firma-nombre"></strong> en este parte son correctos. La firma solo se incluye en el PDF de esta ficha. No es una firma electrónica cualificada.</p>
+          <div class="campo" data-campo="firma">
+            <div class="lienzo-marco">
+              <canvas id="lienzo-firma" class="lienzo-firma" role="img" aria-label="Recuadro para firmar" aria-describedby="a-firma e-firma"></canvas>
+              <span class="lienzo-linea" aria-hidden="true"></span>
+            </div>
+            <p class="ayuda-campo" id="a-firma">Solo se dibuja dentro del recuadro; fuera de él puedes desplazar la página con normalidad.</p>
+            <p class="error" id="e-firma"></p>
+            <div class="acciones-firma">
+              <button type="button" class="boton contorno" id="borrar-firma">Borrar firma</button>
+              <button type="button" class="boton contorno" id="volver-a-firmar" hidden>Volver a firmar</button>
+            </div>
+          </div>
+          <p class="nota">¿Te cuesta firmar en la pantalla? Escríbenos y podrás firmar en papel al llegar.</p>
+        </div>
+
+        <div id="bloque-menor" hidden>
+          <h3>Menor de 14 años</h3>
+          <p>Este menor no firma. Los datos los aporta la persona adulta responsable, que debe confirmarlo:</p>
+          <div class="campo" data-campo="confirmaAdulto">
+            <label class="opcion casilla"><input type="checkbox" id="c-confirmaAdulto" aria-describedby="e-confirmaAdulto"> <span id="texto-confirma-adulto"></span></label>
+            <p class="error" id="e-confirmaAdulto"></p>
+          </div>
+        </div>
+      </fieldset>
+
+      <!-- ===================== Navegación ===================== -->
+      <div class="navegacion" id="navegacion">
+        <button type="button" class="boton contorno" id="atras">Atrás</button>
+        <button type="submit" class="boton" id="continuar">Continuar</button>
+        <button type="button" class="boton" id="enviar" hidden>Enviar ficha</button>
+      </div>
+    </form>
+
+    <!-- Envío en curso / errores de envío -->
+    <div class="panel envio" id="panel-envio" hidden>
+      <p class="estado-envio" id="estado-envio" role="status" aria-live="polite"></p>
+      <div class="acciones-envio">
+        <button type="button" class="boton contorno" id="cancelar-envio" hidden>Cancelar envío</button>
+        <button type="button" class="boton" id="reintentar" hidden>Volver a intentarlo</button>
+        <button type="button" class="boton contorno" id="descartar" hidden>Descartar esta ficha</button>
+      </div>
+    </div>
   </section>
 
-  <!-- Enlace sin identificador o con formato incorrecto -->
-  <section class="panel aviso" id="enlace-invalido" aria-labelledby="invalido-titulo" hidden>
-    <h2 id="invalido-titulo" tabindex="-1">No encontramos el formulario de tu reserva</h2>
-    <p>Abre el enlace completo que te enviamos con la reserva. Si no lo encuentras, contacta con nosotros.</p>
-    <p><a class="boton contorno" href="../">Volver a la web</a></p>
-  </section>
-
-  <p class="nota legal">Finalidad: registro documental de viajeros exigido por el Real Decreto 933/2021. Esta ficha solo recoge los datos; la comprobación de la identidad, la firma del parte y su comunicación a las autoridades son pasos posteriores y separados. El aviso de privacidad está al principio del formulario.</p>
-
-  <!-- Contacto público. Si cambian el teléfono o el WhatsApp de la web
-       (CONFIG.telefono y CONFIG.whatsapp en ../index.html), cámbialos aquí. -->
+  <!-- Contacto público: sin el enlace de la reserva ni datos personales.
+       Si cambian el teléfono o el WhatsApp de la portada, cámbialos aquí. -->
   <section class="ayuda" aria-labelledby="ayuda-titulo">
     <h2 id="ayuda-titulo">¿Necesitas ayuda?</h2>
-    <p>Escríbenos o llámanos y te ayudamos a completar el registro.</p>
+    <p>Escríbenos o llámanos y te ayudamos a completar el registro. No nos envíes el enlace de la reserva ni tus datos por mensaje.</p>
     <ul class="ayuda-acciones">
       <li><a class="boton whatsapp" href="https://wa.me/34623819900?text=Hola%2C%20necesito%20ayuda%20con%20el%20registro%20de%20viajeros" target="_blank" rel="noopener noreferrer">Escribir por WhatsApp</a></li>
       <li><a class="boton contorno" href="tel:+34623819900">Llamar: +34 623 81 99 00</a></li>
@@ -82,7 +362,7 @@
 </main>
 
 <footer class="pie">
-  <p>El Jardín del Botánico · Hinojos (Huelva) · <a href="../">eljardindelbotanico.es</a></p>
+  <p>El Jardín del Botánico · Hinojos (Huelva) · <a href="/">eljardindelbotanico.es</a></p>
 </footer>
 
 </body>
