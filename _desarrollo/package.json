@@ -1,0 +1,20 @@
+{
+  "name": "eljardindelbotanico-checkin-desarrollo",
+  "private": true,
+  "description": "Utilidades y pruebas del registro de viajeros (/checkin/). No se publica: Jekyll ignora las carpetas que empiezan por _.",
+  "type": "module",
+  "scripts": {
+    "vendor": "node scripts/actualizar-vendor.mjs",
+    "test:unit": "node --test pruebas/unitarias/*.test.mjs",
+    "test:e2e": "playwright test --config pruebas/playwright.config.mjs",
+    "test": "npm run test:unit && npm run test:e2e",
+    "build": "node scripts/construir-publicacion.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0",
+    "ajv": "8.20.0",
+    "ajv-formats": "3.0.1",
+    "i18n-iso-countries": "7.14.0",
+    "jspdf": "4.2.1"
+  }
+}
