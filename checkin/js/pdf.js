@@ -84,7 +84,7 @@ export function generarPDF(JsPDF, fuentes, d) {
   const fila = (etiqueta, valor) => {
     fuente("normal", 10);
     const lineas = doc.splitTextToSize(valor === "" ? "—" : valor, anchoUtil - anchoEtiqueta);
-    const alto = Math.max(1, lineas.length) * 4.6 + 1.6;
+    const alto = Math.max(1, lineas.length) * 4.5 + 1.3;
     saltoSiHaceFalta(alto);
     fuente("normal", 9, COLOR_GRIS);
     doc.text(doc.splitTextToSize(etiqueta, anchoEtiqueta - 3), MARGEN, y);
@@ -144,7 +144,7 @@ export function generarPDF(JsPDF, fuentes, d) {
 
   // ---------- Firma (bloque indivisible con la identificación)
   const firmado = d.signatureStatus === "signed";
-  const altoBloque = firmado ? 86 : 48;
+  const altoBloque = firmado ? 78 : 44;
   if (y + altoBloque > limiteInferior) {
     doc.addPage();
     y = CABECERA + 6;
@@ -157,7 +157,7 @@ export function generarPDF(JsPDF, fuentes, d) {
   y += 6;
   if (firmado) {
     parrafo("Con esta firma, la persona viajera confirma que los datos de este parte son correctos.");
-    const caja = { x: MARGEN, y, w: 110, h: 44 };
+    const caja = { x: MARGEN, y, w: 95, h: 38 };
     doc.setDrawColor(...COLOR_LINEA);
     doc.setLineWidth(0.4);
     doc.rect(caja.x, caja.y, caja.w, caja.h);
@@ -170,7 +170,6 @@ export function generarPDF(JsPDF, fuentes, d) {
     fila("Fecha y hora", `${instanteLegible(d.createdAt)}, según el reloj del dispositivo`);
   }
 
-  saltoSiHaceFalta(22);
   y += 2;
   parrafo(
     "La fecha y hora son las del dispositivo; la recepción la registra el servidor del alojamiento. " +
