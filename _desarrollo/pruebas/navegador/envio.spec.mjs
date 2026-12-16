@@ -194,3 +194,54 @@ test("archivos incompletos o modificados se detectan con el hash del JSON", asyn
   const hash = Buffer.from(await crypto.subtle.digest("SHA-256", modificado)).toString("hex");
   expect(hash).not.toBe(pareja.objeto.pdf.sha256);
 });
+
+// ---------------------------------------------------------------- regresión Nextcloud + Apache:
+// un PUT correcto devuelve 201 con «Content-Type: text/html; charset=UTF-8» y cuerpo vacío.
+test.describe("Nextcloud con Apache: 201 text/html sin cuerpo", () => {
+  test("PDF y JSON con 201 HTML vacío: recepción confirmada, misma pareja y hash", async ({ page }) => {
+    const nextcloud = new NextcloudSimulado(() => ({ htmlVacio: true }));
+    const { registro } = await hastaFirma(page, nextcloud);
+    await page.click("#enviar");
+    await expect(page.locator("#recibido")).toBeVisible();
+    await expect(page.locator("#recibido-titulo")).toHaveText("Hemos recibido la ficha de una persona");
+    const puts = nextcloud.puts();
+    expect(puts).toHaveLength(2);
+    const [pareja] = await parejaValida(nextcloud, VECTOR_TOKEN);
+    expect(puts.map((p) => p.nombre)).toEqual([`${pareja.id}.pdf`, `${pareja.id}.json`]);
+    expect(registro.consola).toEqual([]);
+    expect(registro.errores).toEqual([]);
+  });
+
+  test("PDF con 201 HTML vacío y JSON con 201 convencional", async ({ page }) => {
+    const nextcloud = new NextcloudSimulado((p) => (p.nombre.endsWith(".pdf") ? { htmlVacio: true } : null));
+    await hastaFirma(page, nextcloud);
+    await page.click("#enviar");
+    await expect(page.locator("#recibido")).toBeVisible();
+    expect(nextcloud.puts()).toHaveLength(2);
+    await parejaValida(nextcloud, VECTOR_TOKEN);
+  });
+
+  test("201 con XHTML real: incierto y el JSON no se sube", async ({ page }) => {
+    const nextcloud = new NextcloudSimulado(() => ({ estado: 201, xhtml: true }));
+    await hastaFirma(page, nextcloud);
+    await page.click("#enviar");
+    await expect(page.locator("#estado-envio")).toContainText("No hemos podido confirmar el envío");
+    await expect(page.locator("#recibido")).toBeHidden();
+    expect(nextcloud.puts()).toHaveLength(1);
+  });
+
+  test("PDF confirmado con HTML vacío, JSON cortado: el reintento solo sube el JSON", async ({ page }) => {
+    let cortes = 0;
+    const nextcloud = new NextcloudSimulado((p) => (p.nombre.endsWith(".json") && cortes++ === 0 ? { cortar: true } : { htmlVacio: true }));
+    await hastaFirma(page, nextcloud);
+    await page.click("#enviar");
+    await expect(page.locator("#reintentar")).toBeVisible();
+    await page.click("#reintentar");
+    await expect(page.locator("#recibido")).toBeVisible();
+    const puts = nextcloud.puts();
+    expect(puts.map((p) => p.nombre.split(".")[1])).toEqual(["pdf", "json", "json"]);
+    expect(new Set(puts.map((p) => p.nombre.split(".")[0])).size).toBe(1);
+    expect(puts[1].cuerpo.equals(puts[2].cuerpo)).toBe(true);
+    await parejaValida(nextcloud, VECTOR_TOKEN);
+  });
+});

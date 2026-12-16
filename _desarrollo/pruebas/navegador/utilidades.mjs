@@ -56,6 +56,10 @@ export async function firmarInvitacion(clave, datos) {
  *   { guardarYCortar }    guarda el archivo y corta la conexión (respuesta perdida)
  *   { cortar }            corta sin guardar
  *   { esperar: promesa }  retrasa la respuesta
+ *   { htmlVacio }         guarda el archivo y responde como Nextcloud con
+ *                         Apache: 201 + «text/html; charset=UTF-8» + cuerpo vacío
+ *   { estado: 201, html } responde 201 con una página HTML real sin guardar
+ *   { estado: 201, xhtml }  ídem con application/xhtml+xml
  */
 export class NextcloudSimulado {
   constructor(comportamiento = () => null) {
@@ -85,7 +89,8 @@ export class NextcloudSimulado {
     if (accion.esperar) await accion.esperar;
     if (accion.cortar) return route.abort("failed");
     if (accion.estado) {
-      return route.fulfill({ status: accion.estado, headers: { ...cors, "Content-Type": accion.html ? "text/html" : "text/plain" }, body: accion.html ? "<html><body>Iniciar sesión</body></html>" : "" });
+      const tipo = accion.xhtml ? "application/xhtml+xml" : accion.html ? "text/html" : "text/plain";
+      return route.fulfill({ status: accion.estado, headers: { ...cors, "Content-Type": tipo }, body: accion.html || accion.xhtml ? "<html><body>Iniciar sesión</body></html>" : "" });
     }
     const clave = `${p.token}/${p.nombre}`;
     if (p.cabeceras["if-none-match"] === "*" && this.archivos.has(clave)) {
@@ -93,6 +98,9 @@ export class NextcloudSimulado {
     }
     this.archivos.set(clave, p.cuerpo);
     if (accion.guardarYCortar) return route.abort("failed");
+    if (accion.htmlVacio) {
+      return route.fulfill({ status: 201, headers: { ...cors, "Content-Type": "text/html; charset=UTF-8", "Content-Length": "0" }, body: "" });
+    }
     return route.fulfill({ status: 201, headers: { ...cors, "OC-Etag": '"e1"' }, body: "" });
   }
 

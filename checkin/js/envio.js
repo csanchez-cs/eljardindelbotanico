@@ -40,10 +40,63 @@ function pareceHTML(respuesta) {
   return ct.includes("text/html") || ct.includes("application/xhtml");
 }
 
-/** Clasifica una respuesta HTTP de un PUT. */
-export function clasificar(respuesta, intentoPrevioIncierto) {
+/** true si es un 201 cuyo tipo HTML/XHTML obliga a comprobar que el cuerpo está vacío. */
+export function requiereCuerpoVacio(respuesta) {
+  return respuesta.status === 201 && !respuesta.redirected && pareceHTML(respuesta);
+}
+
+/**
+ * Comprueba si el cuerpo de una respuesta está realmente vacío, sin fiarse
+ * de Content-Length (puede faltar). Lee como mucho hasta el primer byte: si
+ * hay contenido, cancela la lectura sin descargar el resto. Ante cualquier
+ * error de lectura o cancelación devuelve false (conservador: nunca confirma).
+ * La lectura respeta `senal` (tiempo máximo y cancelación del envío).
+ */
+export async function cuerpoVacio(respuesta, senal) {
+  if (senal?.aborted) return false;
+  if (respuesta.body === null) return true;
+  let lector;
+  const alAbortar = () => {
+    lector?.cancel().catch(() => {});
+  };
+  try {
+    lector = respuesta.body.getReader();
+    senal?.addEventListener("abort", alAbortar, { once: true });
+    for (;;) {
+      const { done, value } = await lector.read();
+      if (senal?.aborted) return false;
+      if (done) return true;
+      if (value && value.byteLength > 0) {
+        await lector.cancel().catch(() => {});
+        return false;
+      }
+    }
+  } catch {
+    return false;
+  } finally {
+    senal?.removeEventListener("abort", alAbortar);
+    try {
+      lector?.releaseLock();
+    } catch {
+      /* el lector ya estaba liberado */
+    }
+  }
+}
+
+/**
+ * Clasifica una respuesta HTTP de un PUT.
+ * vacioVerificado: true solo si cuerpoVacio() ha comprobado que no hay
+ * contenido. Así un 201 con «Content-Type: text/html» y cuerpo vacío (lo que
+ * devuelven algunos Nextcloud con Apache) se acepta, pero una página HTML
+ * real (inicio de sesión, error) sigue siendo incierta.
+ */
+export function clasificar(respuesta, intentoPrevioIncierto, vacioVerificado = false) {
   const s = respuesta.status;
-  if (s === 201) return pareceHTML(respuesta) || respuesta.redirected ? { estado: "incierto", motivo: "respuesta" } : { estado: "confirmado" };
+  if (s === 201) {
+    if (respuesta.redirected) return { estado: "incierto", motivo: "respuesta" };
+    if (pareceHTML(respuesta) && !vacioVerificado) return { estado: "incierto", motivo: "respuesta" };
+    return { estado: "confirmado" };
+  }
   if (s === 412) return intentoPrevioIncierto ? { estado: "existente", motivo: "conflicto" } : { estado: "error", motivo: "conflicto" };
   if (s === 401 || s === 403 || s === 404) return { estado: "error", motivo: "permiso" };
   if (s === 413) return { estado: "error", motivo: "tamano" };
@@ -95,7 +148,10 @@ export async function subir(envio, { base, token, fetch: hacerFetch = globalThis
           cache: "no-store",
           signal: controlador.signal,
         });
-        r = clasificar(respuesta, previoIncierto);
+        // Solo un 201 con tipo HTML/XHTML necesita comprobar el cuerpo.
+        const vacio = requiereCuerpoVacio(respuesta) ? await cuerpoVacio(respuesta, controlador.signal) : false;
+        if (controlador.signal.aborted) throw new DOMException("Envío interrumpido", "AbortError");
+        r = clasificar(respuesta, previoIncierto, vacio);
       } catch {
         // Red cortada, CORS, redirección, tiempo agotado o cancelación:
         // la petición pudo llegar al servidor.

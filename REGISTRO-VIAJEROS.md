@@ -141,6 +141,8 @@ Ambos se derivan de una misma copia congelada de los datos. En los reintentos se
 | Situación | Qué ve el viajero | Qué hace la web |
 |---|---|---|
 | 201 en PDF y JSON | «Hemos recibido la ficha de una persona» | Borra datos, firma y archivos de la memoria |
+| 201 con `Content-Type: text/html` (o XHTML) y cuerpo **vacío** (Nextcloud con Apache) | Igual que el anterior | Lee como mucho el primer byte del cuerpo; si está vacío, cuenta como 201 |
+| 201 con una página HTML real (inicio de sesión, error) o con error al leer el cuerpo | «No hemos podido confirmar el envío» | Incierto: no sube el JSON |
 | Red cortada, tiempo agotado, cancelación, 5xx, 2xx inesperado o HTML | «No hemos podido confirmar el envío» + «Volver a intentarlo» | Conserva en memoria los mismos bytes e ID; reintenta solo lo que falte |
 | 412 tras un intento incierto | «No hemos podido confirmar la recepción» + referencia de 8 caracteres | No lo da por recibido; queda pendiente de revisión |
 | 412 en el primer intento | Pide contactar con la referencia | No reintenta ni sobrescribe |
