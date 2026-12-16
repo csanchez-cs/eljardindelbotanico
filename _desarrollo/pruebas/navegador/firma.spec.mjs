@@ -1,8 +1,15 @@
 import { test, expect } from "@playwright/test";
 import { NextcloudSimulado, VECTOR_FRAGMENTO, VECTOR_TOKEN, abrir, continuar, fichaAdulto, firmar, parejaValida, pixelesFirma, prepararPagina } from "./utilidades.mjs";
 
-// Emulación de móvil en Chromium (no es un dispositivo físico).
-test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 3 });
+// Emulación de móvil (no es un dispositivo físico). Playwright no admite
+// isMobile en Firefox: con isMobile + hasTouch, Firefox deja de entregar los
+// eventos del ratón simulado, así que allí se emula solo pantalla táctil y densidad.
+test.use({
+  viewport: { width: 390, height: 844 },
+  hasTouch: true,
+  deviceScaleFactor: 3,
+  isMobile: async ({ browserName }, use) => use(browserName !== "firefox"),
+});
 
 test("firma en móvil: resolución por densidad, rotación, borrado y toque accidental", async ({ page }) => {
   await prepararPagina(page);

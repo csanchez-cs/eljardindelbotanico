@@ -237,7 +237,7 @@ npm run test:e2e            # Playwright (Chromium); NAVEGADORES=chromium,firefo
 
 Las pruebas de navegador sirven el repositorio en `localhost:8000` (pruebas), `localhost:8001` (vista previa) y `_publicacion/` en `localhost:8002`. **Nextcloud está simulado** con interceptación local (Playwright `route`): ninguna petición sale a la red. Cubren el vector de invitación del gestor (válido y con cada carácter alterado), caducidad, entorno, `kid`, cambio de enlace a mitad de proceso y respuestas tardías, edades límite (14 y 18, víspera, día siguiente, 29 de febrero), la familia ficticia (adulta, niño de 13 sin documento, joven de 16), DNI/NIE/pasaporte, códigos postales y `SIN_CP`, firma con rotación y edición posterior, PDF y JSON contra el esquema y el hash, doble clic, cortes entre archivos, 412, permiso revocado, HTML de inicio de sesión, cancelación, dos reservas y dos personas a la vez, red/consola/almacenamiento/historial, 320–1440 px, teclado, zoom, demostración, publicación de Netlify y regresión de la portada.
 
-Limitaciones: se han ejecutado en Chromium (escritorio y emulación de móvil), **no** en dispositivos físicos, Firefox ni WebKit (no instalados en el entorno). El script `pdftotext` (poppler) se usa si está instalado.
+Limitaciones: se han ejecutado en Chromium y Firefox (escritorio y emulación de móvil), **no** en dispositivos físicos ni en WebKit. Playwright no admite `isMobile` en Firefox: allí la prueba de firma emula pantalla táctil y densidad sin `isMobile`. El script `pdftotext` (poppler) se usa si está instalado.
 
 ### Pruebas manuales pendientes con el servidor real (datos ficticios)
 
