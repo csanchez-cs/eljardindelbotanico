@@ -27,10 +27,9 @@ function emitir(clave, privacidad = identidad, extra = {}) {
 
 async function cambiar(page, enlace) {
   await page.evaluate((f) => { location.hash = f; }, enlace);
-  await page.waitForFunction(() => !location.hash && history.state === null);
 }
 
-async function sinRestos(page) {
+async function sinRestos(page, verificando = false) {
   for (const id of ["privacidad", "tratamiento", "privacidad-version", "reserva-fechas", "revision", "firma-nombre", "estado-envio"]) {
     await expect(page.locator("#" + id)).toBeEmpty();
   }
@@ -38,7 +37,8 @@ async function sinRestos(page) {
   await expect(page.locator("#c-nombre")).toHaveValue("");
   await expect(page.locator("#c-contacto")).toHaveValue("");
   expect(await pixelesFirma(page)).toBe(0);
-  expect(await page.evaluate(() => !location.hash && history.state === null)).toBe(true);
+  expect(await page.evaluate(() => history.state === null)).toBe(true);
+  if (!verificando) await expect.poll(() => !new URL(page.url()).hash).toBe(true);
 }
 
 // En memoria, solo se cambia el contenido de la plantilla, nunca el verificador.
@@ -60,27 +60,28 @@ test("vector v2 en móvil y teclado, misma versión visible, en PDF y en la fich
   const { registro, nextcloud } = await preparar(page);
   const plantilla = await simularTextos(page);
   await abrir(page, original);
-  const aviso = page.getByRole("region", { name: "Información sobre protección de datos" });
+  const aviso = page.getByRole("region", { name: "Protección de datos" });
   await expect(aviso).toBeVisible();
+  await expect(aviso.locator("#privacidad")).toBeHidden();
+  await expect(aviso.locator("#tratamiento")).toBeHidden();
+  const resumen = aviso.locator("summary");
+  await page.locator("#continuar").focus();
+  await page.keyboard.press("Tab");
+  await expect(resumen).toBeFocused();
+  await page.keyboard.press("Enter");
   for (const k of ["responsable", "contacto", "alojamiento", "registro_turistico"]) {
     expect((await aviso.innerText()).includes(identidad[k])).toBe(true);
   }
   await expect(aviso.locator("a, input")).toHaveCount(0);
-  const resumen = aviso.locator("summary");
-  await page.locator("#c-nombre").focus();
-  await page.keyboard.press("Shift+Tab");
-  await expect(resumen).toBeFocused();
-  await page.keyboard.press("Enter");
   await expect(aviso.locator("#tratamiento")).toContainText(plantilla.conservacion);
   await expect(aviso.locator("#privacidad-version")).toHaveText(plantilla.version);
-  await page.keyboard.press("Tab");
-  await expect(page.locator("#c-nombre")).toBeFocused();
+
   const previo = await aviso.innerText();
-  expect(await page.evaluate(() => !location.hash && history.state === null &&
+  expect(await page.evaluate(() => !!location.hash && history.state === null &&
     document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await fichaAdulto(page);
   await page.click("#atras");
-  await expect(page.locator('[data-paso="3"] #aviso')).toBeVisible();
+  await expect(page.locator('#navegacion + #aviso')).toBeVisible();
   expect(await aviso.innerText() === previo).toBe(true);
   await page.click("#continuar");
   await firmar(page);
@@ -140,6 +141,7 @@ test("rechazo de HTML firmado y de un correo alterado sin firmar, entidades solo
   const d = datosInvitacion({ v: 2, privacidad: { ...identidad, responsable: literal } });
   const f = await firmarInvitacion(clave, d);
   await abrir(page, f);
+  await page.click("#aviso summary");
   await expect(page.locator("#privacidad")).toContainText(literal);
   await expect(page.locator("#aviso img, #aviso a")).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
@@ -162,7 +164,7 @@ test("una JWK retrasada no muestra identidad antes de verificar ni sustituye la 
   });
   await abrir(page, await emitir(clave));
   await expect(page.locator("#comprobando")).toBeVisible();
-  await sinRestos(page);
+  await sinRestos(page, true);
   await cambiar(page, await emitir(clave, siguiente));
   await expect(page.locator("#privacidad")).toContainText(siguiente.responsable);
   await page.fill("#c-nombre", "Segunda");
@@ -263,14 +265,11 @@ for (const bloqueo of ["subida desactivada", "conservación pendiente", "aviso i
     const clave = await nuevaClave();
     const { nextcloud } = await preparar(page, { jwk: (env) => env === "produccion" ? clave.jwk : null });
     await simularProduccion(page);
-    if (bloqueo !== "subida desactivada") {
-      // Aislar el control jurídico en la respuesta interceptada, sin tocar config.js en disco.
-      const body = readFileSync(join(RAIZ, "checkin/js/config.js"), "utf8").replace("subidaReal: false,", "subidaReal: true,");
-      await page.route("**/checkin/js/config.js", (route) => route.fulfill({ contentType: "text/javascript", body }));
-    }
-    if (bloqueo !== "conservación pendiente") {
-      await simularTextos(page, bloqueo === "aviso incompleto" ? { derechos: " " } : {});
-    }
+    const body = readFileSync(join(RAIZ, "checkin/js/config.js"), "utf8")
+      .replace(/subidaReal: (true|false),/, "subidaReal: " + (bloqueo !== "subida desactivada") + ",");
+    await page.route("**/checkin/js/config.js", (route) => route.fulfill({ contentType: "text/javascript", body }));
+    await simularTextos(page, bloqueo === "conservación pendiente" ? { conservacion: null } :
+      bloqueo === "aviso incompleto" ? { derechos: " " } : {});
     const f = bloqueo === "v1 sin identidad"
       ? await firmarInvitacion(clave, datosInvitacion({ env: "produccion" }))
       : await emitir(clave, identidad, { env: "produccion" });
@@ -280,3 +279,30 @@ for (const bloqueo of ["subida desactivada", "conservación pendiente", "aviso i
     expect(nextcloud.puts().length).toBe(0);
   });
 }
+
+test("copiar y recargar la invitación v2 abre una ficha vacía y el aviso cerrado", async ({ page, context }) => {
+  const clave = await nuevaClave();
+  const enlace = await emitir(clave, identidad, { env: "produccion" });
+  async function prepararTab(tab) {
+    await preparar(tab, { jwk: clave.jwk });
+    await simularProduccion(tab);
+    await simularTextos(tab);
+  }
+  await prepararTab(page);
+  await abrir(page, enlace, produccion);
+  await page.fill("#c-nombre", "Temporal");
+  await page.click("#aviso summary");
+  const url = page.url();
+  expect(new URL(url).hash.slice(1) === enlace).toBe(true);
+  const otra = await context.newPage();
+  await prepararTab(otra);
+  await otra.goto(url);
+  await page.reload();
+  for (const tab of [page, otra]) {
+    await expect(tab.locator("#registro")).toBeVisible();
+    await expect(tab.locator("#c-nombre")).toHaveValue("");
+    await expect(tab.locator("#privacidad")).toBeHidden();
+    await expect(tab.locator("#tratamiento")).toBeHidden();
+    expect(tab.url() === url).toBe(true);
+  }
+});
