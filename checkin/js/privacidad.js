@@ -1,19 +1,15 @@
 // Registro de viajeros · aviso de privacidad configurable.
 //
-// IMPORTANTE: los campos con valor null están PENDIENTES de que el titular
-// los confirme. Mientras quede alguno, la página no recoge fichas reales en
-// producción (solo en pruebas y en la demostración, con datos ficticios).
+// La identidad procede exclusivamente de una invitación v2 verificada.
+// Conservación y registro documental en hospedaje no profesional pendientes
+// de revisión. Un aviso incompleto impide recoger fichas en producción.
 // Los textos marcados como «propuesta» deben revisarse igualmente: no son
 // asesoramiento jurídico. Cambia `version` cada vez que cambie el texto;
 // se guarda en cada ficha como privacyVersion (1–64 caracteres).
 
 export const AVISO = Object.freeze({
-  version: "borrador-2026-12-13",
+  version: "borrador-privacidad-02",
 
-  // Nombre o razón social y NIF del titular del alojamiento.
-  responsable: null,
-  // Dirección postal o correo para ejercer derechos y para consultas.
-  contacto: null,
   // Propuesta.
   finalidad:
     "Cumplir la obligación de registro documental de las personas alojadas y la comunicación de sus datos al Ministerio del Interior (Real Decreto 933/2021).",
@@ -30,9 +26,14 @@ export const AVISO = Object.freeze({
     "Puedes solicitar el acceso, la rectificación, la supresión, la limitación y la oposición, en los términos que permita la normativa del registro de viajeros, usando el contacto indicado. También puedes reclamar ante la Agencia Española de Protección de Datos (www.aepd.es).",
 });
 
-export const ETIQUETAS = Object.freeze([
+export const IDENTIDAD = Object.freeze([
   ["responsable", "Responsable"],
   ["contacto", "Contacto"],
+  ["alojamiento", "Alojamiento"],
+  ["registro_turistico", "Registro turístico"],
+]);
+
+export const ETIQUETAS = Object.freeze([
   ["finalidad", "Finalidad"],
   ["baseJuridica", "Base jurídica"],
   ["destinatarios", "Destinatarios"],
@@ -42,7 +43,26 @@ export const ETIQUETAS = Object.freeze([
 
 export const TEXTO_PENDIENTE = "[Pendiente de confirmar por el titular]";
 
+export function crearAviso(invitacion) {
+  const p = invitacion.v === 2 ? invitacion.privacidad : null;
+  return Object.freeze({
+    ...AVISO,
+    responsable: p?.responsable ?? null,
+    contacto: p?.contacto ?? null,
+    alojamiento: p?.alojamiento ?? null,
+    registro_turistico: p?.registro_turistico ?? null,
+  });
+}
+
+function informado(texto) {
+  return typeof texto === "string" && texto.trim() !== "" && texto.trim() !== TEXTO_PENDIENTE;
+}
+
+export function versionValida(version) {
+  return informado(version) && [...version].length <= 64;
+}
+
 export function avisoCompleto(aviso = AVISO) {
-  return ETIQUETAS.every(([k]) => typeof aviso[k] === "string" && aviso[k].trim() !== "") &&
-    typeof aviso.version === "string" && aviso.version.length >= 1 && aviso.version.length <= 64;
+  return versionValida(aviso?.version) &&
+    [...IDENTIDAD, ...ETIQUETAS].every(([k]) => informado(aviso[k]));
 }

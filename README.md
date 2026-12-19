@@ -19,7 +19,7 @@ eljardindelbotanico/
 ├── checkin/      # Registro de viajeros (página por invitación, no indexada)
 │   ├── index.html
 │   ├── checkin.css
-│   └── checkin.js
+│   └── js/       # Módulos del formulario
 └── imagenes/     # Fotos de la casa (.avif) e imagen para redes sociales (.jpg)
 ```
 
@@ -314,9 +314,9 @@ Reglas:
 
 ## Registro de viajeros
 
-La página `https://eljardindelbotanico.es/checkin/#v1.…` recoge la ficha de cada viajero con un formulario propio: verifica la invitación firmada de la reserva, genera en el navegador un PDF y un JSON por persona y los sube a la carpeta de subida (File Drop) de Nextcloud de esa reserva. No está enlazada desde la portada ni el sitemap y lleva `noindex`.
+La página `/checkin/` verifica la invitación v2 de la reserva y muestra la información del responsable antes de pedir datos. El formulario genera en el navegador un PDF y un JSON por viajero para el depósito de Nextcloud. No está enlazado desde la portada ni el sitemap y lleva `noindex`.
 
-En producción la subida está **desactivada** hasta colocar la clave pública (`checkin/claves/produccion/publica.jwk.json`), completar el aviso de privacidad (`checkin/js/privacidad.js`) y comprobar CORS en Nextcloud. En cualquier otro origen, `/checkin/#demo` abre una prueba con datos ficticios que no envía nada.
+En producción la subida está **desactivada**. Quedan pendientes el texto de conservación, la revisión jurídica y las comprobaciones con el gestor y Nextcloud. Los enlaces v1 sin identidad requieren una invitación nueva en producción. En otros orígenes, `/checkin/#demo` abre una prueba con datos ficticios que no envía nada.
 
 Guía completa (invitación, entornos, Nextcloud y CORS, contrato de archivos, privacidad, vista previa en Netlify y pruebas): **[REGISTRO-VIAJEROS.md](REGISTRO-VIAJEROS.md)**.
 

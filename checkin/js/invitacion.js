@@ -1,9 +1,9 @@
-// Registro de viajeros · lectura y verificación de la invitación v1.
+// Registro de viajeros · lectura y verificación de invitaciones v1 y v2.
 //
-// Formato del fragmento: v1.<S>.<F>
+// Formato del fragmento: v1.<S>.<F> o v2.<S>.<F>
 //   S = JSON UTF-8 en base64url sin relleno (datos de la invitación).
 //   F = firma ECDSA P-256 / SHA-256 en base64url sin relleno: 64 bytes r‖s.
-// Mensaje firmado: bytes UTF-8 de "v1." seguidos del texto original de S.
+// Mensaje firmado: bytes UTF-8 del prefijo, el punto y el S original.
 //
 // Este módulo no hace peticiones de red: la clave pública se recibe ya
 // cargada (por la página, desde el propio sitio).
@@ -18,10 +18,35 @@ const RE_FECHA = /^(\d{4})-(\d{2})-(\d{2})$/;
 const RE_INSTANTE =
   /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2})(\.\d{1,9})?)?(Z|([+-])(\d{2}):(\d{2}))$/;
 
-const CLAVES_INVITACION = Object.freeze([
+const CLAVES_V1 = Object.freeze([
   "entrada", "env", "expiresAt", "invitationVersion", "kid",
   "reservationId", "salida", "uploadToken", "v",
 ]);
+const CLAVES_V2 = Object.freeze([...CLAVES_V1, "privacidad"].sort());
+const CLAVES_PRIVACIDAD = Object.freeze([
+  "alojamiento", "contacto", "regimen", "registro_turistico", "responsable",
+]);
+
+function clavesExactas(obj, claves) {
+  return esObjetoPlano(obj) && Object.keys(obj).length === claves.length &&
+    claves.every((k) => Object.prototype.hasOwnProperty.call(obj, k));
+}
+
+function textoValido(s, min, max) {
+  if (typeof s !== "string" || s !== s.trim() || s !== s.normalize("NFC")) return false;
+  if (/[\p{Cc}\p{Cs}\p{Bidi_Control}\u2028\u2029<>]/u.test(s)) return false;
+  const n = [...s].length;
+  return n >= min && n <= max;
+}
+
+function privacidadValida(p) {
+  return clavesExactas(p, CLAVES_PRIVACIDAD) &&
+    textoValido(p.responsable, 1, 160) &&
+    textoValido(p.contacto, 3, 254) && /^[^@\s]+@[^@.\s]+(?:\.[^@.\s]+)+$/u.test(p.contacto) &&
+    textoValido(p.alojamiento, 1, 120) &&
+    textoValido(p.registro_turistico, 1, 48) &&
+    p.regimen === "no_profesional";
+}
 
 const ALFABETO = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
 
@@ -115,8 +140,9 @@ export function analizarFragmento(fragmento) {
   const mal = { ok: false, motivo: "formato" };
   if (typeof fragmento !== "string" || fragmento.length === 0 || fragmento.length > LONGITUD_MAXIMA) return mal;
   const partes = fragmento.split(".");
-  if (partes.length !== 3 || partes[0] !== "v1") return mal;
-  const [, s, f] = partes;
+  if (partes.length !== 3) return mal;
+  const [prefijo, s, f] = partes;
+  if (prefijo !== "v1" && prefijo !== "v2") return mal;
   const bytesS = decodificarB64url(s);
   const firma = decodificarB64url(f);
   if (!bytesS || !firma || firma.length !== 64) return mal;
@@ -125,11 +151,22 @@ export function analizarFragmento(fragmento) {
   try {
     const texto = new TextDecoder("utf-8", { fatal: true }).decode(bytesS);
     datos = JSON.parse(texto);
+    if (!esObjetoPlano(datos) || datos.v !== (prefijo === "v2" ? 2 : 1)) return mal;
+    if (prefijo === "v2") {
+      // Solo hay dos niveles de claves ASCII, disjuntos y ordenados. La
+      // comparación también detecta duplicados que JSON.parse sobrescribe.
+      if (JSON.stringify(datos, [...CLAVES_V2, ...CLAVES_PRIVACIDAD]) !== texto) return mal;
+    } else {
+      // v1 admite otros órdenes y espacios. Su objeto es plano: contar
+      // separadores fuera de cadenas detecta duplicados sin recodificarlo.
+      const separadores = texto.replace(/"(?:[^"\\]|\\.)*"/g, "").split(":").length - 1;
+      if (separadores !== Object.keys(datos).length) return mal;
+    }
   } catch {
     return mal;
   }
-  if (!esObjetoPlano(datos) || typeof datos.kid !== "string" || !RE_KID.test(datos.kid)) return mal;
-  const mensaje = new TextEncoder().encode("v1." + s);
+  if (typeof datos.kid !== "string" || !RE_KID.test(datos.kid)) return mal;
+  const mensaje = new TextEncoder().encode(prefijo + "." + s);
   return { ok: true, kid: datos.kid, datos, mensaje, firma };
 }
 
@@ -139,9 +176,11 @@ export function analizarFragmento(fragmento) {
  */
 export function validarCampos(d) {
   if (!esObjetoPlano(d)) return null;
-  const claves = Object.keys(d).sort();
-  if (claves.length !== CLAVES_INVITACION.length || claves.some((k, i) => k !== CLAVES_INVITACION[i])) return null;
-  if (d.v !== 1) return null;
+  if (d.v === 1) {
+    if (!clavesExactas(d, CLAVES_V1)) return null;
+  } else if (d.v === 2) {
+    if (!clavesExactas(d, CLAVES_V2) || !privacidadValida(d.privacidad)) return null;
+  } else return null;
   if (typeof d.kid !== "string" || !RE_KID.test(d.kid)) return null;
   if (typeof d.reservationId !== "string" || !RE_RESERVA.test(d.reservationId)) return null;
   if (!Number.isSafeInteger(d.invitationVersion) || d.invitationVersion < 1) return null;
@@ -150,7 +189,8 @@ export function validarCampos(d) {
   if (instanteAMs(d.expiresAt) === null) return null;
   if (typeof d.uploadToken !== "string" || !RE_TOKEN.test(d.uploadToken)) return null;
   return Object.freeze({
-    v: 1,
+    v: d.v,
+    ...(d.v === 2 ? { privacidad: Object.freeze({ ...d.privacidad }) } : {}),
     kid: d.kid,
     reservationId: d.reservationId,
     invitationVersion: d.invitationVersion,

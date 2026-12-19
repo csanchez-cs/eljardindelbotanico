@@ -207,7 +207,10 @@ input:focus-visible,select:focus-visible{outline:3px solid var(--teja);outline-o
 .revision dl,.privacidad-lista{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr);gap:4px 12px;font-size:15px}
 .revision dt,.privacidad-lista dt{color:var(--gris)}
 .revision dd,.privacidad-lista dd{overflow-wrap:anywhere}
-.privacidad{background:var(--arena);border-radius:12px;padding:12px 14px;margin-top:6px}
+.privacidad{background:var(--arena);border-radius:12px;padding:12px 14px;margin:6px 0 16px}
+.privacidad summary{cursor:pointer;color:var(--oliva);font-weight:600;min-height:44px;padding:10px 0}
+.privacidad .nota:last-child{margin:0}
+.privacidad-lista dd{white-space:pre-wrap;unicode-bidi:isolate}
 .privacidad h3{font-family:var(--serif);font-weight:400;font-size:19px;color:var(--bosque);margin-bottom:6px}
 .privacidad .nota{margin:8px 0}
 .privacidad-lista{font-size:14px}

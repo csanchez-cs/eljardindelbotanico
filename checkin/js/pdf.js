@@ -114,7 +114,7 @@ export function generarPDF(JsPDF, fuentes, d) {
   titulo("Identificación del parte");
   fila("Establecimiento", `${d.alojamiento.nombre}, ${d.alojamiento.lugar}`);
   fila("Identificador de la ficha", d.submissionId);
-  fila("Reserva", `${d.invitacion.reservationId} (invitación v${d.invitacion.invitationVersion})`);
+  fila("Reserva", `${d.invitacion.reservationId} (invitación n.º ${d.invitacion.invitationVersion})`);
   fila("Entrada", fechaLegible(d.invitacion.entrada));
   fila("Salida", fechaLegible(d.invitacion.salida));
   fila("Creada", `${instanteLegible(d.createdAt)}, según el reloj del dispositivo`);

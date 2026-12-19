@@ -21,32 +21,7 @@ export const VECTOR_TOKEN = "SoloPruebas10000000";
 export const RELOJ = new Date("2026-12-13T12:00:00+01:00"); // antes del 12/05/2035
 
 // ---------------------------------------------------------------- claves efímeras
-const b64url = (bytes) => Buffer.from(bytes).toString("base64url");
-
-export async function nuevaClave(kid = "0123456789abcdef01234567") {
-  const par = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]);
-  const pub = await crypto.subtle.exportKey("jwk", par.publicKey);
-  return {
-    privada: par.privateKey,
-    jwk: { crv: "P-256", ext: true, key_ops: ["verify"], kid, kty: "EC", x: pub.x, y: pub.y },
-  };
-}
-
-let contadorReserva = 1;
-export function datosInvitacion(extra = {}) {
-  const id = (contadorReserva++).toString(16).padStart(32, "a");
-  return {
-    entrada: "2035-05-12", env: "pruebas", expiresAt: "2035-05-13T00:00:00+02:00", invitationVersion: 1,
-    kid: "0123456789abcdef01234567", reservationId: id, salida: "2035-05-14",
-    uploadToken: `Prueba${id.slice(-12)}Token`, v: 1, ...extra,
-  };
-}
-
-export async function firmarInvitacion(clave, datos) {
-  const s = b64url(new TextEncoder().encode(JSON.stringify(datos)));
-  const firma = await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, clave.privada, new TextEncoder().encode("v1." + s));
-  return `v1.${s}.${b64url(new Uint8Array(firma))}`;
-}
+export { datosInvitacion, firmarInvitacion, nuevaClave } from "../invitaciones.mjs";
 
 // ---------------------------------------------------------------- Nextcloud simulado
 /**

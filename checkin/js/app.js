@@ -9,7 +9,7 @@
 // al cambiar de enlace y al salir de la página.
 
 import { ALOJAMIENTO, configuracionPara, rutaClave } from "./config.js";
-import { analizarFragmento, caducada, verificarInvitacion } from "./invitacion.js";
+import { analizarFragmento, caducada, instanteAMs, verificarInvitacion } from "./invitacion.js";
 import {
   PARENTESCOS, SEXOS, TIPOS_DOCUMENTO, camposAplicables, construirViajero, contexto, estadoVacio,
   hoyEnMadrid, limpiarNoAplicables, validar,
@@ -19,7 +19,7 @@ import { LienzoFirma } from "./firma.js";
 import { MAX_PDF, construirJSON, instanteLocal, nuevoSubmissionId, serializarFicha, sha256Hex } from "./ficha.js";
 import { DOCUMENTO_TEXTO, SEXO_TEXTO, fechaLegible, generarPDF } from "./pdf.js";
 import { crearEnvio, subir } from "./envio.js";
-import { AVISO, ETIQUETAS, TEXTO_PENDIENTE, avisoCompleto } from "./privacidad.js";
+import { IDENTIDAD, ETIQUETAS, TEXTO_PENDIENTE, avisoCompleto, crearAviso, versionValida } from "./privacidad.js";
 
 const cfg = configuracionPara(window.location.origin);
 const $ = (id) => document.getElementById(id);
@@ -36,7 +36,8 @@ const CONTROL_DE_CAMPO = {
 };
 
 let gen = 0;               // cambia con cada enlace: invalida respuestas tardías
-let sesion = null;         // { invitacion, demo }
+let sesion = null;         // { invitacion, aviso, demo }
+let relojCaducidad = null;
 let estado = estadoVacio();
 let paso = 1;
 const intentado = { 1: false, 2: false, 4: false };
@@ -270,7 +271,12 @@ function irAPaso(n, enfocar = true) {
   mostrar("continuar", n < 4);
   mostrar("enviar", n === 4);
   $("enviar").textContent = sesion?.demo ? "Generar PDF y JSON de prueba" : "Enviar ficha";
-  if (n === 3) pintarRevision();
+  // El mismo aviso, antes del primer campo y al final de la revisión.
+  if (n === 1) document.querySelector('#ficha .paso[data-paso="1"] legend').after($("aviso-privacidad"));
+  if (n === 3) {
+    pintarRevision();
+    $("revision").after($("aviso-privacidad"));
+  }
   if (n === 4) prepararFirma();
   if (enfocar) {
     $("paso-titulo").focus({ preventScroll: true });
@@ -357,18 +363,24 @@ function pintarRevision() {
   grupo("Domicilio y contacto", filas2, 2);
 }
 
-function pintarPrivacidad() {
-  const dl = $("privacidad");
+function pintarLista(dl, etiquetas, aviso) {
   dl.textContent = "";
-  for (const [k, etiqueta] of ETIQUETAS) {
+  for (const [k, etiqueta] of etiquetas) {
     const dt = document.createElement("dt");
     dt.textContent = etiqueta;
     const dd = document.createElement("dd");
-    dd.textContent = AVISO[k] || TEXTO_PENDIENTE;
-    if (!AVISO[k]) dd.className = "pendiente";
+    dd.dir = "auto";
+    dd.textContent = aviso[k] || TEXTO_PENDIENTE;
+    if (!aviso[k]) dd.className = "pendiente";
     dl.append(dt, dd);
   }
-  $("privacidad-version").textContent = AVISO.version;
+}
+
+function pintarPrivacidad(aviso) {
+  mostrar("privacidad-sin-identidad", !aviso.responsable);
+  pintarLista($("privacidad"), aviso.responsable ? IDENTIDAD : [], aviso);
+  pintarLista($("privacidad-textos"), ETIQUETAS, aviso);
+  $("privacidad-version").textContent = aviso.version;
 }
 
 // ------------------------------------------------------------------ firma
@@ -454,23 +466,28 @@ function cargarFuentes() {
 }
 
 /** Congela los datos y genera la pareja PDF + JSON (una sola vez por ficha). */
-async function preparar() {
-  const inv = sesion.invitacion;
+async function preparar(g) {
+  const { reservationId, invitationVersion, entrada, salida } = sesion.invitacion;
+  const inv = Object.freeze({ reservationId, invitationVersion, entrada, salida });
+  const privacyVersion = sesion.aviso.version;
+  const demostracion = sesion.demo;
   const { viajero, issues, signatureStatus } = construirViajero(estado, inv.entrada);
   const congelado = Object.freeze({ ...viajero });
   const submissionId = nuevoSubmissionId();
   const createdAt = instanteLocal(new Date());
   const firmaPNG = signatureStatus === "signed" ? lienzo.png() : null;
   const [JsPDF, fuentes] = await Promise.all([cargarJsPDF(), cargarFuentes()]);
+  if (!vigente(g)) return null;
   const pdf = generarPDF(JsPDF, fuentes, {
     invitacion: inv, submissionId, createdAt, viajero: congelado, signatureStatus, issues,
-    privacyVersion: AVISO.version, firmaPNG, nombrePais, parentescoTexto: (c) => PARENTESCO_TEXTO[c],
-    alojamiento: ALOJAMIENTO, demostracion: sesion.demo,
+    privacyVersion, firmaPNG, nombrePais, parentescoTexto: (c) => PARENTESCO_TEXTO[c],
+    alojamiento: ALOJAMIENTO, demostracion,
   });
   if (pdf.length > MAX_PDF) throw new Error("PDF demasiado grande");
   const sha256 = await sha256Hex(pdf);
+  if (!vigente(g)) return null;
   const objeto = construirJSON({
-    invitacion: inv, submissionId, createdAt, viajero: congelado, privacyVersion: AVISO.version,
+    invitacion: inv, submissionId, createdAt, viajero: congelado, privacyVersion,
     signatureStatus, issues, sha256,
   });
   const json = serializarFicha(objeto);
@@ -488,7 +505,7 @@ function estadoEnvio(texto, { cancelar = false, reintentar = false, descartar = 
 }
 
 async function enviar() {
-  if (ocupado || !sesion) return;
+  if (ocupado || !vigente(gen)) return;
   const g = gen;
   intentado[4] = true;
   const errores = validar(estado, { entrada: entrada(), hoy: hoyEnMadrid(), paises: CODIGOS_PAIS, paso: 0 });
@@ -502,10 +519,6 @@ async function enviar() {
     mostrarErrores(ef);
     return;
   }
-  if (!sesion.demo && caducada(sesion.invitacion, Date.now())) {
-    mostrarCaducada();
-    return;
-  }
   ocupado = true;
   $("enviar").disabled = true;
   try {
@@ -513,15 +526,16 @@ async function enviar() {
       mostrar("ficha", false);
       estadoEnvio("Preparando la ficha…");
       try {
-        preparado = await preparar();
+        const pareja = await preparar(g);
+        if (!vigente(g)) return;
+        preparado = pareja;
       } catch {
-        if (g !== gen) return;
+        if (!vigente(g)) return;
         mostrar("ficha", true);
         mostrar("panel-envio", false);
         mostrarErrores({ firma: "No hemos podido preparar la ficha en este dispositivo. Vuelve a intentarlo o escríbenos." });
         return;
       }
-      if (g !== gen) return;
     }
     if (sesion.demo) {
       mostrarDemo();
@@ -537,11 +551,7 @@ async function enviar() {
 }
 
 async function subirPreparado(g) {
-  if (!preparado || preparado.enCurso) return;
-  if (caducada(sesion.invitacion, Date.now())) {
-    estadoEnvio("El enlace de tu reserva ha caducado. Solicita uno nuevo al alojamiento.", { descartar: true });
-    return;
-  }
+  if (!vigente(g) || sesion.demo || !preparado || preparado.enCurso) return;
   mostrar("ficha", false);
   controlador = new AbortController();
   estadoEnvio("Enviando la ficha…", { cancelar: true });
@@ -549,12 +559,17 @@ async function subirPreparado(g) {
     base: cfg.baseNextcloud,
     token: sesion.invitacion.uploadToken,
     senal: controlador.signal,
+    fetch: (...args) => {
+      // Comprobar también entre el PUT del PDF y el del JSON.
+      if (!vigente(g)) throw new Error("Sesión finalizada");
+      return fetch(...args);
+    },
     alProgresar: (i, total) => {
       if (g === gen) estadoEnvio(`Enviando la ficha (parte ${i + 1} de ${total})…`, { cancelar: true });
     },
   });
+  if (!vigente(g)) return;
   controlador = null;
-  if (g !== gen) return; // el enlace cambió: la respuesta no pertenece a esta reserva
   const ref = preparado.submissionId.slice(0, 8);
   switch (res.resultado) {
     case "recibido":
@@ -611,11 +626,24 @@ function mostrarDemo() {
 }
 
 function mostrarCaducada() {
-  limpiarFicha();
-  ocultarPaneles();
-  $("invalido-texto").textContent = "El enlace de tu reserva ha caducado. Solicita uno nuevo al alojamiento.";
-  mostrar("enlace-invalido", true);
+  cerrarSesion();
+  mostrarInvalido("El enlace de tu reserva ha caducado. Solicita uno nuevo al alojamiento.");
   $("invalido-titulo").focus();
+}
+
+function vigente(g) {
+  if (g !== gen || !sesion) return false;
+  // La URL cambia antes de que el navegador entregue el evento hashchange.
+  if (sesion.invitacion.v === 2 && location.hash) return false;
+  if (sesion.demo || !caducada(sesion.invitacion, Date.now())) return true;
+  mostrarCaducada();
+  return false;
+}
+
+function vigilarCaducidad(g) {
+  if (!vigente(g) || sesion.demo) return;
+  const restante = instanteAMs(sesion.invitacion.expiresAt) - Date.now();
+  relojCaducidad = setTimeout(() => vigilarCaducidad(g), Math.min(restante, 2147483647));
 }
 
 // ------------------------------------------------------------------ limpieza
@@ -641,6 +669,8 @@ function limpiarFicha() {
   $("demo-json-texto").textContent = "";
   $("demo-hash").textContent = "";
   $("revision").textContent = "";
+  $("revision-ref").textContent = "";
+  $("estado-envio").textContent = "";
   $("firma-nombre").textContent = "";
   $("texto-confirma-adulto").textContent = "";
   $("e-firma").textContent = "";
@@ -654,10 +684,23 @@ function limpiarFicha() {
 }
 
 function nuevaFicha() {
+  if (!vigente(gen)) return;
   limpiarFicha();
   for (const id of ["recibido", "revision-pendiente", "demo-resultado", "panel-envio"]) mostrar(id, false);
   mostrar("ficha", true);
   irAPaso(1);
+}
+
+function cerrarSesion() {
+  gen += 1;
+  clearTimeout(relojCaducidad);
+  sesion = null;
+  limpiarFicha();
+  ocultarPaneles();
+  $("privacidad-detalles").open = false;
+  for (const id of ["privacidad", "privacidad-textos", "privacidad-version", "reserva-fechas"]) {
+    $(id).textContent = "";
+  }
 }
 
 // ------------------------------------------------------------------ enlace
@@ -670,28 +713,27 @@ async function obtenerClave(entorno) {
   return r.json();
 }
 
-function mostrarRegistro() {
-  const inv = sesion.invitacion;
+function mostrarRegistro(inv, aviso, demo) {
+  sesion = Object.freeze({ invitacion: inv, aviso, demo });
+  vigilarCaducidad(gen);
+  if (!sesion) return;
   $("reserva-fechas").textContent = `Entrada: ${fechaLarga(inv.entrada)} · Salida: ${fechaLarga(inv.salida)}`;
   mostrar("banner-demo", sesion.demo);
   mostrar("registro", true);
   mostrar("ficha", true);
-  pintarPrivacidad();
+  pintarPrivacidad(aviso);
   irAPaso(1, false);
   actualizarVista();
 }
 
 function iniciarDemo() {
   const hoy = hoyEnMadrid();
-  sesion = {
-    demo: true,
-    invitacion: Object.freeze({
-      v: 1, kid: "000000000000000000000000", reservationId: "00000000000000000000000000000de0",
-      invitationVersion: 1, env: "demostracion", entrada: sumarDias(hoy, 14), salida: sumarDias(hoy, 16),
-      expiresAt: "2999-12-31T23:59:59Z", uploadToken: "",
-    }),
-  };
-  mostrarRegistro();
+  const inv = Object.freeze({
+    v: 1, kid: "000000000000000000000000", reservationId: "00000000000000000000000000000de0",
+    invitationVersion: 1, env: "demostracion", entrada: sumarDias(hoy, 14), salida: sumarDias(hoy, 16),
+    expiresAt: "2999-12-31T23:59:59Z", uploadToken: "",
+  });
+  mostrarRegistro(inv, crearAviso(inv), true);
 }
 
 function mostrarInvalido(texto) {
@@ -701,18 +743,30 @@ function mostrarInvalido(texto) {
   mostrar("enlace-invalido", true);
 }
 
+const textoNoDisponible = $("no-disponible-texto").textContent;
+
 async function cargar() {
-  const g = ++gen;
-  limpiarFicha();
-  sesion = null;
-  ocultarPaneles();
+  cerrarSesion();
+  const g = gen;
+  $("no-disponible-texto").textContent = textoNoDisponible;
   const fragmento = window.location.hash.slice(1);
   if (fragmento === "demo" && cfg.demostracion) {
     iniciarDemo();
     return;
   }
-  // Errores locales: sin ninguna petición de red.
-  if (!analizarFragmento(fragmento).ok || !cfg.entorno) {
+  const formatoValido = analizarFragmento(fragmento).ok;
+  // v2 contiene información legible. Retirarla antes de la primera petición
+  // sin crear otra entrada de historial. Mantener la recarga de ensayos v1.
+  const ensayoV1 = cfg.entorno === "pruebas" && formatoValido && fragmento.startsWith("v1.");
+  if (fragmento && !ensayoV1) {
+    try {
+      history.replaceState(null, "", location.pathname + location.search);
+    } catch {
+      mostrarInvalido();
+      return;
+    }
+  }
+  if (!formatoValido || !cfg.entorno) {
     mostrarInvalido();
     return;
   }
@@ -723,21 +777,27 @@ async function cargar() {
   } catch {
     r = { ok: false, motivo: "sin-clave" };
   }
-  if (g !== gen) return;
+  if (g !== gen || location.hash.slice(1) !== (ensayoV1 ? fragmento : "")) return;
   mostrar("comprobando", false);
   if (!r.ok) {
-    if (r.motivo === "caducada") mostrarInvalido("El enlace de tu reserva ha caducado. Solicita uno nuevo al alojamiento.");
+    if (r.motivo === "caducada") mostrarCaducada();
     else if (r.motivo === "sin-clave") mostrar("no-disponible", true);
     else mostrarInvalido();
     return;
   }
-  const avisoListo = cfg.entorno !== "produccion" || avisoCompleto();
-  if (!cfg.subidaReal || !avisoListo) {
+  const inv = r.invitacion;
+  if (caducada(inv, Date.now())) return mostrarCaducada();
+  if (cfg.entorno === "produccion" && inv.v === 1) {
+    $("no-disponible-texto").textContent = "Falta la información del responsable. Solicita una invitación nueva al alojamiento.";
     mostrar("no-disponible", true);
     return;
   }
-  sesion = { demo: false, invitacion: r.invitacion };
-  mostrarRegistro();
+  const aviso = crearAviso(inv);
+  if (!cfg.subidaReal || !versionValida(aviso.version) || (cfg.entorno === "produccion" && !avisoCompleto(aviso))) {
+    mostrar("no-disponible", true);
+    return;
+  }
+  mostrarRegistro(inv, aviso, false);
 }
 
 // ------------------------------------------------------------------ datos ficticios (solo demostración)
@@ -853,15 +913,14 @@ function iniciar() {
     $("banner-demo").appendChild(b);
   }
 
-  window.addEventListener("hashchange", cargar);
+  window.addEventListener("hashchange", (e) => {
+    if (e.newURL === location.href) cargar();
+  });
+  document.addEventListener("visibilitychange", () => vigente(gen));
+  window.addEventListener("focus", () => vigente(gen));
   // Al salir de la página (o al guardarla en la caché de atrás/adelante) se
   // borra todo; al volver se comprueba el enlace de nuevo.
-  window.addEventListener("pagehide", () => {
-    gen += 1;
-    limpiarFicha();
-    sesion = null;
-    ocultarPaneles();
-  });
+  window.addEventListener("pagehide", cerrarSesion);
   window.addEventListener("pageshow", (e) => {
     if (e.persisted) cargar();
   });

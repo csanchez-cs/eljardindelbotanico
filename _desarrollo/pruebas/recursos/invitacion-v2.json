@@ -1,0 +1,32 @@
+{
+  "jwk": {
+    "kty": "EC",
+    "crv": "P-256",
+    "x": "rB8tRJdhg0b-amBVSbcdqvPVAoIbEowTgVTL-RcgoOo",
+    "y": "L5l3MegaCKS1zMnyKCGGPp1y9XqQ9vSNuos5-05_zsU",
+    "kid": "f0bfd462a3bb2b30546153ae",
+    "ext": true,
+    "key_ops": [
+      "verify"
+    ]
+  },
+  "fragmento": "#v2.eyJlbnRyYWRhIjoiMjAyNy0wMS0wOCIsImVudiI6InBydWViYXMiLCJleHBpcmVzQXQiOiIyMDI3LTAxLTA5VDAwOjAwOjAwKzAxOjAwIiwiaW52aXRhdGlvblZlcnNpb24iOjMsImtpZCI6ImYwYmZkNDYyYTNiYjJiMzA1NDYxNTNhZSIsInByaXZhY2lkYWQiOnsiYWxvamFtaWVudG8iOiJBbG9qYW1pZW50byBkZSBlbnNheW8iLCJjb250YWN0byI6ImVuc2F5b0BleGFtcGxlLmludmFsaWQiLCJyZWdpbWVuIjoibm9fcHJvZmVzaW9uYWwiLCJyZWdpc3Ryb190dXJpc3RpY28iOiJURVNULTAwMSIsInJlc3BvbnNhYmxlIjoiTWFyw61hIEVqZW1wbG8ifSwicmVzZXJ2YXRpb25JZCI6IjAxMjM0NTY3ODlhYmNkZWYwMTIzNDU2Nzg5YWJjZGVmIiwic2FsaWRhIjoiMjAyNy0wMS0xMCIsInVwbG9hZFRva2VuIjoiRklDVElDSU9fbm9fZnVuY2lvbmFsIiwidiI6Mn0.8H9MWQIPuI1HBWTNTUCpLLFu9-nhje7ALFVGZF9tRiqDm93mYhMpB1E42od9Gyea689ztj_pNcM00zYslcFjyA",
+  "datos": {
+    "v": 2,
+    "kid": "f0bfd462a3bb2b30546153ae",
+    "env": "pruebas",
+    "reservationId": "0123456789abcdef0123456789abcdef",
+    "invitationVersion": 3,
+    "entrada": "2027-01-08",
+    "salida": "2027-01-10",
+    "expiresAt": "2027-01-09T00:00:00+01:00",
+    "uploadToken": "FICTICIO_no_funcional",
+    "privacidad": {
+      "responsable": "María Ejemplo",
+      "contacto": "ensayo@example.invalid",
+      "alojamiento": "Alojamiento de ensayo",
+      "registro_turistico": "TEST-001",
+      "regimen": "no_profesional"
+    }
+  }
+}
