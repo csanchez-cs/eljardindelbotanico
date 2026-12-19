@@ -145,6 +145,14 @@ Hazlo con una carpeta de ensayo y datos ficticios, desde una ventana privada **s
 
 ---
 
+## Municipio de residencia
+
+El selector depende del país de residencia habitual, con independencia de la nacionalidad. Para España se introducen primero las cinco cifras del código postal. Las dos primeras permiten filtrar por provincia. No se verifica la correspondencia exacta entre el código postal completo y el municipio. El buscador acepta mayúsculas, nombres sin tildes y denominaciones alternativas. Se debe elegir un municipio, aunque la dirección corresponda a una pedanía.
+
+El navegador usa la [relación del INE a 1 de enero de 2026](https://www.ine.es/dyngs/INEbase/es/operacion.htm?c=Estadistica_C&cid=1254736177031&idp=1254734710990), adaptada a pares de código y nombre en `checkin/js/catalogo-ine.js` ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). No consulta servicios externos. Al actualizar, mantener los mismos códigos y nombres que en el TSV del gestor y comprobar la resolución de cada denominación.
+
+La ficha v1 conserva sus campos. Para nombres múltiples se envía la primera denominación, con el artículo delante, en `viajero.municipio`. El gestor resuelve el código INE con ese nombre y la provincia. Para domicilios fuera de España, la localidad se escribe libremente y se conservan los códigos postales internacionales y la opción sin código postal.
+
 ## Lo que se entrega por cada viajero
 
 Dos archivos con el mismo identificador aleatorio (16 bytes de `crypto.getRandomValues`, 32 hex). Nunca llevan nombres, DNI ni referencias de cliente en el nombre.

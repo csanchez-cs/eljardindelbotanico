@@ -5,6 +5,7 @@
 // propietario (requisitos del programa). Las diferencias con la norma
 // están documentadas en REGISTRO-VIAJEROS.md.
 
+import { municipioINE, provincia } from "./municipios.js";
 import { esFechaCivil } from "./invitacion.js";
 
 export const LIMITES = Object.freeze({
@@ -340,7 +341,11 @@ export function validar(estado, { entrada, hoy, paises, paso = 0 }) {
     let m;
     if (!paises.has(estado.pais)) e.pais = "Elige el país de residencia en la lista.";
     if ((m = validarLibre(estado.direccion, LIMITES.direccion))) e.direccion = m;
-    if ((m = validarLibre(estado.municipio, LIMITES.municipio))) e.municipio = m;
+    if (estado.pais === "ESP") {
+      if (provincia(estado.codigoPostal) && !municipioINE(estado.codigoPostal, estado.municipio)) {
+        e.municipio = "Elige un municipio de la provincia indicada por el código postal.";
+      }
+    } else if ((m = validarLibre(estado.municipio, LIMITES.municipio))) e.municipio = m;
     if (a.has("codigoPostal")) {
       const err = errorCodigoPostal(estado.pais, normalizarCodigoPostal(estado.codigoPostal));
       if (err === "vacio") {
@@ -405,7 +410,8 @@ export function construirViajero(estado, entrada) {
     soporteDocumento: a.has("soporteDocumento") ? normalizarDocumento(estado.soporteDocumento) : "",
     pais: estado.pais,
     direccion: normalizarTexto(estado.direccion),
-    municipio: normalizarTexto(estado.municipio),
+    municipio: estado.pais === "ESP" ? municipioINE(estado.codigoPostal, estado.municipio).nombre
+      : normalizarTexto(estado.municipio),
     codigoPostal: a.has("codigoPostal") ? normalizarCodigoPostal(estado.codigoPostal) : "",
     contacto: contacto ? contacto.valor : "",
     parentesco: a.has("parentesco") ? estado.parentesco : "",

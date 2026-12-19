@@ -15,6 +15,8 @@ import {
   hoyEnMadrid, limpiarNoAplicables, validar,
 } from "./reglas.js";
 import { CODIGOS_PAIS, SelectorPais, nombrePais } from "./selector-pais.js";
+import { provincia } from "./municipios.js";
+import { selectorMunicipio } from "./selector-municipio.js";
 import { LienzoFirma } from "./firma.js";
 import { MAX_PDF, construirJSON, instanteLocal, nuevoSubmissionId, serializarFicha, sha256Hex } from "./ficha.js";
 import { DOCUMENTO_TEXTO, SEXO_TEXTO, fechaLegible, generarPDF } from "./pdf.js";
@@ -50,6 +52,7 @@ let urlsDemo = [];
 let lienzo = null;
 let selNacionalidad = null;
 let selPais = null;
+let actualizarMunicipio;
 
 // ------------------------------------------------------------------ utilidades
 
@@ -87,6 +90,10 @@ function ocultarPaneles() {
 function leerControl(el) {
   const nombre = el.name;
   if (!nombre || !(nombre in estado)) return;
+  if (nombre === "codigoPostal" && estado.pais === "ESP" &&
+      provincia(estado.codigoPostal) !== provincia(el.value)) {
+    estado.municipio = $("c-municipio").value = "";
+  }
   if (el.type === "checkbox") estado[nombre] = el.checked;
   else if (el.type === "radio") {
     if (!el.checked) return;
@@ -135,6 +142,7 @@ function actualizarVista() {
   $("a-numeroDocumento").textContent = ayudaDoc[estado.tipoDocumento] || "";
   $("apellido2-opcional").textContent = estado.tipoDocumento === "NIF" && a.has("tipoDocumento") ? "(obligatorio con DNI)" : "(si lo tienes)";
 
+  actualizarMunicipio(estado);
   const cp = $("c-codigoPostal");
   if (estado.pais === "ESP") {
     cp.inputMode = "numeric";
@@ -812,7 +820,13 @@ function iniciar() {
     alCambiarDato();
     revalidarPaso();
   });
+  actualizarMunicipio = selectorMunicipio($("c-municipio"), $("a-municipio"), $("lista-municipios"));
   selPais = new SelectorPais($("c-pais"), (c) => {
+    if (estado.pais !== c) {
+      estado.municipio = $("c-municipio").value = "";
+      estado.codigoPostal = $("c-codigoPostal").value = "";
+      estado.sinCodigoPostal = $("c-sinCodigoPostal").checked = false;
+    }
     estado.pais = c;
     alCambiarDato();
     revalidarPaso();
@@ -835,7 +849,7 @@ function iniciar() {
     if (e.target.name === "nacionalidad" || e.target.name === "pais") return;
     leerControl(e.target);
     if (e.target.type === "radio" || e.target.type === "checkbox" || e.target.tagName === "SELECT") alCambiarDato();
-    else if (["nacDia", "nacAnio"].includes(e.target.name)) alCambiarDato();
+    else if (["nacDia", "nacAnio", "codigoPostal"].includes(e.target.name)) alCambiarDato();
   });
   form.addEventListener("change", (e) => {
     if (e.target.name === "nacionalidad" || e.target.name === "pais") return;
