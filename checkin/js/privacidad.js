@@ -7,7 +7,7 @@
 // se guarda en cada ficha como privacyVersion (1–64 caracteres).
 
 export const AVISO = Object.freeze({
-  version: "borrador-hospedaje-2",
+  version: "borrador-hospedaje-3",
 
   // Pendiente de revisar el registro documental en hospedaje no profesional.
   finalidad:
@@ -20,7 +20,8 @@ export const AVISO = Object.freeze({
   destinatarios:
     "Ministerio del Interior, a través de la plataforma SES.HOSPEDAJES, y, en su caso, las Fuerzas y Cuerpos de Seguridad y los órganos judiciales en los términos que prevé la ley. El almacenamiento se realiza en el servidor de archivos del propio alojamiento.",
   // Plazo de conservación que fije el titular conforme a la norma aplicable.
-  conservacion: null,
+  conservacion:
+    "Los datos personales se conservarán durante el tiempo necesario para gestionar la estancia, realizar las comunicaciones obligatorias a las autoridades competentes y resolver las posibles incidencias. Posteriormente, se procederá a su supresión y, cuando legalmente corresponda, a su bloqueo durante los plazos de prescripción de las posibles responsabilidades.",
   derechos:
     "Puedes solicitar el acceso, la rectificación, la supresión, la limitación y la oposición, en los términos que permita la normativa del registro de viajeros, usando el contacto indicado. También puedes reclamar ante la Agencia Española de Protección de Datos (www.aepd.es).",
 });

@@ -31,7 +31,7 @@ export const SITIOS = Object.freeze({
   "https://eljardindelbotanico.es": Object.freeze({
     entorno: "produccion",
     baseNextcloud: NEXTCLOUD,
-    subidaReal: false, // Activar solo tras las comprobaciones de REGISTRO-VIAJEROS.md
+    subidaReal: true, // Activar solo tras las comprobaciones de REGISTRO-VIAJEROS.md
     demostracion: false,
   }),
   // Servidor local de desarrollo y pruebas automatizadas
