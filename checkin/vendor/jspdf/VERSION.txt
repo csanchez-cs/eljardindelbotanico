@@ -1,0 +1,1 @@
+jsPDF 4.2.1 (MIT) · dist/jspdf.umd.min.js

@@ -1,7 +1,7 @@
 /* Registro de viajeros · El Jardín del Botánico
    Misma paleta que la portada (../index.html, variables de :root).
    Sin tipografías externas: Georgia y las fuentes del sistema.
-   No intentes dar estilo al interior del iframe: es de otro origen. */
+   Sin estilos en línea: la CSP solo admite esta hoja (style-src 'self'). */
 
 :root{
   --bosque:#1e2a1d;
@@ -72,20 +72,13 @@ h2{font-family:var(--serif);font-weight:400;font-size:24px;line-height:1.2;color
 .panel .boton{margin-top:12px}
 
 /* ---------- Estado de carga ---------- */
-.estado{font-size:14.5px;color:var(--gris);min-height:0;margin:4px 0}
-.estado:empty{display:none}
+.estado{font-size:14.5px;color:var(--gris);margin:8px 0}
 .estado.cargando::before{
   content:"";display:inline-block;width:14px;height:14px;margin-right:8px;vertical-align:-2px;
   border:2px solid var(--linea);border-top-color:var(--oliva);border-radius:50%;
   animation:girar .9s linear infinite;
 }
 @keyframes girar{to{transform:rotate(360deg)}}
-
-/* ---------- Formulario incrustado ---------- */
-.marco{width:100%;margin:8px 0 0;border:1px solid var(--linea);border-radius:14px;overflow:hidden;background:#fff}
-.marco:empty{display:none}
-.marco iframe{display:block;width:100%;max-width:100%;border:0;background:#fff}
-.nota.alternativa{margin-top:10px}
 
 /* ---------- Botones ---------- */
 .boton{
@@ -108,6 +101,143 @@ h2{font-family:var(--serif);font-weight:400;font-size:24px;line-height:1.2;color
 /* ---------- Pie ---------- */
 .pie{border-top:1px solid var(--linea);padding:16px;text-align:center;font-size:13.5px;color:var(--gris)}
 
+/* ---------- Demostración ---------- */
+.banner-demo{
+  background:#fbe9dc;border:2px dashed var(--teja);color:#6d2f14;border-radius:12px;
+  padding:10px 14px;margin:0 0 14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;
+}
+.demo-resultado{border-left:4px solid var(--teja)}
+.demo-archivos{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+.demo-json{
+  background:var(--piedra);border-radius:10px;padding:12px;font-size:12.5px;line-height:1.45;
+  overflow:auto;max-height:320px;white-space:pre-wrap;word-break:break-word;margin:10px 0 0;
+}
+code{font-size:13px;word-break:break-all}
+
+/* ---------- Reserva ---------- */
+.reserva{background:var(--bosque);color:#fff;border-radius:14px;padding:14px 18px;margin:8px 0 16px}
+.reserva-titulo{color:#fff;font-size:22px;margin-bottom:4px}
+.reserva-fechas{color:var(--salvia);font-size:15px}
+.reserva-una{margin-top:8px;font-size:15px}
+
+/* ---------- Progreso ---------- */
+.progreso{display:flex;gap:6px;margin:0 0 10px;counter-reset:none}
+.progreso li{
+  flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;
+  font-size:12.5px;line-height:1.2;color:var(--gris);position:relative;
+}
+.progreso-num{
+  width:30px;height:30px;border-radius:50%;border:2px solid #b9ac93;background:#fff;
+  display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;color:var(--gris);
+}
+.progreso li.hecho .progreso-num{background:var(--salvia);border-color:var(--oliva);color:var(--bosque)}
+.progreso li[aria-current=step]{color:var(--bosque);font-weight:700}
+.progreso li[aria-current=step] .progreso-num{background:var(--bosque);border-color:var(--bosque);color:#fff}
+.paso-titulo{font-size:22px;margin:6px 0 12px}
+.paso-titulo:focus{outline:none}
+.paso-titulo:focus-visible{outline:3px solid var(--teja)}
+
+/* ---------- Formulario ---------- */
+.ficha{background:#fff;border:1px solid var(--linea);border-radius:14px;padding:16px 18px 18px}
+fieldset{border:0;min-width:0}
+.paso > .nota{margin-bottom:12px}
+.campo{margin:0 0 18px}
+.campo > label,.campo > legend,.bloque-relacion h3{display:block;font-weight:700;color:var(--bosque);margin-bottom:4px;font-size:16px}
+.bloque-relacion{border-top:1px solid var(--linea);padding-top:14px;margin-top:4px}
+.bloque-relacion h3{font-family:var(--serif);font-weight:400;font-size:20px}
+.opcional{font-weight:400;color:var(--gris);font-size:14.5px}
+.ayuda-campo{font-size:14.5px;color:var(--gris);margin:0 0 6px;line-height:1.45}
+.ayuda-campo:empty{display:none}
+input[type=text],input[type=tel],input[type=email],select{
+  display:block;width:100%;max-width:100%;min-height:48px;padding:10px 12px;
+  font:inherit;font-size:17px;color:var(--tinta);background:#fff;
+  border:1.5px solid #8c8270;border-radius:10px;
+}
+input.corto{width:4.2em}
+input.medio{max-width:9em}
+.fecha-partes input.medio{width:5.6em}
+select{appearance:auto}
+input:focus-visible,select:focus-visible{outline:3px solid var(--teja);outline-offset:2px}
+[aria-invalid=true]{border-color:#a33a12!important;box-shadow:0 0 0 1px #a33a12}
+.error{color:#a33a12;font-weight:700;font-size:14.5px;margin-top:6px}
+.error:empty{display:none}
+.fecha-partes{display:flex;gap:8px;flex-wrap:wrap}
+.fecha-partes > div{display:flex;flex-direction:column;gap:2px}
+.fecha-partes label{font-size:14.5px;color:var(--gris)}
+.fecha-partes select{width:auto;min-width:8.5em}
+.info-edad{font-size:14.5px;color:var(--oliva);margin-top:6px}
+.info-edad:empty{display:none}
+.opciones{display:flex;flex-direction:column;gap:6px}
+.opciones.en-linea{flex-direction:row;flex-wrap:wrap}
+.opcion{
+  display:flex;align-items:center;gap:10px;min-height:48px;padding:8px 14px;
+  border:1.5px solid var(--linea);border-radius:10px;background:#fff;cursor:pointer;font-weight:400;color:var(--tinta);
+}
+.opcion:hover{border-color:var(--oliva)}
+.opcion input{width:22px;height:22px;flex:none;accent-color:var(--bosque)}
+.opcion:has(input:checked){border-color:var(--bosque);background:#f3f6ec}
+.opcion:has(input:focus-visible){outline:3px solid var(--teja);outline-offset:2px}
+.opcion.casilla{align-items:flex-start}
+.opcion.casilla input{margin-top:2px}
+.campo > .opcion.casilla{font-weight:400}
+
+/* Selector de país */
+.combo{position:relative}
+.combo-lista{
+  position:absolute;left:0;right:0;top:100%;z-index:20;margin-top:4px;max-height:280px;overflow:auto;
+  background:#fff;border:1.5px solid #8c8270;border-radius:10px;box-shadow:0 8px 24px rgba(30,42,29,.18);
+}
+.combo-lista li{padding:11px 14px;cursor:pointer;border-bottom:1px solid var(--piedra);min-height:44px}
+.combo-lista li.destacado{font-weight:700}
+.combo-lista li.activo,.combo-lista li:hover{background:var(--salvia)}
+.combo-lista li[aria-selected=true]{background:#f3f6ec}
+.combo-lista .sin-resultados{color:var(--gris);cursor:default}
+
+/* Resumen de errores */
+.resumen-errores{border:2px solid #a33a12;border-radius:12px;padding:12px 16px;margin:0 0 16px;background:#fdf3ee}
+.resumen-errores h3{font-size:17px;color:#a33a12;margin-bottom:6px}
+.resumen-errores ul{list-style:none;padding:0}
+.resumen-errores li{margin:2px 0}
+.enlace{background:none;border:0;padding:4px 0;color:#8a2f0e;text-decoration:underline;cursor:pointer;text-align:left;font-size:15px;min-height:32px}
+
+/* Revisión */
+.revision-grupo{border:1px solid var(--linea);border-radius:12px;padding:12px 14px;margin:0 0 12px}
+.revision-cab{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}
+.revision-cab h3{font-family:var(--serif);font-weight:400;font-size:19px;color:var(--bosque)}
+.revision dl,.privacidad-lista{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr);gap:4px 12px;font-size:15px}
+.revision dt,.privacidad-lista dt{color:var(--gris)}
+.revision dd,.privacidad-lista dd{overflow-wrap:anywhere}
+.privacidad{background:var(--arena);border-radius:12px;padding:12px 14px;margin:6px 0 16px}
+.privacidad summary{cursor:pointer;min-height:44px;padding:10px 0;color:var(--oliva);font-weight:600;font-size:15px}
+.privacidad dd{unicode-bidi:isolate;white-space:pre-wrap}
+.privacidad h3{font-family:var(--serif);font-weight:400;font-size:19px;color:var(--bosque);margin-bottom:6px}
+.privacidad .nota{margin:8px 0}
+.privacidad-lista{font-size:14px}
+.pendiente{color:#a33a12;font-weight:700}
+.boton.pequeno{min-height:44px;padding:8px 16px;font-size:14.5px}
+
+/* Firma */
+#bloque-firma h3,#bloque-menor h3{font-family:var(--serif);font-weight:400;font-size:20px;color:var(--bosque);margin-bottom:6px}
+#bloque-firma > p,#bloque-menor > p{margin-bottom:10px}
+.lienzo-marco{position:relative;border:2px solid #8c8270;border-radius:12px;background:#fff;overflow:hidden}
+.lienzo-firma{display:block;width:100%;aspect-ratio:5/2;height:auto;touch-action:none;cursor:crosshair;-webkit-user-select:none;user-select:none}
+.lienzo-firma:focus-visible{outline:3px solid var(--teja);outline-offset:-3px}
+.lienzo-linea{position:absolute;left:8%;right:8%;bottom:22%;border-bottom:1.5px dashed var(--linea);pointer-events:none}
+.acciones-firma{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.aviso-firma{border-left:4px solid var(--teja);background:#fdf3ee;padding:10px 14px;border-radius:8px;margin-bottom:12px;font-weight:700}
+
+/* Navegación */
+.navegacion{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;margin-top:8px;border-top:1px solid var(--linea);padding-top:16px}
+.navegacion #continuar,.navegacion #enviar{margin-left:auto}
+.boton:disabled{opacity:.6;cursor:wait}
+
+/* Envío */
+.envio{border-left:4px solid var(--oliva)}
+.estado-envio{font-weight:700;color:var(--bosque)}
+.acciones-envio{display:flex;flex-wrap:wrap;gap:10px}
+.acciones-envio:empty{display:none}
+.referencia{font-family:ui-monospace,Menlo,Consolas,monospace}
+
 @media(max-width:420px){
   .contenido{padding:14px 12px 32px}
   h1{font-size:30px;margin-bottom:6px}
@@ -116,8 +246,14 @@ h2{font-family:var(--serif);font-weight:400;font-size:24px;line-height:1.2;color
   .ayuda-acciones{flex-direction:column}
   .ayuda-acciones .boton{width:100%}
   .panel{padding:14px}
+  .ficha{padding:14px 12px 16px}
+  .progreso-txt{font-size:11.5px}
+  .revision dl,.privacidad-lista{grid-template-columns:1fr;gap:0}
+  .revision dd,.privacidad-lista dd{margin-bottom:6px}
+  .navegacion .boton{flex:1 1 auto}
+  .opciones.en-linea{flex-direction:column}
 }
 @media(prefers-reduced-motion:reduce){
   .estado.cargando::before{animation:none}
 }
-@media print{.cabecera,.ayuda,.pie{display:none}}
+@media print{.cabecera,.ayuda,.pie,.navegacion{display:none}}
