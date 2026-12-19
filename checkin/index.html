@@ -213,11 +213,6 @@
           <input id="c-direccion" name="direccion" type="text" maxlength="110" autocorrect="off" aria-describedby="a-direccion e-direccion">
           <p class="error" id="e-direccion"></p>
         </div>
-        <div class="campo" data-campo="municipio">
-          <label for="c-municipio">Municipio</label>
-          <input id="c-municipio" name="municipio" type="text" maxlength="110" autocorrect="off" aria-describedby="e-municipio">
-          <p class="error" id="e-municipio"></p>
-        </div>
         <div class="campo" data-campo="codigoPostal">
           <label for="c-codigoPostal">Código postal</label>
           <p class="ayuda-campo" id="a-codigoPostal"></p>
@@ -227,6 +222,16 @@
         <div class="campo" data-campo="sinCodigoPostal" hidden>
           <label class="opcion casilla"><input type="checkbox" id="c-sinCodigoPostal" name="sinCodigoPostal"> Mi dirección no tiene código postal</label>
           <p class="ayuda-campo">El alojamiento revisará tu ficha antes de comunicarla.</p>
+        </div>
+
+        <div class="campo" data-campo="municipio">
+          <label for="c-municipio">Municipio</label>
+          <p class="ayuda-campo" id="a-municipio" aria-live="polite"></p>
+          <div class="combo">
+            <input id="c-municipio" name="municipio" type="text" maxlength="110" autocomplete="off" autocorrect="off" aria-describedby="a-municipio e-municipio">
+            <ul id="lista-municipios" class="combo-lista" role="listbox" aria-label="Municipios" hidden></ul>
+          </div>
+          <p class="error" id="e-municipio"></p>
         </div>
 
         <fieldset class="campo" data-campo="contacto" aria-describedby="a-contacto e-contacto">
