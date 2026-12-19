@@ -20,17 +20,7 @@ export const VECTOR_FRAGMENTO =
 export const VECTOR_TOKEN = "SoloPruebas10000000";
 export const RELOJ = new Date("2026-12-13T12:00:00+01:00"); // antes del 12/05/2035
 
-// ---------------------------------------------------------------- claves efímeras
-const b64url = (bytes) => Buffer.from(bytes).toString("base64url");
-
-export async function nuevaClave(kid = "0123456789abcdef01234567") {
-  const par = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]);
-  const pub = await crypto.subtle.exportKey("jwk", par.publicKey);
-  return {
-    privada: par.privateKey,
-    jwk: { crv: "P-256", ext: true, key_ops: ["verify"], kid, kty: "EC", x: pub.x, y: pub.y },
-  };
-}
+export { nuevaClave, firmarInvitacion } from "../invitaciones.mjs";
 
 let contadorReserva = 1;
 export function datosInvitacion(extra = {}) {
@@ -40,12 +30,6 @@ export function datosInvitacion(extra = {}) {
     kid: "0123456789abcdef01234567", reservationId: id, salida: "2035-05-14",
     uploadToken: `Prueba${id.slice(-12)}Token`, v: 1, ...extra,
   };
-}
-
-export async function firmarInvitacion(clave, datos) {
-  const s = b64url(new TextEncoder().encode(JSON.stringify(datos)));
-  const firma = await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, clave.privada, new TextEncoder().encode("v1." + s));
-  return `v1.${s}.${b64url(new Uint8Array(firma))}`;
 }
 
 // ---------------------------------------------------------------- Nextcloud simulado
@@ -116,9 +100,9 @@ export class NextcloudSimulado {
  */
 export async function prepararPagina(page, { jwk = VECTOR_JWK, nextcloud = new NextcloudSimulado(), clave = "ok", reloj = RELOJ, retrasoClave } = {}) {
   const registro = { externos: [], locales: [], consola: [], errores: [], claves: 0 };
-  await page.clock.setFixedTime(reloj);
-  page.on("console", (m) => registro.consola.push(`${m.type()}: ${m.text()}`));
-  page.on("pageerror", (e) => registro.errores.push(e.message));
+  if (reloj) await page.clock.setFixedTime(reloj);
+  page.on("console", (m) => registro.consola.push(m.type()));
+  page.on("pageerror", () => registro.errores.push(true));
   page.on("request", (r) => {
     const u = new URL(r.url());
     if (u.hostname === "localhost" || u.hostname === "127.0.0.1") registro.locales.push({ url: r.url(), metodo: r.method(), cuerpo: r.postData() });
@@ -136,14 +120,19 @@ export async function prepararPagina(page, { jwk = VECTOR_JWK, nextcloud = new N
     const u = new URL(route.request().url());
     if (u.pathname.endsWith("/publica.jwk.json")) return route.fallback();
     if (u.origin === NEXTCLOUD) return nextcloud.atender(route);
-    registro.externos.push(route.request().url());
+    registro.externos.push(u.origin);
     return route.abort("blockedbyclient");
   });
   return { registro, nextcloud };
 }
 
 export async function abrir(page, fragmento, origen = ORIGEN) {
-  await page.goto(`${origen}/checkin/${fragmento === undefined ? "" : "#" + fragmento}`);
+  try {
+    await page.goto(`${origen}/checkin/${fragmento === undefined ? "" : "#" + fragmento}`);
+  } catch {
+    throw new Error("No se pudo abrir la página de registro");
+  }
+  await page.waitForFunction(() => !location.hash);
 }
 
 /** Sirve los archivos del repositorio como si fueran del dominio de producción. */

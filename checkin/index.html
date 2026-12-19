@@ -12,7 +12,7 @@
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="format-detection" content="telephone=no">
+<meta name="format-detection" content="telephone=no,email=no,address=no">
 <title>Registro de viajeros · El Jardín del Botánico</title>
 <meta name="theme-color" content="#1e2a1d">
 <link rel="stylesheet" href="/checkin/checkin.css">
@@ -20,8 +20,7 @@
 </head>
 <body>
 
-<!-- Sin enlaces internos con «#»: el fragmento de la URL es la invitación
-     de la reserva y no debe sustituirse. -->
+<!-- El fragmento se reserva para abrir invitaciones y la demostración. -->
 <header class="cabecera">
   <div class="cabecera-barra">
     <a class="logo" href="/">El Jardín del Botánico</a>
@@ -52,7 +51,7 @@
 
   <section class="panel aviso" id="no-disponible" aria-labelledby="no-disponible-titulo" hidden>
     <h2 id="no-disponible-titulo" tabindex="-1">El registro en línea no está disponible</h2>
-    <p>Tu enlace es correcto, pero ahora mismo no podemos recibir fichas por internet. Escríbenos y te ayudamos a completar el registro.</p>
+    <p>No podemos recibir fichas por internet en este momento. Solicita una invitación nueva al alojamiento.</p>
   </section>
 
   <section class="panel aviso" id="incrustado" hidden>
@@ -110,6 +109,16 @@
       <!-- ===================== Paso 1: identidad ===================== -->
       <fieldset class="paso" data-paso="1">
         <legend class="sr-only">Identidad</legend>
+        <section class="privacidad" id="aviso" aria-labelledby="privacidad-titulo">
+          <h3 id="privacidad-titulo">Información sobre protección de datos</h3>
+          <dl id="privacidad" class="privacidad-lista"></dl>
+          <details id="detalle-privacidad">
+            <summary>Cómo se tratan tus datos y qué derechos tienes</summary>
+            <dl id="tratamiento" class="privacidad-lista"></dl>
+            <p class="nota">La firma confirma los datos de tu ficha. No tienes que dar tu consentimiento para el registro.</p>
+            <p class="nota">Versión del aviso <span id="privacidad-version"></span></p>
+          </details>
+        </section>
         <p class="nota">Escribe los datos tal como aparecen en el documento de identidad. No necesitamos fotos del documento.</p>
 
         <div class="campo" data-campo="nombre">
@@ -289,12 +298,6 @@
         <legend class="sr-only">Revisión</legend>
         <p>Comprueba que todo es correcto. Puedes corregir cualquier dato antes de firmar.</p>
         <div id="revision" class="revision"></div>
-        <section class="privacidad" aria-labelledby="privacidad-titulo">
-          <h3 id="privacidad-titulo">Información sobre protección de datos</h3>
-          <p class="nota">Esta información es distinta de la firma: no te pedimos consentimiento, solo te informamos de cómo se tratan los datos del registro de viajeros.</p>
-          <dl id="privacidad" class="privacidad-lista"></dl>
-          <p class="nota">Solo el alojamiento puede ver las fichas; nadie del grupo ve las de los demás. El enlace se retira al terminar la estancia, el alojamiento revisa cada envío y las fichas se eliminan según los plazos de la normativa aplicable. Versión del aviso: <span id="privacidad-version"></span>.</p>
-        </section>
       </fieldset>
 
       <!-- ===================== Paso 4: firma y envío ===================== -->
