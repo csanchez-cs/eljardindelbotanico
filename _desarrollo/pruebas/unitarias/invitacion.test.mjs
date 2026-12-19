@@ -62,7 +62,7 @@ test("formato del fragmento", () => {
   assert.equal(analizarFragmento(F).ok, true);
   for (const malo of ["", "v1", "v1..", "v1.a.b", `${F}.x`, `#${F}`, F.replace("v1.", "V1."), "v1." + "A".repeat(3000) + ".A",
     "v1.77u_e30." + "A".repeat(86) /* BOM */]) {
-    assert.equal(analizarFragmento(malo).ok, false, malo.slice(0, 20));
+    assert.equal(analizarFragmento(malo).ok, false);
   }
 });
 
@@ -75,7 +75,7 @@ test("validación estricta de campos", () => {
     { expiresAt: "2035-05-13T25:00:00Z" }, { expiresAt: "2035-05-13 00:00:00+02:00" }, { uploadToken: "a".repeat(129) }, { uploadToken: "abc/def12" },
     { otro: 1 },
   ];
-  for (const m of malos) assert.equal(validarCampos({ ...base, ...m }), null, JSON.stringify(m));
+  for (const m of malos) assert.ok(validarCampos({ ...base, ...m }) === null);
   const sinV = { ...base };
   delete sinV.v;
   assert.equal(validarCampos(sinV), null);

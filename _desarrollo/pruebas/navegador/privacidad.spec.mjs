@@ -1,13 +1,9 @@
 import { test, expect } from "@playwright/test";
 import { execFileSync } from "node:child_process";
-import { mkdirSync } from "node:fs";
-import { join } from "node:path";
 import {
   NextcloudSimulado, RAIZ, VECTOR_FRAGMENTO, abrir, continuar, fichaAdulto, firmar, prepararPagina, rellenarIdentidad,
   sha256, validarEsquema,
 } from "./utilidades.mjs";
-
-const CAPTURAS = join(RAIZ, "_desarrollo", "test-results", "capturas");
 
 test.describe("Privacidad", () => {
   test("red, consola, historial y almacenamiento tras un envío", async ({ page, context }) => {
@@ -47,15 +43,18 @@ test.describe("Privacidad", () => {
     await abrir(page, VECTOR_FRAGMENTO);
     await rellenarIdentidad(page, { nombre: "Secreta", apellido1: "Anterior", nacimiento: "1980-01-01", documento: "PAS", numero: "AB123" });
     await page.reload();
-    await expect(page.locator("#registro")).toBeVisible();
+    await expect(page.locator("#enlace-invalido")).toBeVisible();
+    await expect(page.locator("#registro")).toBeHidden();
     await expect(page.locator("#c-nombre")).toHaveValue("");
+    await abrir(page, VECTOR_FRAGMENTO);
     await rellenarIdentidad(page, { nombre: "Secreta", apellido1: "Anterior", nacimiento: "1980-01-01", documento: "PAS", numero: "AB123" });
     await page.goto("/");
     await page.goBack();
-    await expect(page.locator("#registro")).toBeVisible();
+    await expect(page.locator("#enlace-invalido")).toBeVisible();
+    await expect(page.locator("#registro")).toBeHidden();
     await expect(page.locator("#c-nombre")).toHaveValue("");
     await expect(page.locator("#c-numeroDocumento")).toHaveValue("");
-    await expect(page.locator("#paso-titulo")).toContainText("Paso 1 de 4");
+    await expect(page.locator("#privacidad")).toBeEmpty();
   });
 
   test("cabeceras de la página: noindex, no-referrer y CSP restrictiva", async ({ page }) => {
@@ -77,7 +76,6 @@ test.describe("Privacidad", () => {
 test.describe("Pantallas, teclado y zoom", () => {
   for (const ancho of [320, 390, 768, 1440]) {
     test(`${ancho} px: sin desbordamiento ni controles ocultos`, async ({ page }) => {
-      mkdirSync(CAPTURAS, { recursive: true });
       await page.setViewportSize({ width: ancho, height: 900 });
       await prepararPagina(page);
       await abrir(page, VECTOR_FRAGMENTO);
@@ -98,7 +96,6 @@ test.describe("Pantallas, teclado y zoom", () => {
         expect(m.scroll, `${nombre}: desbordamiento horizontal`).toBeLessThanOrEqual(m.ancho);
         expect(m.fuera, `${nombre}: fuera de pantalla`).toEqual([]);
         expect(m.pequenos, `${nombre}: objetivos táctiles pequeños`).toEqual([]);
-        await page.screenshot({ path: join(CAPTURAS, `checkin-${ancho}-${nombre}.png`), fullPage: true });
       };
       await revisar("paso1");
       await continuar(page);
@@ -185,8 +182,6 @@ test.describe("Demostración", () => {
     expect(pdf.toString("latin1")).toContain("%PDF-");
     expect(nextcloud.peticiones).toHaveLength(0);
     expect(registro.claves).toBe(0);
-    mkdirSync(CAPTURAS, { recursive: true });
-    await page.screenshot({ path: join(CAPTURAS, "checkin-demo-resultado.png"), fullPage: true });
     // «Empezar otra prueba» borra los archivos temporales
     await page.click("#otra-prueba");
     await expect(page.locator("#c-nombre")).toHaveValue("");

@@ -10,7 +10,8 @@ test.describe("Acceso sin invitación o con formato no admitido", () => {
     "sin fragmento": undefined,
     "fragmento vacío": "",
     "enlace antiguo de Forms": "DemoGrupoA7x9Pq2abcd",
-    "versión desconocida": VECTOR_FRAGMENTO.replace(/^v1\./, "v2."),
+    "versión desconocida": VECTOR_FRAGMENTO.replace(/^v1\./, "v3."),
+    "prefijo v2 con cuerpo v1": VECTOR_FRAGMENTO.replace(/^v1\./, "v2."),
     "solo dos segmentos": VECTOR_FRAGMENTO.split(".").slice(0, 2).join("."),
     "cuatro segmentos": VECTOR_FRAGMENTO + ".AAAA",
     "segmento vacío": VECTOR_FRAGMENTO.replace(/\.[^.]+$/, "."),
@@ -58,7 +59,6 @@ test.describe("Invitación firmada", () => {
     const sAlterado = s.slice(0, 40) + (s[40] === "A" ? "B" : "A") + s.slice(41);
     for (const alterado of [`${v}.${sAlterado}.${f}`, `${v}.${s}.${f.slice(0, 10)}${f[10] === "A" ? "B" : "A"}${f.slice(11)}`]) {
       await abrir(page, alterado);
-      await page.reload();
       await expect(page.locator("#enlace-invalido")).toBeVisible();
       await expect(page.locator("#registro")).toBeHidden();
     }
@@ -107,8 +107,7 @@ test.describe("Invitación firmada", () => {
     ];
     for (const m of malos) {
       await abrir(page, await firmarInvitacion(clave, datosInvitacion(m)));
-      await page.reload();
-      await expect(page.locator("#enlace-invalido"), JSON.stringify(m)).toBeVisible();
+      await expect(page.locator("#enlace-invalido")).toBeVisible();
     }
   });
 
@@ -196,12 +195,11 @@ test.describe("Origen no configurado (vista previa) y producción", () => {
     await expect(page.locator("#ofrecer-demo")).toBeHidden();
     await expect(page.locator("#banner-demo")).toBeHidden();
     await page.goto("https://eljardindelbotanico.es/checkin/#" + VECTOR_FRAGMENTO);
-    await page.reload();
     await expect(page.locator("#enlace-invalido")).toBeVisible(); // invitación de pruebas en producción
     const prod = await firmarInvitacion(clave, datosInvitacion({ env: "produccion" }));
     await page.goto("https://eljardindelbotanico.es/checkin/#" + prod);
-    await page.reload();
     await expect(page.locator("#no-disponible")).toBeVisible();
+    await expect(page.locator("#no-disponible")).toContainText("Solicita una invitación nueva");
     expect(nextcloud.peticiones).toHaveLength(0);
     expect(registro.externos.filter((u) => !u.startsWith("https://eljardindelbotanico.es"))).toHaveLength(0);
   });

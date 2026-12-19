@@ -7,6 +7,9 @@ import { defineConfig, devices } from "@playwright/test";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 
+// Evita que Playwright adjunte una copia del formulario a los fallos.
+process.env.PLAYWRIGHT_NO_COPY_PROMPT = "1";
+
 const raiz = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const navegadores = (process.env.NAVEGADORES || "chromium").split(",");
 const dispositivos = { chromium: "Desktop Chrome", firefox: "Desktop Firefox", webkit: "Desktop Safari" };
@@ -23,6 +26,8 @@ export default defineConfig({
     timezoneId: "Europe/Madrid",
     locale: "es-ES",
     trace: "off",
+    screenshot: "off",
+    video: "off",
     serviceWorkers: "block",
   },
   projects: navegadores.map((n) => ({ name: n, use: { ...devices[dispositivos[n]] } })),

@@ -2,7 +2,7 @@
 
 Guía técnica de la página `https://eljardindelbotanico.es/checkin/`, que recoge la ficha de cada viajero con un formulario propio, genera un PDF y un JSON en el navegador y los deposita en la carpeta de subida (File Drop) de Nextcloud de cada reserva.
 
-> **Esta guía es pública**: todo lo que hay en el repositorio se publica en la web. No escribas aquí enlaces reales, tokens, claves privadas, contraseñas ni datos de huéspedes. Todos los ejemplos son ficticios.
+> **Producción bloqueada.** Siguen pendientes el texto de conservación y la revisión jurídica. La subida real de producción permanece desactivada. Trata el repositorio y las guías como públicos. Nunca incluyas datos reales, enlaces operativos, tokens ni claves privadas.
 
 La creación de invitaciones, la apertura y cierre de las carpetas, la revisión de fichas y la generación del XML para SES.HOSPEDAJES los hace el gestor del propietario, **fuera de esta web**.
 
@@ -10,8 +10,8 @@ La creación de invitaciones, la apertura y cierre de las carpetas, la revisión
 
 ## Cómo funciona
 
-1. El propietario entrega al grupo un enlace firmado: `https://eljardindelbotanico.es/checkin/#v1.<datos>.<firma>`. La misma página sirve para todas las reservas.
-2. La página verifica la firma **en el navegador**, con la clave pública del propio sitio, y muestra las fechas de la estancia y «Una ficha por viajero».
+1. El gestor entrega explícitamente al operador el enlace firmado de la reserva. El operador comparte el enlace completo con el grupo por un canal privado.
+2. El navegador verifica la invitación con la clave pública local. Si el entorno admite la recogida, muestra las fechas y la información de protección de datos antes del primer campo.
 3. Cada persona completa su ficha en cuatro pasos: identidad, domicilio y contacto, revisión y firma.
 4. Al enviar, el navegador genera un PDF A4 y un JSON con un identificador aleatorio (`submissionId`) y los sube a Nextcloud: primero `<submissionId>.pdf` y después `<submissionId>.json`.
 5. Solo cuando el servidor confirma la creación de los dos archivos (`201 Created`) aparece «Hemos recibido la ficha de una persona» y el botón «Registrar a otra persona», que deja la ficha en blanco.
@@ -22,15 +22,43 @@ Los enlaces antiguos de Nextcloud Forms (`/checkin/#Identificador`) **ya no func
 
 ---
 
-## La invitación v1 (lo que comprueba la web)
+## Invitaciones firmadas
 
-- Lee solo lo que va detrás de `#` (nunca la consulta `?` ni el servidor). Formato exacto `v1.S.F`, máximo 2048 caracteres, base64url sin relleno y canónico.
-- `F` son 64 bytes (r‖s). Firma ECDSA P-256 con SHA-256 sobre los bytes de `v1.` + `S` tal como viene en el enlace.
-- La clave pública se carga **solo** de `/checkin/claves/<entorno>/publica.jwk.json` del propio sitio, según el entorno configurado. El `kid` de la invitación debe coincidir con el de esa clave.
-- Campos de `S` (exactamente estos): `v` = 1, `kid` (24 hex), `reservationId` (32 hex), `invitationVersion` (entero ≥ 1), `env` (`pruebas` o `produccion`, igual al del sitio), `entrada` < `salida` (fechas reales), `expiresAt` (con hora y desplazamiento) y `uploadToken` (8–128 caracteres `[A-Za-z0-9_-]`).
-- La caducidad se comprueba al abrir y antes de enviar. Aunque la firma sea correcta, Nextcloud puede haber retirado el permiso: la web lo detecta al subir (401/403/404).
-- Sin enlace o con un formato no admitido se muestra: «Abre el enlace completo de tu reserva. Si no funciona, solicita uno nuevo al alojamiento». Estos errores no hacen ninguna petición, ni siquiera de la clave.
-- El token nunca se muestra, no se escribe en consola y no entra en el PDF ni en el JSON.
+**El enlace es legible y permite depositar archivos.** La firma protege la integridad. Cualquiera que reciba una copia puede decodificar el contenido, leer la identidad del responsable y usar el token mientras el depósito lo acepte. El fragmento no viaja al servidor estático. La web lo retira de la entrada actual del historial antes de consultar la clave. Para volver tras una recarga hay que abrir el enlace original. Evita acortadores, servicios de análisis, trazas, capturas, informes de error y registros de URL. El servidor de depósito y su proxy deben ocultar el token de la ruta en sus registros.
+
+### Versiones independientes
+
+| Valor | Qué identifica |
+|---|---|
+| Prefijo de URL y entero `v` | Protocolo de la invitación, 2 para las nuevas y 1 para las antiguas |
+| `invitationVersion` | Contador de emisiones de esa reserva, entero seguro de 1 a 9007199254740991 |
+| `schemaVersion` | Contrato de la ficha JSON, sigue en 1 |
+| Versión del registro local | Formato privado del gestor externo, independiente de la web y sin cambios |
+| `privacyVersion` | Versión del texto mostrado, de 1 a 64 puntos de código, idéntica en PDF y JSON |
+
+### Formato v2
+
+- La ruta es `/checkin/#v2.S.F`. El máximo de **2048 caracteres** abarca el prefijo, los dos puntos separadores y ambos segmentos, sin contar `#`. Solo se analiza el fragmento.
+- `S` codifica JSON compacto en UTF-8 sin BOM, con claves ordenadas en ambos niveles y Unicode literal salvo los escapes obligatorios de JSON. El gestor Python debe usar `json.dumps(datos, sort_keys=True, ensure_ascii=False, separators=(",", ":"), allow_nan=False).encode("utf-8")`. Ambos segmentos usan base64url canónico sin relleno.
+- `F` es ES256 (ECDSA P-256 con SHA-256), 64 bytes `r || s` sobre los bytes exactos de `v2.S`. Se verifica el segmento recibido. La comprobación de forma canónica detecta también claves repetidas y escapes innecesarios.
+- La raíz admite exclusivamente `v` (entero 2), `kid` (24 hexadecimales minúsculos), `env` (`pruebas` o `produccion`), `reservationId` (32 hexadecimales minúsculos), `invitationVersion`, `entrada` y `salida` (fechas civiles reales en orden creciente), `expiresAt` (instante ISO con desplazamiento o Z), `uploadToken` (8–128 caracteres de `[A-Za-z0-9_-]`) y `privacidad`. Todos son obligatorios.
+- El origen exacto fija la JWK local y el servidor. El `kid` debe coincidir con la clave y el entorno firmado con el configurado. No se presentan datos antes de validar la firma, los campos, el entorno y la vigencia. Se controla la caducidad también durante la sesión y antes de cada archivo. Retirar el permiso en Nextcloud sigue siendo necesario para invalidar el depósito.
+
+El objeto `privacidad` contiene exactamente cinco cadenas. No admite DNI, NIF, domicilio, datos de huéspedes, objetos anidados ni otros campos.
+
+| Campo | Puntos de código Unicode | Contenido |
+|---|---:|---|
+| `responsable` | 1–160 | Nombre del responsable |
+| `contacto` | 3–254 | Correo de atención con una sola @, parte local y dominio no vacíos, punto interior en el dominio y sin espacios |
+| `alojamiento` | 1–120 | Nombre del alojamiento |
+| `registro_turistico` | 1–48 | Registro turístico |
+| `regimen` | fijo | `no_profesional` |
+
+El gestor debe rechazar los caracteres prohibidos, normalizar a NFC y recortar los extremos antes de firmar. Ambos extremos exigen la forma normalizada y recortada. Se rechazan controles C0/C1, saltos y separadores de línea o párrafo, controles bidireccionales, sustitutos aislados y los signos `<` y `>`. Hay que comprobar además la longitud final codificada, incluso con campos individuales válidos.
+
+### Compatibilidad v1
+
+Se conserva `v1.S.F` firmado sobre `v1.S` con las nueve claves originales, `v` igual a 1 y sin `privacidad`. La representación JSON heredada sigue siendo válida. El prefijo debe coincidir con el entero interior. Un fallo de v2 termina la verificación. Nunca se reintenta como v1 ni se completa una invitación antigua con una identidad actual. En producción, v1 requiere pedir una invitación nueva. Los ensayos de v1 se mantienen en el entorno de pruebas.
 
 ## Entornos y clave pública
 
@@ -59,17 +87,17 @@ Formato (ejemplo ficticio):
 - La web rechaza cualquier clave con parte privada (`d`), de otra curva o con `key_ops` distinto de `["verify"]`.
 - **Mientras falte el archivo**, las invitaciones válidas muestran «El registro en línea no está disponible» (fallo seguro).
 - Al rotar la clave, sustituye el archivo; las invitaciones firmadas con la anterior dejarán de valer.
-- No subas nunca la clave privada ni claves de pruebas automáticas: las pruebas generan claves efímeras en cada ejecución.
+- La JWK pública de producción ya está en la rama del formulario. No la sustituyas para ensayar. Los vectores públicos de ensayo y las claves efímeras pertenecen exclusivamente a las pruebas.
 
 ## Activar la subida real en producción
 
 Hasta que se cumpla todo, la página de producción no recoge fichas:
 
-1. [ ] Clave pública de producción en `checkin/claves/produccion/publica.jwk.json`.
-2. [ ] Aviso de privacidad completo en `checkin/js/privacidad.js` (sin campos `null`; ver «Privacidad»). En producción la página no recoge fichas si falta alguno.
-3. [ ] CORS configurado en el servidor y comprobado **desde un navegador** con una carpeta de ensayo (ver «Nextcloud»).
-4. [ ] Pruebas manuales con el servidor real superadas (lista al final).
-5. [ ] Cambiar `subidaReal: false` → `true` en la entrada de producción de `checkin/js/config.js`.
+1. [x] La rama contiene la JWK pública de producción. Queda por contrastar con el gestor operativo antes de abrir la recogida.
+2. [ ] Revisar el texto del aviso para hospedaje no profesional, completar la conservación y asignar una nueva versión de texto. Cada estancia requiere una invitación v2 con identidad válida.
+3. [ ] Confirmar CORS y permisos del File Drop desde un navegador con un depósito de ensayo.
+4. [ ] Superar las pruebas manuales y la recepción de la pareja de archivos en el gestor.
+5. [ ] Mantener `subidaReal: false` hasta que el titular autorice por separado la activación en producción.
 
 Si cambia el servidor de Nextcloud, cambia `baseNextcloud` en `config.js` **y** `connect-src` en la CSP de `checkin/index.html`.
 
@@ -178,20 +206,18 @@ Decisiones abiertas para el propietario:
 
 ## Privacidad
 
-- Sin analítica, CDN, tipografías externas, cookies, `localStorage`, `sessionStorage` ni IndexedDB. Sin registros en consola. Todo el estado vive en memoria y se borra tras cada envío, al cambiar de enlace y al salir de la página (Atrás o recargar no muestran datos anteriores).
+- Sin analítica, CDN, tipografías externas, cookies, `localStorage`, `sessionStorage` ni IndexedDB. Sin registros en consola. Tras recibir la ficha se borran los datos del viajero y sus archivos. La invitación y el aviso solo siguen en memoria para registrar a otra persona. Al cambiar de enlace, fallar la verificación, caducar o salir se vacían la sesión y los nodos visibles y ocultos. Las respuestas antiguas se descartan.
 - `noindex,nofollow,noarchive`, `no-referrer` y una CSP sin scripts ni estilos en línea: `connect-src` solo permite el propio sitio y `https://secloud.duckdns.org`; `frame-src 'none'`.
 - La página no funciona dentro de marcos de otros sitios (comprobación en `app.js`). En GitHub Pages no se pueden enviar cabeceras propias; en Netlify se envían `X-Frame-Options: DENY` y `frame-ancestors 'none'` solo para `/checkin/`.
 - Ninguna respuesta del viajero llega al alojamiento estático: solo viaja por `PUT` a Nextcloud.
 
 ### Aviso de privacidad (`checkin/js/privacidad.js`)
 
-Se muestra en el paso de revisión, separado de la firma. **No se pide consentimiento** para el registro legal. Los campos en `null` están pendientes y se ven como «[Pendiente de confirmar por el titular]»:
+La identidad validada se copia a un aviso inmutable de la sesión. El nombre del responsable, el correo como texto, el alojamiento y el registro turístico aparecen antes del primer campo. El detalle se puede desplegar con teclado. Se vuelve a mostrar el mismo aviso al revisar, sin pedir consentimiento adicional. Los valores se insertan como texto, sin crear enlaces ni interpretar HTML.
 
-- [ ] **Responsable** (titular del alojamiento, NIF) — pendiente.
-- [ ] **Contacto** para consultas y derechos — pendiente.
-- [ ] **Conservación**: plazo que fije el titular conforme a la norma — pendiente.
-- [ ] Revisar las propuestas de **finalidad**, **base jurídica**, **destinatarios** y **derechos**.
-- [ ] Cambiar `version` en cada modificación (se guarda en cada ficha como `privacyVersion`).
+La ficha y el PDF reciben únicamente los campos de reserva necesarios y la versión de texto del aviso. La identidad firmada queda fuera de los documentos, del XML y de las peticiones de subida. El token solo se usa en la ruta WebDAV. La plantilla compartida `AVISO` no contiene la identidad.
+
+**Borrador pendiente de revisión jurídica.** En particular, hay que revisar la mención al registro documental para hospedaje no profesional y su distinción de la comunicación de datos. Siguen pendientes la finalidad, la base jurídica, los destinatarios, los derechos y el texto de conservación. No se ha fijado un plazo. El marcador pendiente solo se muestra en pruebas y demostración. La falta de algún texto, de identidad o de una versión válida bloquea la recogida en producción, incluso si se cambiase el interruptor de subida.
 
 Procedimiento del propietario: acceso restringido a la cuenta de Nextcloud, retirada del enlace al terminar cada estancia, revisión de cada envío (y de las fichas con `SIN_CP` o sin JSON) y eliminación según los plazos aplicables.
 
@@ -216,28 +242,20 @@ Para activarla (requiere una cuenta de Netlify; no se ha hecho desde aquí):
 5. Las vistas previas (`deploy-preview-N--sitio.netlify.app`) solo ofrecen la demostración y rechazan cualquier invitación.
 6. Para probar la subida real hace falta un **origen de pruebas estable** (por ejemplo un *branch deploy* fijo `https://pruebas--sitio.netlify.app`): añádelo en `config.js` (entrada comentada) y en CORS. No uses comodines para las vistas previas.
 
-### Probar una subida sintética autorizada
-
-1. Pide al gestor una invitación del entorno `pruebas` para una carpeta de ensayo, y la clave pública de pruebas.
-2. Coloca la clave en `checkin/claves/pruebas/publica.jwk.json` (en tu copia local o en la rama del origen de pruebas).
-3. Sirve el repositorio (`python3 -m http.server 8000` en la raíz) o usa el origen de pruebas estable; el origen debe estar autorizado en CORS.
-4. Abre `http://localhost:8000/checkin/#v1.…` y envía una ficha con **datos ficticios**.
-5. Comprueba en Nextcloud la pareja de archivos y el hash: `sha256sum <id>.pdf` debe coincidir con `pdf.sha256` del JSON.
-
----
-
 ## Pruebas
+
+Desde la raíz, con Node 22 o posterior y `pdftotext` de Poppler disponible, ejecuta la suite local.
 
 ```bash
 cd _desarrollo
-npm install                 # dependencias de desarrollo (no se publican)
-npm run test:unit           # Node: invitación, reglas, contrato JSON, PDF, subida
-npm run test:e2e            # Playwright (Chromium); NAVEGADORES=chromium,firefox,webkit para más
+npm ci
+npx playwright install chromium
+npm run test:unit
+npm run test:e2e
+npm run build
 ```
 
-Las pruebas de navegador sirven el repositorio en `localhost:8000` (pruebas), `localhost:8001` (vista previa) y `_publicacion/` en `localhost:8002`. **Nextcloud está simulado** con interceptación local (Playwright `route`): ninguna petición sale a la red. Cubren el vector de invitación del gestor (válido y con cada carácter alterado), caducidad, entorno, `kid`, cambio de enlace a mitad de proceso y respuestas tardías, edades límite (14 y 18, víspera, día siguiente, 29 de febrero), la familia ficticia (adulta, niño de 13 sin documento, joven de 16), DNI/NIE/pasaporte, códigos postales y `SIN_CP`, firma con rotación y edición posterior, PDF y JSON contra el esquema y el hash, doble clic, cortes entre archivos, 412, permiso revocado, HTML de inicio de sesión, cancelación, dos reservas y dos personas a la vez, red/consola/almacenamiento/historial, 320–1440 px, teclado, zoom, demostración, publicación de Netlify y regresión de la portada.
-
-Limitaciones: se han ejecutado en Chromium y Firefox (escritorio y emulación de móvil), **no** en dispositivos físicos ni en WebKit. Playwright no admite `isMobile` en Firefox: allí la prueba de firma emula pantalla táctil y densidad sin `isMobile`. El script `pdftotext` (poppler) se usa si está instalado.
+La [guía de pruebas](./_desarrollo/pruebas/README.md) explica el vector Python de reloj fijo, la red simulada en Playwright y el procedimiento independiente para ensayar con una invitación nueva del gestor actualizado y su JWK de ensayo. La construcción local prepara `_publicacion/` y comprueba las rutas. Estos pasos no despliegan el sitio ni demuestran que un servidor real acepte las fichas.
 
 ### Pruebas manuales pendientes con el servidor real (datos ficticios)
 
@@ -257,7 +275,7 @@ Limitaciones: se han ejecutado en Chromium y Firefox (escritorio y emulación de
 | `checkin/index.html` | Página, textos, contacto de ayuda y CSP |
 | `checkin/checkin.css` | Estilos (paleta de la portada; Georgia y fuentes del sistema) |
 | `checkin/js/config.js` | Entornos por origen, servidor de Nextcloud, subida real y demostración |
-| `checkin/js/invitacion.js` | Lectura y verificación de la invitación v1 |
+| `checkin/js/invitacion.js` | Lectura y verificación de invitaciones v1 y v2 |
 | `checkin/js/reglas.js` | Normalización, edades y validación |
 | `checkin/js/ficha.js` | JSON del contrato, identificador y hash |
 | `checkin/js/pdf.js` | PDF con jsPDF |
@@ -267,7 +285,7 @@ Limitaciones: se han ejecutado en Chromium y Firefox (escritorio y emulación de
 | `checkin/js/selector-pais.js`, `paises.js` | Selector de país con buscador (ISO 3166-1 alfa-3) |
 | `checkin/esquema/ficha-v1.schema.json` | JSON Schema del contrato |
 | `checkin/vendor/` | jsPDF y tipografía DejaVu, con licencias |
-| `checkin/claves/<entorno>/publica.jwk.json` | Clave pública (la aporta el propietario; no está en el repositorio) |
+| `checkin/claves/<entorno>/publica.jwk.json` | JWK pública local por entorno, con la de producción ya presente |
 | `netlify.toml`, `_desarrollo/` | Vista previa, utilidades y pruebas (Jekyll no publica las carpetas que empiezan por `_`) |
 
 ### Recursos de terceros

@@ -314,9 +314,9 @@ Reglas:
 
 ## Registro de viajeros
 
-La página `https://eljardindelbotanico.es/checkin/#v1.…` recoge la ficha de cada viajero con un formulario propio: verifica la invitación firmada de la reserva, genera en el navegador un PDF y un JSON por persona y los sube a la carpeta de subida (File Drop) de Nextcloud de esa reserva. No está enlazada desde la portada ni el sitemap y lleva `noindex`.
+El formulario de `/checkin/` verifica la invitación firmada v2 y muestra la información de protección de datos de esa estancia antes de recoger la ficha. Cada viajero genera un PDF y un JSON de esquema v1. La página lleva `noindex` y queda fuera de la portada y del sitemap.
 
-En producción la subida está **desactivada** hasta colocar la clave pública (`checkin/claves/produccion/publica.jwk.json`), completar el aviso de privacidad (`checkin/js/privacidad.js`) y comprobar CORS en Nextcloud. En cualquier otro origen, `/checkin/#demo` abre una prueba con datos ficticios que no envía nada.
+La subida en producción sigue **desactivada**. Quedan pendientes el aviso jurídico, la conservación y las pruebas con el gestor y Nextcloud. Las invitaciones v1 requieren un enlace nuevo en producción. Fuera de producción, `/checkin/#demo` permite una prueba ficticia sin envío.
 
 Guía completa (invitación, entornos, Nextcloud y CORS, contrato de archivos, privacidad, vista previa en Netlify y pruebas): **[REGISTRO-VIAJEROS.md](REGISTRO-VIAJEROS.md)**.
 
