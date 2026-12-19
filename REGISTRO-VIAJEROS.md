@@ -11,7 +11,7 @@ La creación de invitaciones, la apertura y cierre de las carpetas, la revisión
 ## Cómo funciona
 
 1. El gestor entrega explícitamente al operador el enlace firmado de la reserva. El operador comparte el enlace completo con el grupo por un canal privado.
-2. El navegador verifica la invitación con la clave pública local. Si el entorno admite la recogida, muestra las fechas y la información de protección de datos antes del primer campo.
+2. El navegador verifica la invitación con la clave pública local. Si el entorno admite la recogida, muestra las fechas y ofrece el aviso de protección de datos al pie de cada paso.
 3. Cada persona completa su ficha en cuatro pasos: identidad, domicilio y contacto, revisión y firma.
 4. Al enviar, el navegador genera un PDF A4 y un JSON con un identificador aleatorio (`submissionId`) y los sube a Nextcloud: primero `<submissionId>.pdf` y después `<submissionId>.json`.
 5. Solo cuando el servidor confirma la creación de los dos archivos (`201 Created`) aparece «Hemos recibido la ficha de una persona» y el botón «Registrar a otra persona», que deja la ficha en blanco.
@@ -24,7 +24,7 @@ Los enlaces antiguos de Nextcloud Forms (`/checkin/#Identificador`) **ya no func
 
 ## Invitaciones firmadas
 
-**El enlace es legible y permite depositar archivos.** La firma protege la integridad. Cualquiera que reciba una copia puede decodificar el contenido, leer la identidad del responsable y usar el token mientras el depósito lo acepte. El fragmento no viaja al servidor estático. La web lo retira de la entrada actual del historial antes de consultar la clave. Para volver tras una recarga hay que abrir el enlace original. Evita acortadores, servicios de análisis, trazas, capturas, informes de error y registros de URL. El servidor de depósito y su proxy deben ocultar el token de la ruta en sus registros.
+**El enlace es legible y permite depositar archivos.** La firma protege la integridad. Cualquiera que reciba una copia puede decodificar el contenido, leer la identidad del responsable y usar el token mientras el depósito lo acepte. El fragmento no viaja al servidor estático. La URL válida se puede copiar y puede quedar en el historial del navegador. Compártela solo con los viajeros de la reserva. Al recargar se vuelve a verificar y se abre una ficha vacía. Evita acortadores, servicios de análisis, trazas, capturas, informes de error y registros de URL. El servidor de depósito y su proxy deben ocultar el token de la ruta en sus registros.
 
 ### Versiones independientes
 
@@ -206,14 +206,14 @@ Decisiones abiertas para el propietario:
 
 ## Privacidad
 
-- Sin analítica, CDN, tipografías externas, cookies, `localStorage`, `sessionStorage` ni IndexedDB. Sin registros en consola. Tras recibir la ficha se borran los datos del viajero y sus archivos. La invitación y el aviso solo siguen en memoria para registrar a otra persona. Al cambiar de enlace, fallar la verificación, caducar o salir se vacían la sesión y los nodos visibles y ocultos. Las respuestas antiguas se descartan.
+- Sin analítica, CDN, tipografías externas, cookies, `localStorage`, `sessionStorage` ni IndexedDB. Sin registros en consola. Tras recibir la ficha se borran los datos del viajero y sus archivos. La invitación permanece en la barra de direcciones para registrar a otra persona. Al cambiar de enlace, fallar la verificación, caducar o salir se vacían la sesión y los nodos visibles y ocultos. Las respuestas antiguas se descartan.
 - `noindex,nofollow,noarchive`, `no-referrer` y una CSP sin scripts ni estilos en línea: `connect-src` solo permite el propio sitio y `https://secloud.duckdns.org`; `frame-src 'none'`.
 - La página no funciona dentro de marcos de otros sitios (comprobación en `app.js`). En GitHub Pages no se pueden enviar cabeceras propias; en Netlify se envían `X-Frame-Options: DENY` y `frame-ancestors 'none'` solo para `/checkin/`.
 - Ninguna respuesta del viajero llega al alojamiento estático: solo viaja por `PUT` a Nextcloud.
 
 ### Aviso de privacidad (`checkin/js/privacidad.js`)
 
-La identidad validada se copia a un aviso inmutable de la sesión. El nombre del responsable, el correo como texto, el alojamiento y el registro turístico aparecen antes del primer campo. El detalle se puede desplegar con teclado. Se vuelve a mostrar el mismo aviso al revisar, sin pedir consentimiento adicional. Los valores se insertan como texto, sin crear enlaces ni interpretar HTML.
+La identidad validada se copia a un aviso inmutable de la sesión. El desplegable «Protección de datos» se encuentra debajo de la navegación en los cuatro pasos. Se abre con teclado o ratón y empieza cerrado en cada ficha. Dentro están la identidad, el contacto, el alojamiento, el registro turístico y el texto íntegro del aviso. Los valores se insertan como texto, sin crear enlaces ni interpretar HTML.
 
 La ficha y el PDF reciben únicamente los campos de reserva necesarios y la versión de texto del aviso. La identidad firmada queda fuera de los documentos, del XML y de las peticiones de subida. El token solo se usa en la ruta WebDAV. La plantilla compartida `AVISO` no contiene la identidad.
 

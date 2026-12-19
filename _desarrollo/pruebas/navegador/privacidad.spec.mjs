@@ -43,18 +43,18 @@ test.describe("Privacidad", () => {
     await abrir(page, VECTOR_FRAGMENTO);
     await rellenarIdentidad(page, { nombre: "Secreta", apellido1: "Anterior", nacimiento: "1980-01-01", documento: "PAS", numero: "AB123" });
     await page.reload();
-    await expect(page.locator("#enlace-invalido")).toBeVisible();
-    await expect(page.locator("#registro")).toBeHidden();
+    await expect(page.locator("#registro")).toBeVisible();
+    expect(new URL(page.url()).hash.slice(1) === VECTOR_FRAGMENTO).toBe(true);
     await expect(page.locator("#c-nombre")).toHaveValue("");
     await abrir(page, VECTOR_FRAGMENTO);
     await rellenarIdentidad(page, { nombre: "Secreta", apellido1: "Anterior", nacimiento: "1980-01-01", documento: "PAS", numero: "AB123" });
     await page.goto("/");
     await page.goBack();
-    await expect(page.locator("#enlace-invalido")).toBeVisible();
-    await expect(page.locator("#registro")).toBeHidden();
+    await expect(page.locator("#registro")).toBeVisible();
+    expect(new URL(page.url()).hash.slice(1) === VECTOR_FRAGMENTO).toBe(true);
     await expect(page.locator("#c-nombre")).toHaveValue("");
     await expect(page.locator("#c-numeroDocumento")).toHaveValue("");
-    await expect(page.locator("#privacidad")).toBeEmpty();
+    await expect(page.locator("#detalle-privacidad")).not.toHaveAttribute("open", "");
   });
 
   test("cabeceras de la página: noindex, no-referrer y CSP restrictiva", async ({ page }) => {

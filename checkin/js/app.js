@@ -5,7 +5,7 @@
 // carpeta File Drop de la reserva (PDF primero, JSON después).
 //
 // Privacidad: sin almacenamiento persistente, sin analítica, sin registros
-// en consola. Todo el estado vive en memoria y se borra tras cada envío,
+// en consola. La invitación válida queda en la URL. La ficha vive en memoria y se borra tras cada envío,
 // al cambiar de enlace y al salir de la página.
 
 import { ALOJAMIENTO, configuracionPara, rutaClave } from "./config.js";
@@ -36,7 +36,7 @@ const CONTROL_DE_CAMPO = {
 };
 
 let gen = 0;               // cambia con cada enlace: invalida respuestas tardías
-let sesion = null;         // { invitacion, aviso, demo }
+let sesion = null;         // { invitacion, aviso, demo, hash }
 let temporizadorCaducidad = null;
 let estado = estadoVacio();
 let paso = 1;
@@ -271,12 +271,7 @@ function irAPaso(n, enfocar = true) {
   mostrar("continuar", n < 4);
   mostrar("enviar", n === 4);
   $("enviar").textContent = sesion?.demo ? "Generar PDF y JSON de prueba" : "Enviar ficha";
-  // El mismo aviso se consulta antes del primer campo y en la revisión.
-  if (n === 1) document.querySelector('#ficha [data-paso="1"] legend').after($("aviso"));
-  if (n === 3) {
-    pintarRevision();
-    $("revision").after($("aviso"));
-  }
+  if (n === 3) pintarRevision();
   if (n === 4) prepararFirma();
   if (enfocar) {
     $("paso-titulo").focus({ preventScroll: true });
@@ -676,8 +671,9 @@ function cerrarSesion() {
 const CADUCADA = "El enlace de tu reserva ha caducado. Solicita uno nuevo al alojamiento.";
 
 function vigente(g) {
-  if (g !== gen || !sesion || window.location.hash) return false;
+  if (g !== gen || !sesion || window.location.hash !== sesion.hash) return false;
   if (sesion.demo || !caducada(sesion.invitacion, Date.now())) return true;
+  retirarFragmento();
   cerrarSesion();
   mostrarInvalido(CADUCADA);
   $("invalido-titulo").focus();
@@ -715,7 +711,7 @@ function mostrarRegistro() {
 function iniciarDemo() {
   const hoy = hoyEnMadrid();
   sesion = Object.freeze({
-    demo: true,
+    demo: true, hash: "",
     aviso: crearAviso(),
     invitacion: Object.freeze({
       v: 1, kid: "000000000000000000000000", reservationId: "00000000000000000000000000000de0",
@@ -734,24 +730,22 @@ function mostrarInvalido(texto) {
 }
 
 function retirarFragmento() {
-  const fragmento = window.location.hash.slice(1);
-  // Retirar también enlaces inválidos antes de pedir la clave. No conservar
-  // el fragmento en history.state ni reconstruirlo al volver o recargar.
-  if (fragmento) {
-    try {
-      history.replaceState(null, "", window.location.pathname);
-    } catch {
-      return "";
-    }
+  if (!window.location.hash) return;
+  try {
+    history.replaceState(null, "", window.location.pathname);
+  } catch {
+    // Si el navegador bloquea replaceState, el enlace sigue sin dar acceso.
   }
-  return fragmento;
 }
 
 async function cargar() {
   cerrarSesion();
   const g = gen;
-  const fragmento = retirarFragmento();
+  // Conservar la URL permite copiarla y revalidarla al recargar. Nunca guardar la ficha.
+  const hash = window.location.hash;
+  const fragmento = hash.slice(1);
   if (fragmento === "demo" && cfg.demostracion) {
+    retirarFragmento();
     iniciarDemo();
     return;
   }
@@ -762,9 +756,11 @@ async function cargar() {
   } catch {
     r = { ok: false, motivo: "sin-clave" };
   }
-  if (g !== gen || window.location.hash) return;
+  if (g !== gen || window.location.hash !== hash) return;
   mostrar("comprobando", false);
   if (!r.ok) {
+    // Si falla la descarga de la clave, permitir reintentar con una recarga.
+    if (r.motivo !== "sin-clave") retirarFragmento();
     if (r.motivo === "caducada") mostrarInvalido(CADUCADA);
     else if (r.motivo === "sin-clave") mostrar("no-disponible", true);
     else mostrarInvalido();
@@ -773,10 +769,11 @@ async function cargar() {
   const invitacion = r.invitacion;
   const aviso = crearAviso(invitacion.v === 2 ? invitacion.privacidad : undefined);
   if (cfg.subidaReal !== true || (cfg.entorno === "produccion" && !avisoCompleto(aviso))) {
+    retirarFragmento();
     mostrar("no-disponible", true);
     return;
   }
-  sesion = Object.freeze({ demo: false, invitacion, aviso });
+  sesion = Object.freeze({ demo: false, invitacion, aviso, hash });
   vigilarCaducidad(g);
   if (sesion) mostrarRegistro();
 }
@@ -896,10 +893,6 @@ function iniciar() {
 
   window.addEventListener("hashchange", (e) => {
     if (e.newURL === window.location.href) cargar();
-  });
-  // Dos entradas ya limpias pueden tener la misma URL al navegar hacia atrás.
-  window.addEventListener("popstate", () => {
-    if (!window.location.hash) cargar();
   });
   window.addEventListener("focus", () => vigente(gen));
   document.addEventListener("visibilitychange", () => vigente(gen));

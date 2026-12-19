@@ -132,7 +132,6 @@ export async function abrir(page, fragmento, origen = ORIGEN) {
   } catch {
     throw new Error("No se pudo abrir la página de registro");
   }
-  await page.waitForFunction(() => !location.hash);
 }
 
 /** Sirve los archivos del repositorio como si fueran del dominio de producción. */

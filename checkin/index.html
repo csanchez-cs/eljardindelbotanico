@@ -109,16 +109,6 @@
       <!-- ===================== Paso 1: identidad ===================== -->
       <fieldset class="paso" data-paso="1">
         <legend class="sr-only">Identidad</legend>
-        <section class="privacidad" id="aviso" aria-labelledby="privacidad-titulo">
-          <h3 id="privacidad-titulo">Información sobre protección de datos</h3>
-          <dl id="privacidad" class="privacidad-lista"></dl>
-          <details id="detalle-privacidad">
-            <summary>Cómo se tratan tus datos y qué derechos tienes</summary>
-            <dl id="tratamiento" class="privacidad-lista"></dl>
-            <p class="nota">La firma confirma los datos de tu ficha. No tienes que dar tu consentimiento para el registro.</p>
-            <p class="nota">Versión del aviso <span id="privacidad-version"></span></p>
-          </details>
-        </section>
         <p class="nota">Escribe los datos tal como aparecen en el documento de identidad. No necesitamos fotos del documento.</p>
 
         <div class="campo" data-campo="nombre">
@@ -339,6 +329,16 @@
         <button type="submit" class="boton" id="continuar">Continuar</button>
         <button type="button" class="boton" id="enviar" hidden>Enviar ficha</button>
       </div>
+
+      <section class="privacidad" id="aviso" aria-labelledby="privacidad-titulo">
+        <details id="detalle-privacidad">
+          <summary id="privacidad-titulo">Protección de datos</summary>
+          <dl id="privacidad" class="privacidad-lista"></dl>
+          <dl id="tratamiento" class="privacidad-lista"></dl>
+          <p class="nota">La firma confirma los datos de tu ficha. No tienes que dar tu consentimiento para el registro.</p>
+          <p class="nota">Versión del aviso <span id="privacidad-version"></span></p>
+        </details>
+      </section>
     </form>
 
     <!-- Envío en curso / errores de envío -->

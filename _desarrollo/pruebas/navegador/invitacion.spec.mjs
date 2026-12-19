@@ -185,7 +185,7 @@ test.describe("Origen no configurado (vista previa) y producción", () => {
     await expect(page.locator("#banner-demo")).toContainText("Prueba con datos ficticios. No se enviará ninguna ficha");
   });
 
-  test("en el dominio de producción no hay demostración y la subida real está desactivada", async ({ page }) => {
+  test("en el dominio de producción no hay demostración y se bloquea v1 sin identidad", async ({ page }) => {
     const clave = await nuevaClave();
     const nextcloud = new NextcloudSimulado();
     const { registro } = await prepararPagina(page, { jwk: (env) => (env === "produccion" ? clave.jwk : null), nextcloud });
