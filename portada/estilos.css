@@ -133,7 +133,6 @@ nav a:hover,nav a[aria-current="true"]{background:rgba(255,255,255,.16)}
   .cabecera.menu-abierto .logo{color:#fff}
   .cabecera.menu-abierto .menu-toggle span{background:#fff}
 }
-@media(max-width:420px){.cabecera .boton.pequeno{display:none}}
 
 /* ---------- Portada ---------- */
 .hero{position:relative;isolation:isolate;min-height:100svh;display:flex;align-items:flex-end;color:#fff;padding:130px 0 64px}
@@ -450,4 +449,4 @@ html:not(.js) :is(.cabecera,.hero-acciones,.reserva-card,main > section:not(.her
 
 #idioma{font:inherit;font-weight:700;font-size:14px;min-height:44px;background:var(--arena);color:var(--bosque);border:0;border-radius:22px;padding:0 6px;cursor:pointer}
 @media(max-width:1120px) and (min-width:981px){nav a{padding-inline:6px}.logo{font-size:21px}}
-@media(max-width:480px){.logo{font-size:clamp(16px,5vw,23px)}.barra{padding-inline:10px}.cab-acciones .boton{display:none}}
+@media(max-width:560px){.logo{font-size:clamp(16px,5vw,23px)}.barra{padding-inline:10px}.cab-acciones .boton{display:none}}

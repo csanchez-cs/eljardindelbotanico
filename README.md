@@ -6,6 +6,12 @@ La portada es estática. El registro de viajeros se carga por separado y requier
 
 La portada no requiere compilación. Si cambias el nombre, el teléfono o WhatsApp, revisa también el título y los enlaces de contacto básicos en `index.html`. Estos se muestran si el navegador no ejecuta JavaScript o falla la carga de los scripts.
 
+## Idiomas
+
+La portada detecta el inglés del navegador y utiliza español en los demás casos. El selector recarga la página con `?lang=es` o `?lang=en`. Elige el idioma antes de introducir las fechas. La URL canónica y los metadatos de la página estática se mantienen en español.
+
+En `portada/config.js`, edita las dos versiones en `elegir("Texto en español", "English text")`. Las fotos, la capacidad y los enlaces son comunes. Las etiquetas del HTML se traducen en `portada/web.js`. Los textos sin traducción se mantienen en español. No se utiliza ningún servicio de traducción.
+
 ## Vista local
 
 Desde la raíz del proyecto ejecuta `python3 -m http.server 8000 --bind 127.0.0.1` y abre [la portada](http://127.0.0.1:8000/) o [la demostración sin envío](http://127.0.0.1:8000/checkin/#demo). Usa datos ficticios. Una invitación de pruebas puede subir archivos si el origen tiene permiso.
@@ -17,7 +23,7 @@ Desde la raíz del proyecto ejecuta `python3 -m http.server 8000 --bind 127.0.0.
 ```
 eljardindelbotanico/
 ├── index.html    # Portada, metadatos y contacto sin JavaScript
-├── portada/      # config.js, web.js y estilos.css
+├── portada/      # config.js, web.js, acciones.js y estilos.css
 ├── README.md     # Esta guía
 ├── CNAME         # Dominio propio de GitHub Pages (eljardindelbotanico.es)
 ├── sitemap.xml   # Lista de páginas para los buscadores

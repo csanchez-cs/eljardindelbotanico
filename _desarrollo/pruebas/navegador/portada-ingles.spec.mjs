@@ -15,5 +15,10 @@ test("English home, gallery, booking and manual Spanish selection", async ({ pag
   await page.selectOption("#idioma", "es");
   await expect(page.locator("html")).toHaveAttribute("lang", "es");
   await expect(page.locator("#lista-normas")).toContainText("Máximo 11 viajeros");
+  for (const width of [320, 481, 561, 981, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    const acciones = await page.locator(".cab-acciones").boundingBox();
+    expect(acciones.x + acciones.width).toBeLessThanOrEqual(width);
+  }
   await expect(page.locator('link[rel=canonical]')).toHaveAttribute("href", "https://eljardindelbotanico.es/");
 });
