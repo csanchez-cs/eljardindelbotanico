@@ -4,6 +4,8 @@ Web de la villa **El Jardín del Botánico** (Hinojos, Huelva — Parque Natural
 
 La portada es estática. El registro de viajeros se carga por separado y requiere una invitación. Para editar la portada consulta [textos](#cambiar-textos) y [fotos](#cambiar-fotos). Para el formulario consulta el [contrato de intercambio](REGISTRO-VIAJEROS.md#contrato-de-intercambio), las [pruebas locales](_desarrollo/pruebas/README.md) y el [historial](CHANGELOG.md).
 
+La portada no requiere compilación. Si cambias el nombre, el teléfono o WhatsApp, revisa también el título y los enlaces de contacto básicos en `index.html`. Estos se muestran si el navegador no ejecuta JavaScript o falla la carga de los scripts.
+
 ## Vista local
 
 Desde la raíz del proyecto ejecuta `python3 -m http.server 8000 --bind 127.0.0.1` y abre [la portada](http://127.0.0.1:8000/) o [la demostración sin envío](http://127.0.0.1:8000/checkin/#demo). Usa datos ficticios. Una invitación de pruebas puede subir archivos si el origen tiene permiso.
@@ -14,7 +16,8 @@ Desde la raíz del proyecto ejecuta `python3 -m http.server 8000 --bind 127.0.0.
 
 ```
 eljardindelbotanico/
-├── index.html    # Portada (HTML + CSS + JavaScript)
+├── index.html    # Portada, metadatos y contacto sin JavaScript
+├── portada/      # config.js, web.js y estilos.css
 ├── README.md     # Esta guía
 ├── CNAME         # Dominio propio de GitHub Pages (eljardindelbotanico.es)
 ├── sitemap.xml   # Lista de páginas para los buscadores
@@ -35,7 +38,7 @@ eljardindelbotanico/
 
 ## Cambiar textos
 
-Todo el contenido está al principio de `index.html`, en el bloque `const CONFIG = { ... }`. Está dividido en secciones numeradas, en el mismo orden en que aparecen en la página:
+Edita los datos de la portada en `portada/config.js`. Al principio están las cifras compartidas de capacidad y valoraciones. El resto del contenido está en `CONFIG`. Está dividido en secciones numeradas, en el mismo orden en que aparecen en la página:
 
 | Sección de CONFIG | Qué controla |
 |---|---|
@@ -271,7 +274,7 @@ Los datos estructurados **repiten** información del bloque `CONFIG`. Si cambias
 |---|---|
 | `telefono` | `telephone` |
 | `licencia` | `amenityFeature` → `licenseNum` |
-| `capacidad`, `maxViajeros` | `occupancy`, `numberOfBedrooms`, `numberOfBathroomsTotal`, `bed` |
+| `maxViajeros`, `dormitorios`, `camas`, `banos` | `occupancy`, `numberOfBedrooms`, `numberOfBathroomsTotal`, `bed` |
 | `servicios`, `casaTexto2` | `amenityFeature` |
 | `normas` (horas de llegada y salida) | `checkinTime`, `checkoutTime` (formato `HH:MM:SS`) |
 | `mapaEmbed` (coordenadas) | `geo` |
