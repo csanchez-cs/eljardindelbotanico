@@ -211,14 +211,14 @@ test.describe("Regresión de la web", () => {
     expect(registro.errores).toEqual([]);
   });
 
-  test("sitemap, robots, CNAME, portada e imágenes sin cambios respecto a main", async ({ request }) => {
+  test("sitemap, robots, CNAME e imágenes sin cambios respecto a main", async ({ request }) => {
     const sitemap = await (await request.get("/sitemap.xml")).text();
     expect(sitemap).not.toContain("checkin");
     const robots = await (await request.get("/robots.txt")).text();
     expect(robots).toContain("Sitemap: https://eljardindelbotanico.es/sitemap.xml");
     let base = "main";
     try { execFileSync("git", ["rev-parse", "--verify", "origin/main"], { cwd: RAIZ, stdio: "ignore" }); base = "origin/main"; } catch { /* sin remoto */ }
-    const cambios = execFileSync("git", ["diff", "--name-only", base, "--", "index.html", "imagenes", "CNAME", "robots.txt", "sitemap.xml"], { cwd: RAIZ }).toString().trim();
+    const cambios = execFileSync("git", ["diff", "--name-only", base, "--", "imagenes", "CNAME", "robots.txt", "sitemap.xml"], { cwd: RAIZ }).toString().trim();
     expect(cambios).toBe("");
   });
 });

@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 
 const raiz = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const salida = join(raiz, "_publicacion");
-const PUBLICOS = ["index.html", "robots.txt", "sitemap.xml", "imagenes", "checkin"];
+const PUBLICOS = ["index.html", "robots.txt", "sitemap.xml", "imagenes", "portada", "checkin"];
 
 rmSync(salida, { recursive: true, force: true });
 mkdirSync(salida);
