@@ -483,7 +483,7 @@ async function preparar(g) {
   const sha256 = await sha256Hex(pdf);
   if (!vigente(g)) return null;
   const json = serializarFicha(construirJSON({ ...comun, sha256 }));
-  return { ...crearEnvio({ submissionId: comun.submissionId, pdf, json }), sha256 };
+  return { ...crearEnvio({ submissionId: comun.submissionId, pdf, json }), sha256, sinCP: issues.includes("SIN_CP") };
 }
 
 // ------------------------------------------------------------------ envío
@@ -565,6 +565,7 @@ async function subirPreparado(g) {
   const ref = preparado.submissionId.slice(0, 8);
   switch (res.resultado) {
     case "recibido":
+      $("revision-postal").hidden = !preparado.sinCP;
       limpiarFicha();
       mostrar("panel-envio", false);
       mostrar("recibido", true);
