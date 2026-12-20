@@ -18,6 +18,8 @@ test("envío correcto con el vector del gestor: PDF y luego JSON, contrato y has
   await page.click("#enviar");
   await expect(page.locator("#recibido")).toBeVisible();
   const [pareja] = await parejaValida(nextcloud, VECTOR_TOKEN);
+  // Firma de prueba a unos 251 ppp en el ancho impreso de 91 mm.
+  expect(pareja.pdf.toString("latin1")).toMatch(/\/Width 900\s+\/Height 360/);
   expect(pareja.objeto).toMatchObject({
     schemaVersion: 1, reservationId: "2c1f0042883e92149a678eb828e4a33c", invitationVersion: 1,
     entrada: "2035-05-12", salida: "2035-05-14", signatureStatus: "signed", issues: [],

@@ -161,7 +161,8 @@ export function generarPDF(JsPDF, fuentes, d) {
     doc.setDrawColor(...COLOR_LINEA);
     doc.setLineWidth(0.4);
     doc.rect(caja.x, caja.y, caja.w, caja.h);
-    if (d.firmaPNG) doc.addImage(d.firmaPNG, "PNG", caja.x + 2, caja.y + 2, caja.w - 4, caja.h - 4, undefined, "FAST");
+    // Mantener la proporción 5:2 del lienzo también dentro del margen.
+    if (d.firmaPNG) doc.addImage(d.firmaPNG, "PNG", caja.x + 2, caja.y + 0.8, 91, 36.4, undefined, "FAST");
     y += caja.h + 5;
     fila("Firmado por", `${v.nombre} ${v.apellido1} ${v.apellido2}`.trim());
     fila("Fecha y hora", `${instanteLegible(d.createdAt)}, según el reloj del dispositivo`);
