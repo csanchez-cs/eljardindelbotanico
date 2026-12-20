@@ -1,6 +1,6 @@
 // Regenera los recursos de terceros que se sirven desde el propio sitio:
 //   - checkin/vendor/jspdf/      (jsPDF, MIT)       desde node_modules
-//   - checkin/js/paises.js       (catálogo ISO 3166-1 alfa-3 en español,
+//   - checkin/js/paises.js       (catálogo ISO 3166-1 alfa-3 en español e inglés,
 //                                 generado con i18n-iso-countries, MIT)
 // La tipografía (checkin/vendor/dejavu/) se recorta con fontTools; ver
 // el comando en REGISTRO-VIAJEROS.md («Recursos de terceros»).
@@ -25,6 +25,7 @@ writeFileSync(join(destinoJspdf, "VERSION.txt"), `jsPDF ${versionJspdf} (MIT) ·
 // ---------- Países ----------
 const paises = require("i18n-iso-countries");
 paises.registerLocale(require("i18n-iso-countries/langs/es.json"));
+paises.registerLocale(require("i18n-iso-countries/langs/en.json"));
 const versionPaises = JSON.parse(readFileSync(join(nm, "i18n-iso-countries", "package.json"), "utf8")).version;
 const nombres = paises.getNames("es", { select: "official" });
 // XK (Kosovo) no tiene código alfa-3 oficial en ISO 3166-1: se excluye.
@@ -53,16 +54,16 @@ const lista = Object.entries(nombres)
   .filter(([a2]) => !EXCLUIR.has(a2))
   .map(([a2, nombre]) => {
     const a3 = paises.alpha2ToAlpha3(a2);
-    const fila = { c: a3, n: nombre };
+    const fila = { c: a3, n: nombre, en: paises.getName(a2, "en") };
     if (ALIAS[a3]) fila.a = ALIAS[a3];
     return fila;
   })
   .sort((x, y) => x.n.localeCompare(y.n, "es"));
 for (const p of lista) if (!/^[A-Z]{3}$/.test(p.c)) throw new Error("Código no válido: " + JSON.stringify(p));
 const js = `// Generado por _desarrollo/scripts/actualizar-vendor.mjs. No editar a mano.
-// Catálogo ISO 3166-1 alfa-3 con nombres en español, a partir de
+// Catálogo ISO 3166-1 alfa-3 con nombres en español e inglés, a partir de
 // i18n-iso-countries ${versionPaises} (MIT, https://github.com/michaelwittig/node-i18n-iso-countries).
-// c = código guardado, n = nombre mostrado, a = nombres alternativos para buscar.
+// c = código guardado, n = español, en = inglés, a = nombres alternativos para buscar.
 export const PAISES = Object.freeze(${JSON.stringify(lista, null, 0).replace(/\},\{/g, "},\n  {").replace(/^\[/, "[\n  ").replace(/\]$/, "\n]")}.map(Object.freeze));
 `;
 writeFileSync(join(raiz, "checkin", "js", "paises.js"), js);

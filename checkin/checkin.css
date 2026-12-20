@@ -259,3 +259,5 @@ input:focus-visible,select:focus-visible{outline:3px solid var(--teja);outline-o
   .estado.cargando::before{animation:none}
 }
 @media print{.cabecera,.ayuda,.pie,.navegacion{display:none}}
+
+#idioma{font:inherit;font-weight:700;font-size:14px;min-height:44px;background:#fff;color:var(--bosque);border:0;border-radius:22px;padding:0 8px;cursor:pointer}

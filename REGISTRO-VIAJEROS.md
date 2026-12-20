@@ -334,3 +334,11 @@ pyftsubset DejaVuSans.ttf --unicodes="U+0020-007E,U+00A0-024F,U+0300-036F,U+1E00
 En `_desarrollo`, ejecuta `npm ci` y `npm run test:unit` con Node 24. La prueba de contrato verifica una invitación v2 de ensayo y construye una ficha v1. El número de reemisión es independiente de las versiones del protocolo y del esquema.
 
 El módulo estático `checkin/js/catalogo-ine.js` se genera desde el TSV del gestor. No edites municipios a mano en esta copia. Para renovar la edición INE, regenera el módulo desde el gestor y revisa la fecha, los códigos y el recuento en ambos proyectos. La edición de 2026 contiene 8.132 municipios. El formulario funciona sin acceder al gestor.
+
+## Registro en español e inglés
+
+El formulario usa el inglés cuando el idioma principal del navegador es inglés. En los demás casos usa español. El selector ES/EN vuelve a mostrar los textos sin recargar la página ni modificar el fragmento de la invitación. La elección no se guarda en el dispositivo.
+
+Para probarlo en local abre `/checkin/?lang=en#demo` o `/checkin/?lang=es#demo`. El PDF sigue en español. Los códigos de país, documento, parentesco y firma del JSON se mantienen. El gestor puede preparar invitaciones y recordatorios con `--idioma en`.
+
+Al cambiar una etiqueta, un mensaje de validación o el aviso de privacidad, actualiza su entrada en `checkin/js/ingles.js`. Si falta una traducción se muestra el original español. Revisa las dos versiones del aviso antes de cambiar su versión. Los nombres de países en ambos idiomas se regeneran con el comando habitual `npm run vendor` desde `_desarrollo`.

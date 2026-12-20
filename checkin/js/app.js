@@ -8,6 +8,8 @@
 // en consola. La invitación válida queda en la URL. La ficha vive en memoria y se borra tras cada envío,
 // al cambiar de enlace y al salir de la página.
 
+import { elegir, ingles, iniciarIdioma } from "../../idioma.js";
+import { t, textos as traducciones } from "./ingles.js";
 import { ALOJAMIENTO, configuracionPara, rutaClave } from "./config.js";
 import { caducada, instanteAMs, verificarInvitacion } from "./invitacion.js";
 import {
@@ -63,7 +65,7 @@ function entrada() {
 
 function fechaLarga(civil) {
   const [a, m, d] = civil.split("-").map(Number);
-  return new Intl.DateTimeFormat("es-ES", {
+  return new Intl.DateTimeFormat(elegir("es-ES", "en-GB"), {
     weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC",
   }).format(new Date(Date.UTC(a, m - 1, d)));
 }
@@ -140,40 +142,40 @@ function actualizarVista() {
     PAS: "El número que figura en el pasaporte (solo letras y números).",
     OTRO: "El número que figura en el documento (solo letras y números).",
   };
-  $("a-numeroDocumento").textContent = ayudaDoc[estado.tipoDocumento] || "";
-  $("apellido2-opcional").textContent = estado.tipoDocumento === "NIF" && a.has("tipoDocumento") ? "(obligatorio con DNI)" : "(si lo tienes)";
+  $("a-numeroDocumento").textContent = t(ayudaDoc[estado.tipoDocumento] || "");
+  $("apellido2-opcional").textContent = estado.tipoDocumento === "NIF" && a.has("tipoDocumento") ? t("(obligatorio con DNI)") : t("(si lo tienes)");
 
   actualizarMunicipio(estado);
   const cp = $("c-codigoPostal");
   if (estado.pais === "ESP") {
     cp.inputMode = "numeric";
-    $("a-codigoPostal").textContent = "5 cifras.";
+    $("a-codigoPostal").textContent = t("5 cifras.");
   } else if (estado.pais) {
     cp.inputMode = "text";
-    $("a-codigoPostal").textContent = "Tal como aparece en tu dirección. Si no tiene, marca la casilla de abajo.";
+    $("a-codigoPostal").textContent = t("Tal como aparece en tu dirección. Si no tiene, marca la casilla de abajo.");
   } else {
     cp.inputMode = "text";
-    $("a-codigoPostal").textContent = "Elige primero el país de residencia.";
+    $("a-codigoPostal").textContent = t("Elige primero el país de residencia.");
   }
 
   const contacto = $("c-contacto");
   const email = estado.tipoContacto === "email";
   contacto.type = email ? "email" : "tel";
   contacto.inputMode = email ? "email" : "tel";
-  $("etiqueta-contacto").textContent = email ? "Correo electrónico" : "Teléfono";
+  $("etiqueta-contacto").textContent = email ? t("Correo electrónico") : t("Teléfono");
 
   const menor = ctx.tramo === "menor14" || ctx.tramo === "menor";
-  $("etiqueta-parentesco").textContent = menor ? "¿Qué es este menor de esa persona adulta?" : "¿Qué eres tú del menor a tu cargo?";
+  $("etiqueta-parentesco").textContent = menor ? t("¿Qué es este menor de esa persona adulta?") : t("¿Qué eres tú del menor a tu cargo?");
   $("a-parentesco").textContent = menor
-    ? "Elige la relación vista desde el menor. Por ejemplo, si la adulta es su madre, elige «Hijo o hija»."
-    : "Elige la relación vista desde ti. Por ejemplo, si eres su madre, elige «Padre o madre». Si no es la misma con todos los menores a tu cargo, elige «Otra relación».";
+    ? t("Elige la relación vista desde el menor. Por ejemplo, si la adulta es su madre, elige «Hijo o hija».")
+    : t("Elige la relación vista desde ti. Por ejemplo, si eres su madre, elige «Padre o madre». Si no es la misma con todos los menores a tu cargo, elige «Otra relación».");
 
   const info = $("info-edad");
   if (ctx.edad !== null) {
     const extra = ctx.tramo === "menor14"
-      ? " Los datos los aporta la persona adulta responsable; el menor no firma."
-      : ctx.tramo === "menor" ? " Necesita documento y su propia firma, y se indica el adulto responsable." : "";
-    info.textContent = `El día de la entrada tendrá ${ctx.edad} ${ctx.edad === 1 ? "año" : "años"}.${extra}`;
+      ? t(" Los datos los aporta la persona adulta responsable; el menor no firma.")
+      : ctx.tramo === "menor" ? t(" Necesita documento y su propia firma, y se indica el adulto responsable.") : "";
+    info.textContent = ingles ? `Age at check-in: ${ctx.edad}.${extra}` : `El día de la entrada tendrá ${ctx.edad} ${ctx.edad === 1 ? "año" : "años"}.${extra}`;
   } else info.textContent = "";
 }
 
@@ -194,7 +196,7 @@ function controlDe(campo) {
 
 function ponerError(campo, mensaje) {
   const p = $(`e-${campo}`);
-  if (p) p.textContent = mensaje;
+  if (p) p.textContent = t(mensaje);
   const ref = CONTROL_DE_CAMPO[campo];
   const controles = ref && ref.includes("[") ? document.querySelectorAll(`#ficha ${ref}`) : [controlDe(campo)];
   for (const c of controles) c?.setAttribute("aria-invalid", "true");
@@ -203,8 +205,8 @@ function ponerError(campo, mensaje) {
 
 function etiquetaDe(campo) {
   const el = document.querySelector(`#ficha [data-campo="${campo}"] legend, #ficha label[for="c-${campo}"]`);
-  if (campo === "firma") return "Firma";
-  if (campo === "confirmaAdulto") return "Confirmación del adulto";
+  if (campo === "firma") return t("Firma");
+  if (campo === "confirmaAdulto") return t("Confirmación del adulto");
   return el ? el.textContent.replace(/\s*\(.*\)\s*$/, "").trim() : campo;
 }
 
@@ -224,12 +226,13 @@ function mostrarErrores(todos) {
     const b = document.createElement("button");
     b.type = "button";
     b.className = "enlace";
-    b.textContent = `${etiquetaDe(c)}: ${errores[c]}`;
+    b.textContent = `${etiquetaDe(c)}: ${t(errores[c])}`;
     b.addEventListener("click", () => enfocarCampo(c));
     li.appendChild(b);
     lista.appendChild(li);
   }
-  $("resumen-titulo").textContent = campos.length === 1 ? "Revisa este dato" : `Revisa estos ${campos.length} datos`;
+  $("resumen-titulo").textContent = campos.length === 1 ? t("Revisa este dato") :
+    elegir(`Revisa estos ${campos.length} datos`, `Check these ${campos.length} fields`);
   mostrar("resumen-errores", true);
   enfocarCampo(campos[0]);
 }
@@ -275,11 +278,11 @@ function irAPaso(n, enfocar = true) {
     if (p === n) li.setAttribute("aria-current", "step");
     else li.removeAttribute("aria-current");
   }
-  $("paso-titulo").textContent = `Paso ${n} de 4: ${TITULOS_PASO[n]}`;
+  $("paso-titulo").textContent = elegir(`Paso ${n} de 4: ${TITULOS_PASO[n]}`, `Step ${n} of 4 · ${t(TITULOS_PASO[n])}`);
   mostrar("atras", n > 1);
   mostrar("continuar", n < 4);
   mostrar("enviar", n === 4);
-  $("enviar").textContent = sesion?.demo ? "Generar PDF y JSON de prueba" : "Enviar ficha";
+  $("enviar").textContent = sesion?.demo ? t("Generar PDF y JSON de prueba") : t("Enviar ficha");
   if (n === 3) pintarRevision();
   if (n === 4) prepararFirma();
   if (enfocar) {
@@ -321,14 +324,14 @@ function pintarRevision() {
     const cab = document.createElement("div");
     cab.className = "revision-cab";
     const h = document.createElement("h3");
-    h.textContent = titulo;
+    h.textContent = t(titulo);
     cab.appendChild(h);
     if (pasoCorregir) {
       const b = document.createElement("button");
       b.type = "button";
       b.className = "boton contorno pequeno";
-      b.textContent = "Corregir";
-      b.setAttribute("aria-label", `Corregir ${titulo.toLowerCase()}`);
+      b.textContent = t("Corregir");
+      b.setAttribute("aria-label", t("Corregir") + " " + t(titulo).toLowerCase());
       b.addEventListener("click", () => irAPaso(pasoCorregir));
       cab.appendChild(b);
     }
@@ -336,7 +339,7 @@ function pintarRevision() {
     const dl = document.createElement("dl");
     for (const [k, val] of filas) {
       const dt = document.createElement("dt");
-      dt.textContent = k;
+      dt.textContent = t(k);
       const dd = document.createElement("dd");
       dd.textContent = val === "" ? "—" : val;
       dl.append(dt, dd);
@@ -352,19 +355,19 @@ function pintarRevision() {
   const filas1 = [
     ["Nombre", v.nombre], ["Primer apellido", v.apellido1], ["Segundo apellido", v.apellido2],
     ["Fecha de nacimiento", fechaLegible(v.fechaNacimiento)],
-    ["Nacionalidad", nombrePais(v.nacionalidad)], ["Sexo", SEXO_TEXTO[v.sexo]],
-    ["Documento", DOCUMENTO_TEXTO[v.tipoDocumento]],
+    ["Nacionalidad", nombrePais(v.nacionalidad)], ["Sexo", t(SEXO_TEXTO[v.sexo])],
+    ["Documento", t(DOCUMENTO_TEXTO[v.tipoDocumento])],
   ];
   if (v.tipoDocumento) filas1.push(["Número de documento", v.numeroDocumento]);
   if (v.soporteDocumento) filas1.push(["Número de soporte", v.soporteDocumento]);
   grupo("Identidad", filas1, 1);
   const filas2 = [
     ["País de residencia", nombrePais(v.pais)], ["Dirección", v.direccion], ["Municipio", v.municipio],
-    ["Código postal", v.codigoPostal || (issues.length ? "Sin código postal (lo revisará el alojamiento)" : "")],
+    ["Código postal", v.codigoPostal || (issues.length ? t("Sin código postal (lo revisará el alojamiento)") : "")],
     ["Contacto", v.contacto],
   ];
   if (v.acompanante) filas2.push(["Adulto responsable", v.acompanante]);
-  if (v.parentesco) filas2.push(["Relación", PARENTESCO_TEXTO[v.parentesco]]);
+  if (v.parentesco) filas2.push(["Relación", t(PARENTESCO_TEXTO[v.parentesco])]);
   grupo("Domicilio y contacto", filas2, 2);
 }
 
@@ -373,15 +376,32 @@ function pintarLista(id, etiquetas, aviso) {
   dl.textContent = "";
   for (const [k, etiqueta] of etiquetas) {
     const dt = document.createElement("dt");
-    dt.textContent = etiqueta;
+    dt.textContent = t(etiqueta);
     const dd = document.createElement("dd");
-    dd.textContent = aviso[k] || TEXTO_PENDIENTE;
+    dd.textContent = !aviso[k] ? t(TEXTO_PENDIENTE) :
+      etiquetas === TRATAMIENTO ? t(aviso[k]) : aviso[k];
     if (!aviso[k]) dd.className = "pendiente";
     dl.append(dt, dd);
   }
 }
 
 // ------------------------------------------------------------------ firma
+
+function pintarEstadoFirma() {
+  $("estado-firma").textContent = lienzo.vacia() ? "" :
+    lienzo.suficiente() ? t("Firma lista para enviar.") : t("Trazo muy corto. Sigue firmando dentro del recuadro.");
+}
+
+function actualizarFirma() {
+  huellaFirma = lienzo.vacia() ? null : huella();
+  $("deshacer-firma").disabled = lienzo.vacia();
+  pintarEstadoFirma();
+  if (!lienzo.vacia()) {
+    mostrar("firma-invalidada", false);
+    $("e-firma").textContent = "";
+    $("lienzo-firma").removeAttribute("aria-invalid");
+  }
+}
 
 function prepararFirma() {
   const { viajero: v, tramo } = construirViajero(estado, entrada());
@@ -390,8 +410,10 @@ function prepararFirma() {
   mostrar("bloque-menor", menor14);
   $("firma-nombre").textContent = `${v.nombre} ${v.apellido1} ${v.apellido2}`.trim();
   $("texto-confirma-adulto").textContent =
+    ingles ? `I, ${estado.acompNombre.trim()} ${estado.acompApellido.trim()}, am the responsible adult providing this child’s details.` :
     `Soy ${estado.acompNombre.trim()} ${estado.acompApellido.trim()}, la persona adulta responsable, y aporto los datos de este menor.`;
   const h = huella();
+  pintarEstadoFirma();
   let invalidada = false;
   if (!menor14 && lienzo && !lienzo.vacia() && huellaFirma !== h) {
     lienzo.borrar();
@@ -478,7 +500,7 @@ async function preparar(g) {
   const [JsPDF, fuentes] = await Promise.all([cargarJsPDF(), cargarFuentes()]);
   if (!vigente(g)) return null;
   const pdf = generarPDF(JsPDF, fuentes, {
-    ...comun, firmaPNG, nombrePais, parentescoTexto: (c) => PARENTESCO_TEXTO[c],
+    ...comun, firmaPNG, nombrePais: codigo => nombrePais(codigo, false), parentescoTexto: (c) => PARENTESCO_TEXTO[c],
     alojamiento: ALOJAMIENTO, demostracion: sesion.demo,
   });
   if (pdf.length > MAX_PDF) throw new Error("PDF demasiado grande");
@@ -490,10 +512,17 @@ async function preparar(g) {
 
 // ------------------------------------------------------------------ envío
 
-function estadoEnvio(texto, { cancelar = false, reintentar = false, descartar = false } = {}) {
-  $("resultado-envio").textContent = "";
-  mostrar("resultado-envio", false);
-  $("estado-envio").textContent = texto;
+let mensajeEnvio;
+function pintarEnvio() {
+  const { texto, titulo } = mensajeEnvio;
+  $("resultado-envio").textContent = t(titulo);
+  mostrar("resultado-envio", Boolean(titulo));
+  $("estado-envio").textContent = typeof texto === "function" ? texto() : t(texto);
+}
+
+function estadoEnvio(texto, { cancelar = false, reintentar = false, descartar = false, titulo = "" } = {}) {
+  mensajeEnvio = { texto, titulo };
+  pintarEnvio();
   mostrar("cancelar-envio", cancelar);
   mostrar("reintentar", reintentar);
   mostrar("descartar", descartar);
@@ -561,7 +590,7 @@ async function subirPreparado(g) {
       return fetch(url, opciones);
     },
     alProgresar: (i, total) => {
-      if (g === gen) estadoEnvio(`Enviando la ficha (parte ${i + 1} de ${total})…`, { cancelar: true });
+      if (g === gen) estadoEnvio(() => elegir(`Enviando la ficha (parte ${i + 1} de ${total})…`, `Sending form (part ${i + 1} of ${total})…`), { cancelar: true });
     },
   });
   if (!vigente(g)) return;
@@ -592,9 +621,7 @@ async function subirPreparado(g) {
       estadoEnvio(res.motivo === "cancelado"
         ? "Has cancelado el envío. Puede que una parte haya llegado; si vuelves a intentarlo no se duplicará."
         : "No hemos podido confirmar el envío. Comprueba la conexión y vuelve a intentarlo: la ficha sigue preparada y no se duplicará.",
-      { reintentar: true, descartar: true });
-      $("resultado-envio").textContent = "Recepción sin confirmar";
-      mostrar("resultado-envio", true);
+      { reintentar: true, descartar: true, titulo: "Recepción sin confirmar" });
       $("reintentar").focus();
       break;
     default: {
@@ -603,13 +630,12 @@ async function subirPreparado(g) {
         espacio: "El alojamiento no puede recibir fichas ahora mismo. Inténtalo más tarde o escríbenos.",
         tamano: "El alojamiento no puede recibir esta ficha. Escríbenos y te ayudamos.",
         ocupado: "El servidor está ocupado. Espera un momento y vuelve a intentarlo.",
-        conflicto: `No hemos podido guardar la ficha. Escríbenos indicando la referencia ${ref}.`,
+        conflicto: () => elegir(`No hemos podido guardar la ficha. Escríbenos indicando la referencia ${ref}.`,
+          `We couldn’t save the form. Contact us with reference ${ref}.`),
         cancelado: "Has cancelado el envío.",
       };
       estadoEnvio(textos[res.motivo] || "No hemos podido enviar la ficha. Inténtalo más tarde o escríbenos.",
-        { reintentar: res.motivo !== "conflicto", descartar: true });
-      $("resultado-envio").textContent = "Envío interrumpido";
-      mostrar("resultado-envio", true);
+        { reintentar: res.motivo !== "conflicto", descartar: true, titulo: "Envío interrumpido" });
       ($("reintentar").hidden ? $("descartar") : $("reintentar")).focus();
     }
   }
@@ -658,6 +684,7 @@ function limpiarFicha() {
   $("demo-hash").textContent = "";
   $("revision").textContent = "";
   $("revision-ref").textContent = "";
+  mensajeEnvio = null;
   $("estado-envio").textContent = "";
   $("detalle-privacidad").open = false;
   $("firma-nombre").textContent = "";
@@ -720,15 +747,19 @@ async function obtenerClave(entorno) {
   return r.json();
 }
 
-function mostrarRegistro() {
+function pintarEstancia() {
   const inv = sesion.invitacion;
-  $("reserva-fechas").textContent = `Entrada: ${fechaLarga(inv.entrada)} · Salida: ${fechaLarga(inv.salida)}`;
+  $("reserva-fechas").textContent = `${t("Entrada")}: ${fechaLarga(inv.entrada)} · ${t("Salida")}: ${fechaLarga(inv.salida)}`;
+  pintarLista("privacidad", IDENTIDAD, sesion.aviso);
+  pintarLista("tratamiento", TRATAMIENTO, sesion.aviso);
+}
+
+function mostrarRegistro() {
+  pintarEstancia();
   mostrar("opcion-familia", !sesion.demo);
   mostrar("banner-demo", sesion.demo);
   mostrar("registro", true);
   mostrar("ficha", true);
-  pintarLista("privacidad", IDENTIDAD, sesion.aviso);
-  pintarLista("tratamiento", TRATAMIENTO, sesion.aviso);
   $("privacidad-version").textContent = sesion.aviso.version;
   irAPaso(1, false);
   actualizarVista();
@@ -748,9 +779,11 @@ function iniciarDemo() {
   mostrarRegistro();
 }
 
+let motivoInvalido;
 function mostrarInvalido(texto) {
-  $("invalido-texto").textContent = texto ||
+  motivoInvalido = texto ||
     "Abre el enlace completo de tu reserva. Si no funciona, solicita uno nuevo al alojamiento.";
+  $("invalido-texto").textContent = t(motivoInvalido);
   mostrar("ofrecer-demo", cfg.demostracion);
   mostrar("enlace-invalido", true);
 }
@@ -820,6 +853,36 @@ function rellenarDemo() {
 
 // ------------------------------------------------------------------ inicio
 
+function cambiarIdioma() {
+  for (const selector of [selNacionalidad, selPais]) {
+    selector.lista.setAttribute("aria-label", t("Países"));
+    if (selector.codigo) selector.poner(selector.codigo);
+  }
+  const ayuda = document.querySelector(".ayuda .whatsapp");
+  const url = new URL(ayuda.href);
+  url.searchParams.set("text", elegir("Hola, necesito ayuda con el registro de viajeros", "Hello, I need help with guest registration"));
+  ayuda.href = url.href;
+  document.querySelector(".volver").href = "/?lang=" + document.documentElement.lang;
+  if (motivoInvalido) $("invalido-texto").textContent = t(motivoInvalido);
+  if (!sesion) return;
+  pintarEstancia();
+  if (mensajeEnvio) pintarEnvio();
+  if ($("ficha").hidden) return;
+  const conErrores = !$("resumen-errores").hidden;
+  const invalidada = !$("firma-invalidada").hidden;
+  actualizarVista();
+  irAPaso(paso, false);
+  if (paso === 4 && invalidada) {
+    mostrar("firma-invalidada", true);
+    mostrar("volver-a-firmar", true);
+  }
+  if (conErrores) {
+    const errores = paso === 4 ? errorFirma() :
+      validar(estado, { entrada: entrada(), hoy: hoyEnMadrid(), paises: CODIGOS_PAIS, paso });
+    if (errores) mostrarErrores(errores);
+  }
+}
+
 function iniciar() {
   // No funcionar dentro de marcos de otros sitios.
   if (window.top !== window.self) {
@@ -829,7 +892,7 @@ function iniciar() {
   }
 
   const sel = $("c-parentesco");
-  for (const [c, t] of PARENTESCOS) sel.add(new Option(t, c));
+  for (const [codigo, etiqueta] of PARENTESCOS) sel.add(new Option(etiqueta, codigo));
   // Comprobación de coherencia con las reglas
   if (SEXOS.length !== 4 || TIPOS_DOCUMENTO.length !== 4) return;
 
@@ -849,19 +912,7 @@ function iniciar() {
     alCambiarDato();
     revalidarPaso();
   });
-  lienzo = new LienzoFirma($("lienzo-firma"), {
-    alCambiar: () => {
-      huellaFirma = lienzo.vacia() ? null : huella();
-      $("deshacer-firma").disabled = lienzo.vacia();
-      $("estado-firma").textContent = lienzo.vacia() ? "" :
-        lienzo.suficiente() ? "Firma lista para enviar." : "Trazo muy corto. Sigue firmando dentro del recuadro.";
-      if (!lienzo.vacia()) {
-        mostrar("firma-invalidada", false);
-        $("e-firma").textContent = "";
-        $("lienzo-firma").removeAttribute("aria-invalid");
-      }
-    },
-  });
+  lienzo = new LienzoFirma($("lienzo-firma"), { alCambiar: actualizarFirma });
   $("lienzo-firma").tabIndex = -1;
 
   const form = $("ficha");
@@ -942,6 +993,8 @@ function iniciar() {
     $("banner-demo").appendChild(b);
   }
 
+  iniciarIdioma(traducciones, cambiarIdioma);
+  cambiarIdioma();
   window.addEventListener("hashchange", (e) => {
     if (e.newURL === window.location.href) cargar();
   });
