@@ -1,3 +1,41 @@
+import { CONFIG } from "./config.js";
+import { elegir, iniciarIdioma } from "../idioma.js";
+
+iniciarIdioma({
+  "Casa rural con piscina en Doñana | El Jardín del Botánico": "Country house with a pool near Doñana · El Jardín del Botánico",
+  "Principal": "Main",
+  "La casa": "The house",
+  "Comodidades": "Amenities",
+  "Galería": "Gallery",
+  "Entorno": "Local area",
+  "Opiniones": "Reviews",
+  "Disponibilidad": "Availability",
+  "Contacto": "Contact",
+  "Reservar": "Book",
+  "Abrir menú": "Open menu",
+  "Casa rural con piscina privada y jardín en Hinojos (Huelva), junto a Doñana.": "Holiday home with a private pool and garden in Hinojos, Huelva, near Doñana.",
+  "Consulta la disponibilidad directamente con el alojamiento.": "Contact us directly to check availability.",
+  "Llamar al +34 623 81 99 00": "Call +34 623 81 99 00",
+  "Llegada": "Check-in",
+  "Salida": "Check-out",
+  "Viajeros": "Guests",
+  "Datos del alojamiento": "Property details",
+  "Opiniones de huéspedes": "Guest reviews",
+  "Opiniones anteriores": "Previous reviews",
+  "Más opiniones": "More reviews",
+  "Secciones": "Sections",
+  "· Todos los derechos reservados": "· All rights reserved",
+  "Contactar por WhatsApp": "Contact us on WhatsApp",
+  "Visor de fotos": "Photo viewer",
+  "Cerrar visor": "Close viewer",
+  "Foto anterior": "Previous photo",
+  "Foto siguiente": "Next photo"
+}, () => {
+  const url = new URL(location.href);
+  url.searchParams.set("lang", document.documentElement.lang);
+  location.replace(url);
+});
+
 const $ = id => document.getElementById(id);
 function crear(etiqueta, clase, texto){
   const e = document.createElement(etiqueta);
@@ -29,7 +67,7 @@ function boton(clase, href, texto, icono, externo){
 
 const telHref = "tel:" + CONFIG.telefono.replace(/\s/g, "");
 const waHref = msg => "https://wa.me/" + CONFIG.whatsapp + "?text=" + encodeURIComponent(msg);
-const msgBase = "Hola, me gustaría consultar la disponibilidad de " + CONFIG.nombre;
+const msgBase = elegir("Hola, me gustaría consultar la disponibilidad de ", "Hello, I’d like to check availability at ") + CONFIG.nombre;
 
 /* ---------- Textos ---------- */
 document.querySelectorAll("[data-texto]").forEach(el => { el.textContent = CONFIG[el.dataset.texto] || ""; });
@@ -52,7 +90,7 @@ function crearFoto(foto, prioritaria){
   img.addEventListener("load", () => img.classList.add("cargada"));
   img.addEventListener("error", () => {
     const hueco = crear("div", "hueco-foto");
-    hueco.append(crear("strong", null, "Falta esta foto"), crear("span", null, "Guarda tu imagen como:"), crear("code", null, foto.src));
+    hueco.append(crear("strong", null, elegir("Falta esta foto", "Photo unavailable")), crear("span", null, elegir("Guarda tu imagen como:", "Expected image file")), crear("code", null, foto.src));
     img.replaceWith(hueco);
   });
   img.src = foto.src;
@@ -94,7 +132,7 @@ CONFIG.galeria.forEach((foto, i) => {
   const fig = crear("figure", "revelar d" + (i % 3 + 1) + (i >= visibles ? " oculta" : ""));
   fig.tabIndex = 0;
   fig.setAttribute("role", "button");
-  fig.setAttribute("aria-label", "Ampliar foto: " + (foto.titulo || "foto " + (i + 1)));
+  fig.setAttribute("aria-label", elegir("Ampliar foto: ", "Enlarge photo: ") + (foto.titulo || elegir("foto ", "photo ") + (i + 1)));
   fig.append(crearFoto(foto));
   if(foto.titulo) fig.append(crear("figcaption", null, foto.titulo));
   fig.addEventListener("click", () => abrirVisor(i));
@@ -104,7 +142,7 @@ CONFIG.galeria.forEach((foto, i) => {
 if(CONFIG.galeria.length > visibles){
   const verTodas = $("ver-todas");
   verTodas.hidden = false;
-  verTodas.textContent = "Ver las " + CONFIG.galeria.length + " fotos";
+  verTodas.textContent = elegir("Ver las ", "View all ") + CONFIG.galeria.length + elegir(" fotos", " photos");
   verTodas.addEventListener("click", () => {
     document.querySelectorAll("#lista-galeria .oculta").forEach(f => f.classList.remove("oculta"));
     verTodas.hidden = true;
@@ -114,8 +152,8 @@ if(CONFIG.galeria.length > visibles){
 /* ---------- Ubicación ---------- */
 if(CONFIG.mapaEmbed){
   const mapa = crear("iframe");
-  mapa.src = CONFIG.mapaEmbed;
-  mapa.title = "Mapa: " + CONFIG.direccion;
+  mapa.src = CONFIG.mapaEmbed + elegir("", "&hl=en");
+  mapa.title = elegir("Mapa: ", "Map: ") + CONFIG.direccion;
   mapa.loading = "lazy";
   mapa.referrerPolicy = "no-referrer-when-downgrade";
   $("mapa").append(mapa);
@@ -130,8 +168,8 @@ if(CONFIG.mapaEmbed){
 }
 
 /* ---------- Disponibilidad ---------- */
-if(CONFIG.whatsapp) $("acciones-directas").append(boton("whatsapp bloque", waHref(msgBase), "Reservar por WhatsApp", "wa", true));
-$("acciones-directas").append(boton("bloque", telHref, "Llamar: " + CONFIG.telefono, "tel"));
+if(CONFIG.whatsapp) $("acciones-directas").append(boton("whatsapp bloque", waHref(msgBase), elegir("Reservar por WhatsApp", "Book via WhatsApp"), "wa", true));
+$("acciones-directas").append(boton("bloque", telHref, elegir("Llamar: ", "Call: ") + CONFIG.telefono, "tel"));
 const enlacesAirbnb = [], enlacesBooking = [];
 if(CONFIG.enlaceAirbnb){
   const a = boton("contorno", CONFIG.enlaceAirbnb, "Airbnb", "externo", true);
@@ -154,11 +192,11 @@ if(CONFIG.normas && CONFIG.normas.length){
 }
 const calendarios = (CONFIG.calendarios || []).filter(c => c.id);
 if(calendarios.length){
-  const params = new URLSearchParams({ ctz: CONFIG.calendarioZonaHoraria || "Europe/Madrid", hl: "es", showCalendars: "0", showPrint: "0" });
+  const params = new URLSearchParams({ ctz: CONFIG.calendarioZonaHoraria || "Europe/Madrid", hl: document.documentElement.lang, showCalendars: "0", showPrint: "0" });
   calendarios.forEach(c => { params.append("src", c.id); if(c.color) params.append("color", c.color); });
   const cal = crear("iframe");
   cal.src = "https://calendar.google.com/calendar/embed?" + params;
-  cal.title = "Calendario de disponibilidad";
+  cal.title = elegir("Calendario de disponibilidad", "Availability calendar");
   cal.loading = "lazy";
   $("calendario-container").append(cal);
   if(calendarios.length > 1){
@@ -186,16 +224,16 @@ const noches = () => (fLlegada.value && fSalida.value) ? Math.round((new Date(fS
 fLlegada.min = isoLocal(new Date());
 fSalida.min = sumarDias(fLlegada.min, 1);
 for(let n = 1; n <= CONFIG.maxViajeros; n++){
-  const op = crear("option", null, n + (n === 1 ? " viajero" : " viajeros"));
+  const op = crear("option", null, n + (n === 1 ? elegir(" viajero", " guest") : elegir(" viajeros", " guests")));
   op.value = n;
   if(n === 2) op.selected = true;
   fViajeros.append(op);
 }
 $("rc-enviar").insertAdjacentHTML("beforeend", CONFIG.whatsapp ? ICONO.wa : ICONO.tel);
-$("rc-enviar").append(crear("span", null, CONFIG.whatsapp ? "Consultar por WhatsApp" : "Llamar para reservar"));
+$("rc-enviar").append(crear("span", null, CONFIG.whatsapp ? elegir("Consultar por WhatsApp", "Ask via WhatsApp") : elegir("Llamar para reservar", "Call to book")));
 $("rc-llamar").href = telHref;
 $("rc-llamar").insertAdjacentHTML("beforeend", ICONO.tel);
-$("rc-llamar").append(crear("span", null, "Llamar"));
+$("rc-llamar").append(crear("span", null, elegir("Llamar", "Call")));
 if(CONFIG.enlaceAirbnb){
   const a = crear("a", null, "Airbnb"); a.href = CONFIG.enlaceAirbnb; a.target = "_blank"; a.rel = "noopener";
   enlacesAirbnb.push(a); $("rc-plataformas").append(a);
@@ -219,7 +257,7 @@ function enlaceConFechas(base, pLlegada, pSalida){
 function actualizarTarjeta(){
   rcInfo.classList.remove("error");
   const n = noches();
-  rcInfo.textContent = n > 0 ? n + (n === 1 ? " noche" : " noches") + " · del " + legible(fLlegada.value) + " al " + legible(fSalida.value) : "";
+  rcInfo.textContent = n > 0 ? n + (n === 1 ? elegir(" noche", " night") : elegir(" noches", " nights")) + elegir(" · del ", " · from ") + legible(fLlegada.value) + elegir(" al ", " to ") + legible(fSalida.value) : "";
   enlacesAirbnb.forEach(a => a.href = enlaceConFechas(CONFIG.enlaceAirbnb, "check_in", "check_out"));
   enlacesBooking.forEach(a => a.href = enlaceConFechas(CONFIG.enlaceBooking, "checkin", "checkout"));
 }
@@ -235,14 +273,14 @@ fViajeros.addEventListener("change", actualizarTarjeta);
 $("form-reserva").addEventListener("submit", e => {
   e.preventDefault();
   if((fLlegada.value && !fSalida.value) || (!fLlegada.value && fSalida.value) || (fLlegada.value && noches() <= 0)){
-    rcInfo.textContent = "Revisa las fechas: la salida debe ser posterior a la llegada.";
+    rcInfo.textContent = elegir("Revisa las fechas: la salida debe ser posterior a la llegada.", "Please choose a check-out date after check-in.");
     rcInfo.classList.add("error");
     return;
   }
   if(!CONFIG.whatsapp){ location.href = telHref; return; }
-  const v = fViajeros.value + (fViajeros.value === "1" ? " viajero" : " viajeros");
-  const fechas = noches() > 0 ? " del " + legible(fLlegada.value) + " al " + legible(fSalida.value) + " (" + noches() + " noches)" : "";
-  window.open(waHref(msgBase + fechas + " para " + v + "."), "_blank", "noopener");
+  const v = fViajeros.value + (fViajeros.value === "1" ? elegir(" viajero", " guest") : elegir(" viajeros", " guests"));
+  const fechas = noches() > 0 ? elegir(" del ", " from ") + legible(fLlegada.value) + elegir(" al ", " to ") + legible(fSalida.value) + " (" + noches() + (noches() === 1 ? elegir(" noche)", " night)") : elegir(" noches)", " nights)")) : "";
+  window.open(waHref(msgBase + fechas + elegir(" para ", " for ") + v + "."), "_blank", "noopener");
 });
 actualizarTarjeta();
 
@@ -256,7 +294,7 @@ CONFIG.opiniones.forEach(o => {
   if(o.fecha) datos.append(crear("small", null, o.fecha));
   autor.append(crear("span", "avatar", (o.autor || "·").trim().charAt(0).toUpperCase()), datos);
   const estrellas = crear("div", "estrellas", "★★★★★");
-  estrellas.setAttribute("aria-label", "5 estrellas");
+  estrellas.setAttribute("aria-label", elegir("5 estrellas", "5 stars"));
   art.append(estrellas, crear("blockquote", null, "«" + o.texto + "»"), autor);
   carrusel.append(art);
 });
@@ -274,9 +312,9 @@ window.addEventListener("resize", estadoCarrusel);
 estadoCarrusel();
 
 /* ---------- Bloque final y pie ---------- */
-if(CONFIG.whatsapp) $("botones-cta").append(boton("whatsapp", waHref("Hola, me gustaría reservar " + CONFIG.nombre), "Reservar por WhatsApp", "wa", true));
-$("botones-cta").append(boton("claro", telHref, "Llamar: " + CONFIG.telefono, "tel"));
-if(CONFIG.enlaceAirbnb) $("botones-cta").append(boton("cristal", CONFIG.enlaceAirbnb, "También en Airbnb", "externo", true));
+if(CONFIG.whatsapp) $("botones-cta").append(boton("whatsapp", waHref(elegir("Hola, me gustaría reservar ", "Hello, I’d like to book ") + CONFIG.nombre), elegir("Reservar por WhatsApp", "Book via WhatsApp"), "wa", true));
+$("botones-cta").append(boton("claro", telHref, elegir("Llamar: ", "Call: ") + CONFIG.telefono, "tel"));
+if(CONFIG.enlaceAirbnb) $("botones-cta").append(boton("cristal", CONFIG.enlaceAirbnb, elegir("También en Airbnb", "Also on Airbnb"), "externo", true));
 
 function itemPie(texto, href, externo){
   const li = crear("li"), a = crear("a", null, texto);
@@ -298,7 +336,7 @@ if(CONFIG.whatsapp){
 } else {
   $("wa-float").remove();
 }
-$("barra-movil").append(boton("", telHref, "Llamar", "tel"));
+$("barra-movil").append(boton("", telHref, elegir("Llamar", "Call"), "tel"));
 if(!CONFIG.whatsapp) $("barra-movil").style.gridTemplateColumns = "1fr";
 
 /* ---------- Visor de fotos ---------- */
@@ -329,7 +367,7 @@ function abrirVisor(i){
     CONFIG.galeria.forEach((f, j) => {
       const b = crear("button");
       b.type = "button";
-      b.setAttribute("aria-label", "Ver foto " + (j + 1) + (f.titulo ? ": " + f.titulo : ""));
+      b.setAttribute("aria-label", elegir("Ver foto ", "View photo ") + (j + 1) + (f.titulo ? ": " + f.titulo : ""));
       const m = new Image(); m.src = f.src; m.alt = ""; m.loading = "lazy";
       b.append(m);
       b.addEventListener("click", () => { fotoActual = j; mostrarFoto(); });
@@ -394,7 +432,7 @@ function abrirMenu(abrir){
   toggle.classList.toggle("abierto", abrir);
   cabecera.classList.toggle("menu-abierto", abrir);
   toggle.setAttribute("aria-expanded", abrir);
-  toggle.setAttribute("aria-label", abrir ? "Cerrar menú" : "Abrir menú");
+  toggle.setAttribute("aria-label", abrir ? elegir("Cerrar menú", "Close menu") : elegir("Abrir menú", "Open menu"));
   document.body.style.overflow = abrir ? "hidden" : "";
 }
 toggle.addEventListener("click", () => abrirMenu(!navMenu.classList.contains("abierta")));
