@@ -2,7 +2,11 @@
 
 Web de la villa **El Jardín del Botánico** (Hinojos, Huelva — Parque Natural de Doñana).
 
-Es una página estática: un único archivo `index.html` más la carpeta `imagenes/`. No necesita instalación, servidor ni base de datos. Para verla, abre `index.html` con doble clic.
+La portada es estática. El registro de viajeros se carga por separado y requiere una invitación. Para editar la portada consulta [textos](#cambiar-textos) y [fotos](#cambiar-fotos). Para el formulario consulta el [contrato de intercambio](REGISTRO-VIAJEROS.md#contrato-de-intercambio), las [pruebas locales](_desarrollo/pruebas/README.md) y el [historial](CHANGELOG.md).
+
+## Vista local
+
+Desde la raíz del proyecto ejecuta `python3 -m http.server 8000 --bind 127.0.0.1` y abre [la portada](http://127.0.0.1:8000/) o [la demostración sin envío](http://127.0.0.1:8000/checkin/#demo). Usa datos ficticios. Una invitación de pruebas puede subir archivos si el origen tiene permiso.
 
 ---
 
@@ -10,7 +14,7 @@ Es una página estática: un único archivo `index.html` más la carpeta `imagen
 
 ```
 eljardindelbotanico/
-├── index.html    # Toda la web (HTML + CSS + JavaScript)
+├── index.html    # Portada (HTML + CSS + JavaScript)
 ├── README.md     # Esta guía
 ├── CNAME         # Dominio propio de GitHub Pages (eljardindelbotanico.es)
 ├── sitemap.xml   # Lista de páginas para los buscadores
@@ -19,7 +23,11 @@ eljardindelbotanico/
 ├── checkin/      # Registro de viajeros (página por invitación, no indexada)
 │   ├── index.html
 │   ├── checkin.css
-│   └── checkin.js
+│   ├── js/       # app.js coordina los módulos del formulario
+│   ├── claves/   # Solo claves públicas
+│   ├── esquema/  # Contrato JSON
+│   └── vendor/   # Bibliotecas y fuentes locales
+├── _desarrollo/  # Pruebas y utilidades
 └── imagenes/     # Fotos de la casa (.avif) e imagen para redes sociales (.jpg)
 ```
 
@@ -102,7 +110,7 @@ El visitante elige llegada, salida y número de viajeros (`maxViajeros` fija el 
 
 > Hola, me gustaría consultar la disponibilidad de El Jardín del Botánico del 10/05/2027 al 12/05/2027 (2 noches) para 6 viajeros.
 
-Los enlaces a Airbnb y Booking de toda la página se actualizan con esas fechas y viajeros, para que el visitante vea directamente el precio de su estancia.
+Los enlaces a Airbnb y Booking reciben solo las fechas. Cada plataforma pregunta por los adultos y menores. WhatsApp conserva el total de viajeros.
 
 ### Normas de la casa
 
@@ -150,27 +158,9 @@ Tras `q=` van las coordenadas exactas de la chincheta (latitud,longitud) y `z=` 
 
 ---
 
-## Publicar en internet (gratis)
+## Publicación
 
-### GitHub Pages
-
-1. En el repositorio de GitHub: **Settings → Pages**.
-2. **Source: Deploy from a branch → `main` → `/ (root)` → Save**.
-3. En un par de minutos estará en `https://csanchez-cs.github.io/eljardindelbotanico/`.
-
-Cada cambio que llegue a `main` se publica solo.
-
-### Netlify
-
-Crea una cuenta en [netlify.com](https://netlify.com) y conecta el repositorio de GitHub, o arrastra la carpeta del proyecto a la zona de despliegue.
-
-### Cualquier hosting
-
-Sube `index.html` y la carpeta `imagenes/` por FTP.
-
-En los tres casos puedes conectar un dominio propio con HTTPS gratuito.
-
----
+El dominio de GitHub Pages figura en `CNAME`. Tras fusionar en `main`, comprueba el despliegue y abre [eljardindelbotanico.es](https://eljardindelbotanico.es/). La guía del formulario documenta la vista previa y los orígenes permitidos. Para ensayar el proceso de publicación local, sigue las [instrucciones de desarrollo](_desarrollo/pruebas/README.md).
 
 ## Buscadores: sitemap.xml y robots.txt
 
@@ -316,7 +306,7 @@ Reglas:
 
 El formulario de `/checkin/` verifica la invitación firmada v2 y muestra la información de protección de datos de esa estancia antes de recoger la ficha. Cada viajero genera un PDF y un JSON de esquema v1. La página lleva `noindex` y queda fuera de la portada y del sitemap.
 
-La subida en producción sigue **desactivada**. Quedan pendientes el aviso jurídico, la conservación y las pruebas con el gestor y Nextcloud. Las invitaciones v1 requieren un enlace nuevo en producción. Fuera de producción, `/checkin/#demo` permite una prueba ficticia sin envío.
+La configuración de producción habilita la subida. La recepción efectiva depende de la invitación, la clave pública, el aviso y los permisos de Nextcloud. Las invitaciones v1 requieren un enlace nuevo en producción.
 
 Guía completa (invitación, entornos, Nextcloud y CORS, contrato de archivos, privacidad, vista previa en Netlify y pruebas): **[REGISTRO-VIAJEROS.md](REGISTRO-VIAJEROS.md)**.
 

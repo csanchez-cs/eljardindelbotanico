@@ -2,11 +2,24 @@
 
 Guía técnica de la página `https://eljardindelbotanico.es/checkin/`, que recoge la ficha de cada viajero con un formulario propio, genera un PDF y un JSON en el navegador y los deposita en la carpeta de subida (File Drop) de Nextcloud de cada reserva.
 
-> **Producción bloqueada.** Siguen pendientes el texto de conservación y la revisión jurídica. La subida real de producción permanece desactivada. Trata el repositorio y las guías como públicos. Nunca incluyas datos reales, enlaces operativos, tokens ni claves privadas.
+> **Configuración de producción.** La subida está habilitada en `checkin/js/config.js`. El estado del servidor se comprueba por separado. Usa datos ficticios para ensayar y trata cada invitación como una credencial.
 
 La creación de invitaciones, la apertura y cierre de las carpetas, la revisión de fichas y la generación del XML para SES.HOSPEDAJES los hace el gestor del propietario, **fuera de esta web**.
 
 ---
+
+## Contrato de intercambio
+
+| Etapa | Formato y comprobación |
+|---|---|
+| Gestor → navegador | [Invitación v2](#formato-v2). La web verifica entorno, clave, vigencia y firma antes de abrir la ficha. |
+| Navegador → Nextcloud | [PDF y JSON v1](#lo-que-se-entrega-por-cada-viajero) con el mismo identificador. El [esquema](checkin/esquema/ficha-v1.schema.json) define campos, tipos y límites. |
+| Nextcloud → gestor | El gestor comprueba reserva, versión de invitación, fechas, identificador y huella del PDF. Una pareja incompleta o incoherente queda en revisión. |
+| Gestor → XML | El gestor comprueba el grupo y valida el parte con los XSD locales antes de la carga manual en SES. |
+
+El identificador de reserva se comparte entre los viajeros. Cada envío tiene su propio identificador. La confirmación del depósito solo acredita que se recibieron los archivos. La validación del grupo y la aceptación en SES son pasos posteriores.
+
+Al cambiar el contrato, revisa el esquema, las reglas de ambos programas y la prueba cruzada del gestor. Mantén las versiones independientes y documenta cualquier incompatibilidad antes de publicar.
 
 ## Cómo funciona
 
@@ -66,9 +79,9 @@ El entorno lo decide el **origen exacto** de la página, en `checkin/js/config.j
 
 | Origen | Entorno | Subida real | Demostración |
 |---|---|---|---|
-| `https://eljardindelbotanico.es` | `produccion` | **desactivada** (`subidaReal: false`) hasta completar las comprobaciones | no |
+| `https://eljardindelbotanico.es` | `produccion` | sí (`subidaReal: true`) | no |
 | `http://localhost:8000`, `http://127.0.0.1:8000` | `pruebas` | sí (en las pruebas automáticas se simula) | sí |
-| Origen de pruebas estable (pendiente, ver abajo) | `pruebas` | sí | sí |
+| Otro origen estable de pruebas | requiere alta explícita en configuración y CORS | según configuración | según configuración |
 | Cualquier otro (vistas previas de Netlify, otro puerto…) | ninguno | no | sí, solo la demostración |
 
 **Dónde colocar la clave pública** (solo la parte pública, la que proporciona el gestor):
@@ -89,15 +102,14 @@ Formato (ejemplo ficticio):
 - Al rotar la clave, sustituye el archivo; las invitaciones firmadas con la anterior dejarán de valer.
 - La JWK pública de producción ya está en la rama del formulario. No la sustituyas para ensayar. Los vectores públicos de ensayo y las claves efímeras pertenecen exclusivamente a las pruebas.
 
-## Activar la subida real en producción
+## Comprobar la subida en producción
 
-Hasta que se cumpla todo, la página de producción no recoge fichas:
+Antes de distribuir nuevas invitaciones tras un cambio de servidor, dominio o claves, comprueba los siguientes puntos.
 
-1. [x] La rama contiene la JWK pública de producción. Queda por contrastar con el gestor operativo antes de abrir la recogida.
-2. [ ] Revisar el texto del aviso para hospedaje no profesional, completar la conservación y asignar una nueva versión de texto. Cada estancia requiere una invitación v2 con identidad válida.
-3. [ ] Confirmar CORS y permisos del File Drop desde un navegador con un depósito de ensayo.
-4. [ ] Superar las pruebas manuales y la recepción de la pareja de archivos en el gestor.
-5. [ ] Mantener `subidaReal: false` hasta que el titular autorice por separado la activación en producción.
+1. Contrasta la clave pública del entorno con la generada por el gestor.
+2. Revisa la identidad de la estancia, la versión y los textos del aviso.
+3. Comprueba CORS y permisos con un depósito de ensayo y datos ficticios.
+4. Confirma la recepción de ambos archivos y su validación por el gestor.
 
 Si cambia el servidor de Nextcloud, cambia `baseNextcloud` en `config.js` **y** `connect-src` en la CSP de `checkin/index.html`.
 
@@ -163,8 +175,8 @@ Dos archivos con el mismo identificador aleatorio (16 bytes de `crypto.getRandom
 Ambos se derivan de una misma copia congelada de los datos. En los reintentos se envían los mismos bytes con el mismo identificador.
 
 - `signatureStatus`: `signed` desde los 14 años; `adult_reported` antes.
-- `issues`: `[]`, o `["SIN_CP"]` si el domicilio está en el extranjero y no tiene código postal. **Esa ficha no está lista para SES**: el propietario debe revisarla (el generador actual de XML exige código postal). La web no inventa códigos.
-- El PDF sin su JSON significa ficha incompleta: revísala; el JSON es la marca de ficha completa.
+- `issues` vale `[]` o `["SIN_CP"]`. Solo una dirección extranjera admite código postal vacío. La ficha queda en revisión hasta que se verifique un dato real. La corrección local conserva los originales. Si no existe código, consulta el procedimiento con SES.
+- Una ficha sin uno de los dos archivos queda incompleta. Si cambian los archivos, el gestor vuelve a evaluar la ficha.
 
 ### Qué demuestra (y qué no) cada dato
 
@@ -189,7 +201,7 @@ Ambos se derivan de una misma copia congelada de los datos. En los reintentos se
 
 ## Reglas de la ficha
 
-Las reglas siguen el contrato del gestor actual (**requisitos del programa**). Lo marcado como «pendiente de contrastar» debe revisarse con el [Real Decreto 933/2021](https://www.boe.es/eli/es/rd/2021/10/26/933/con), la [Orden INT/1922/2003](https://www.boe.es/buscar/act.php?id=BOE-A-2003-13865), la [nota de la AEPD](https://www.aepd.es/guias/nota-aepd-registro-hospedajes.pdf) y el régimen del alojamiento antes del uso real (desde este entorno no se pudo acceder a esos textos).
+Edad a la entrada de 0 a 125 años. El contacto del viajero admite hasta 250 caracteres. El contacto del responsable en la invitación tiene su propio límite. Estas reglas describen el programa. Las cuestiones normativas pendientes requieren revisión independiente.
 
 | Regla | Origen |
 |---|---|
@@ -225,7 +237,7 @@ La identidad validada se copia a un aviso inmutable de la sesión. El desplegabl
 
 La ficha y el PDF reciben únicamente los campos de reserva necesarios y la versión de texto del aviso. La identidad firmada queda fuera de los documentos, del XML y de las peticiones de subida. El token solo se usa en la ruta WebDAV. La plantilla compartida `AVISO` no contiene la identidad.
 
-**Borrador pendiente de revisión jurídica.** En particular, hay que revisar la mención al registro documental para hospedaje no profesional y su distinción de la comunicación de datos. Siguen pendientes la finalidad, la base jurídica, los destinatarios, los derechos y el texto de conservación. No se ha fijado un plazo. El marcador pendiente solo se muestra en pruebas y demostración. La falta de algún texto, de identidad o de una versión válida bloquea la recogida en producción, incluso si se cambiase el interruptor de subida.
+**Revisión del aviso.** La plantilla incluye un texto de conservación. Su presencia no acredita que el contenido haya sido revisado jurídicamente. Si falta un texto, la identidad o una versión válida, la web bloquea la recogida en producción.
 
 Procedimiento del propietario: acceso restringido a la cuenta de Nextcloud, retirada del enlace al terminar cada estancia, revisión de cada envío (y de las fichas con `SIN_CP` o sin JSON) y eliminación según los plazos aplicables.
 
