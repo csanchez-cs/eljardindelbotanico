@@ -117,11 +117,12 @@ test("máximos en puntos de código y límite independiente del fragmento firmad
   assert.equal((await ensayo(d)).motivo, "formato");
 });
 
-test("aviso de sesión inmutable, conservación sin aprobar y versión de texto de 1 a 64 caracteres", () => {
+test("aviso de sesión inmutable, conservación configurada y simulación de aviso incompleto y versión de texto de 1 a 64 caracteres", () => {
   const a = crearAviso(datos.privacidad);
   assert.ok(Object.isFrozen(a) && Object.isFrozen(AVISO));
-  assert.equal(AVISO.conservacion, null);
-  assert.ok(!avisoCompleto(a));
+  assert.ok(AVISO.conservacion.trim());
+  assert.ok(avisoCompleto(a));
+  assert.ok(!avisoCompleto({ ...a, conservacion: null }));
   assert.ok(!avisoCompleto(crearAviso()));
   assert.ok(!("responsable" in AVISO));
   const simulado = { ...a, conservacion: "Texto solo para la prueba", version: "x" };

@@ -1,7 +1,7 @@
 // Registro de viajeros · aviso de privacidad configurable.
 //
-// La identidad solo llega en una invitación v2 verificada. La conservación
-// sigue PENDIENTE y bloquea la recogida de fichas en producción.
+// La identidad llega con la invitación v2 verificada. Un aviso incompleto
+// bloquea la recogida de fichas en producción.
 // Los textos marcados como «propuesta» deben revisarse igualmente: no son
 // asesoramiento jurídico. Cambia `version` cada vez que cambie el texto;
 // se guarda en cada ficha como privacyVersion (1–64 caracteres).
