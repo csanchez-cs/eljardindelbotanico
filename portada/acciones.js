@@ -1,9 +1,12 @@
+import { CONFIG } from "./config.js";
+import { elegir } from "../idioma.js";
+
 // Compartir siempre la portada pública, sin parámetros ni fragmentos de la visita.
 const urlPublica = document.querySelector('link[rel="canonical"]').href;
 const compartir = document.createElement("button");
 compartir.type = "button";
 compartir.className = "boton cristal";
-compartir.textContent = "Compartir";
+compartir.textContent = elegir("Compartir", "Share");
 const avisoCompartir = document.createElement("p");
 avisoCompartir.setAttribute("role", "status");
 const accionesPortada = document.querySelector(".hero-acciones");
@@ -22,9 +25,9 @@ compartir.addEventListener("click", async () => {
   }
   try {
     await navigator.clipboard.writeText(urlPublica);
-    avisoCompartir.textContent = "Enlace copiado. Ya puedes pegarlo en un mensaje.";
+    avisoCompartir.textContent = elegir("Enlace copiado. Ya puedes pegarlo en un mensaje.", "Link copied. You can now paste it into a message.");
   } catch {
-    avisoCompartir.textContent = "Copia este enlace para compartir la casa. " + urlPublica;
+    avisoCompartir.textContent = elegir("Copia este enlace para compartir la casa. ", "Copy this link to share the house. ") + urlPublica;
   }
 });
 
@@ -34,7 +37,7 @@ if (mapaPortada) {
   const destino = new URL(mapaPortada.src).searchParams.get("q");
   const ruta = document.createElement("a");
   ruta.className = "boton bloque";
-  ruta.textContent = "Cómo llegar";
+  ruta.textContent = elegir("Cómo llegar", "Get directions");
   ruta.href = destino ? "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(destino) : CONFIG.enlaceMapa;
   ruta.target = "_blank";
   ruta.rel = "noopener noreferrer";
