@@ -1316,15 +1316,14 @@ if(CONFIG.enlaceBooking){
   enlacesBooking.push(a); $("rc-plataformas").append(a);
 }
 
-/* Lleva las fechas elegidas a los enlaces de Airbnb y Booking */
-function enlaceConFechas(base, pLlegada, pSalida, pViajeros){
+/* Las plataformas piden adultos y menores por separado. Solo enviamos fechas. */
+function enlaceConFechas(base, pLlegada, pSalida){
   try{
     const u = new URL(base);
     if(fLlegada.value && fSalida.value && noches() > 0){
       u.searchParams.set(pLlegada, fLlegada.value);
       u.searchParams.set(pSalida, fSalida.value);
     }
-    u.searchParams.set(pViajeros, fViajeros.value);
     return u.toString();
   }catch(e){ return base; }
 }
@@ -1332,8 +1331,8 @@ function actualizarTarjeta(){
   rcInfo.classList.remove("error");
   const n = noches();
   rcInfo.textContent = n > 0 ? n + (n === 1 ? " noche" : " noches") + " · del " + legible(fLlegada.value) + " al " + legible(fSalida.value) : "";
-  enlacesAirbnb.forEach(a => a.href = enlaceConFechas(CONFIG.enlaceAirbnb, "check_in", "check_out", "adults"));
-  enlacesBooking.forEach(a => a.href = enlaceConFechas(CONFIG.enlaceBooking, "checkin", "checkout", "group_adults"));
+  enlacesAirbnb.forEach(a => a.href = enlaceConFechas(CONFIG.enlaceAirbnb, "check_in", "check_out"));
+  enlacesBooking.forEach(a => a.href = enlaceConFechas(CONFIG.enlaceBooking, "checkin", "checkout"));
 }
 fLlegada.addEventListener("change", () => {
   if(fLlegada.value){
