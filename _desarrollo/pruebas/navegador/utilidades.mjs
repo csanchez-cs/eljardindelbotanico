@@ -184,9 +184,9 @@ export async function rellenarIdentidad(page, d) {
 export async function rellenarDomicilio(page, d) {
   await elegirPais(page, "c-pais", d.pais ?? "España");
   await page.fill("#c-direccion", d.direccion ?? "Calle Ficticia 1");
-  await page.fill("#c-municipio", d.municipio ?? "Almonte");
   if (d.sinCp) await page.check("#c-sinCodigoPostal");
   else await page.fill("#c-codigoPostal", d.cp ?? "21730");
+  if (d.municipio !== null) await page.fill("#c-municipio", d.municipio ?? "Almonte");
   if (d.tipoContacto === "email") await page.check("input[name=tipoContacto][value=email]");
   await page.fill("#c-contacto", d.contacto ?? "600000000");
   if (d.acompNombre !== undefined) {

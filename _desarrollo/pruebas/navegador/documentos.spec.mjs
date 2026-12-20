@@ -91,7 +91,7 @@ test.describe("Domicilio y contacto", () => {
     await abrir(page, VECTOR_FRAGMENTO);
     await rellenarIdentidad(page, { ...base, documento: "PAS", numero: "AB1" });
     await continuar(page, 2);
-    await rellenarDomicilio(page, { cp: "99000", contacto: "12345", responsable: "no" });
+    await rellenarDomicilio(page, { cp: "99000", municipio: null, contacto: "12345", responsable: "no" });
     await continuar(page);
     await expect(page.locator("#e-codigoPostal")).toHaveText("Las dos primeras cifras deben estar entre 01 y 52.");
     await expect(page.locator("#e-contacto")).toContainText("6 a 19 cifras");
