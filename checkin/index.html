@@ -62,6 +62,11 @@
   </section>
 
   <!-- Registro -->
+  <section class="panel" id="fin-registro" hidden>
+    <h2 tabindex="-1" id="fin-titulo">Registro finalizado en este dispositivo</h2>
+    <p>Ya puedes cerrar esta pestaña. Para registrar a otra persona, vuelve a abrir el enlace de la reserva.</p>
+  </section>
+
   <section class="registro" id="registro" aria-labelledby="reserva-titulo" hidden>
     <div class="reserva">
       <h2 id="reserva-titulo" class="reserva-titulo">El Jardín del Botánico</h2>
@@ -72,15 +77,21 @@
     <!-- Resultado tras el envío -->
     <div class="panel exito" id="recibido" hidden>
       <h2 id="recibido-titulo" tabindex="-1">Hemos recibido la ficha de una persona</h2>
-      <p id="revision-postal" hidden>El alojamiento revisará tu dirección sin código postal. No hace falta que vuelvas a enviar la ficha.</p>
-      <p>Los datos de esa ficha se han borrado de esta página. Si alguien más se aloja con vosotros, puede registrarse desde aquí o abrir el mismo enlace en su móvil.</p>
-      <button type="button" class="boton" id="otra-persona">Registrar a otra persona</button>
+      <p id="revision-postal" hidden>Dirección pendiente de revisión por el alojamiento porque falta el código postal. No hace falta que vuelvas a enviar la ficha.</p>
+      <p>Esta confirmación corresponde a una sola persona. Cada viajero necesita su propia ficha.</p>
+      <div id="opcion-domicilio" hidden>
+        <p>Solo se conserva el domicilio en esta pestaña. Se borrará si terminas o empiezas una ficha en blanco.</p>
+        <button type="button" class="boton" id="mismo-domicilio">Registrar a otra persona con el mismo domicilio</button>
+      </div>
+      <button type="button" class="boton" id="otra-persona">Registrar a otra persona desde cero</button>
+      <button type="button" class="boton contorno" id="terminar">Terminar el registro</button>
     </div>
 
     <div class="panel aviso" id="revision-pendiente" hidden>
       <h2 id="revision-titulo" tabindex="-1">No hemos podido confirmar la recepción</h2>
-      <p>Es posible que la ficha haya llegado, pero no lo podemos asegurar. El alojamiento la revisará. Si quieres, escríbenos indicando esta referencia: <strong class="referencia" id="revision-ref"></strong>.</p>
+      <p>La ficha puede haber llegado. No la envíes de nuevo. Pide al alojamiento que lo compruebe con la referencia <strong class="referencia" id="revision-ref"></strong>.</p>
       <button type="button" class="boton contorno" id="otra-persona-revision">Registrar a otra persona</button>
+      <button type="button" class="boton contorno" id="terminar-revision">Terminar</button>
     </div>
 
     <div class="panel demo-resultado" id="demo-resultado" hidden>
@@ -301,6 +312,10 @@
       <!-- ===================== Paso 4: firma y envío ===================== -->
       <fieldset class="paso" data-paso="4" hidden>
         <legend class="sr-only">Firma y envío</legend>
+        <label id="opcion-familia" class="opcion casilla" hidden>
+          <input type="checkbox" id="guardar-domicilio">
+          <span>Conservar solo el domicilio para la siguiente persona en esta pestaña. Márcalo únicamente si vais a compartir la dirección.</span>
+        </label>
         <p class="aviso-firma" id="firma-invalidada" role="status" hidden>Has cambiado datos de la ficha después de firmar. Vuelve a firmar, por favor.</p>
 
         <div id="bloque-firma" hidden>
@@ -351,6 +366,7 @@
 
     <!-- Envío en curso / errores de envío -->
     <div class="panel envio" id="panel-envio" hidden>
+      <h2 id="resultado-envio" hidden></h2>
       <p class="estado-envio" id="estado-envio" role="status" aria-live="polite"></p>
       <div class="acciones-envio">
         <button type="button" class="boton contorno" id="cancelar-envio" hidden>Cancelar envío</button>

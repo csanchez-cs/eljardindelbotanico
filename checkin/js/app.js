@@ -41,6 +41,7 @@ let gen = 0;               // cambia con cada enlace: invalida respuestas tardí
 let sesion = null;         // { invitacion, aviso, demo, hash }
 let temporizadorCaducidad = null;
 let estado = estadoVacio();
+let domicilioSiguiente = null;
 let paso = 1;
 const intentado = { 1: false, 2: false, 4: false };
 let huellaFirma = null;    // datos del parte en el momento de firmar
@@ -81,7 +82,7 @@ function mostrar(id, visible) {
 }
 
 function ocultarPaneles() {
-  for (const id of ["comprobando", "enlace-invalido", "no-disponible", "registro", "recibido",
+  for (const id of ["fin-registro", "comprobando", "enlace-invalido", "no-disponible", "registro", "recibido",
     "revision-pendiente", "demo-resultado", "panel-envio", "banner-demo"]) mostrar(id, false);
 }
 
@@ -489,6 +490,8 @@ async function preparar(g) {
 // ------------------------------------------------------------------ envío
 
 function estadoEnvio(texto, { cancelar = false, reintentar = false, descartar = false } = {}) {
+  $("resultado-envio").textContent = "";
+  mostrar("resultado-envio", false);
   $("estado-envio").textContent = texto;
   mostrar("cancelar-envio", cancelar);
   mostrar("reintentar", reintentar);
@@ -564,13 +567,19 @@ async function subirPreparado(g) {
   controlador = null;
   const ref = preparado.submissionId.slice(0, 8);
   switch (res.resultado) {
-    case "recibido":
+    case "recibido": {
+      const { pais, direccion, codigoPostal, municipio, sinCodigoPostal } = estado;
+      const domicilio = $("guardar-domicilio").checked
+        ? { pais, direccion, codigoPostal, municipio, sinCodigoPostal } : null;
       $("revision-postal").hidden = !preparado.sinCP;
       limpiarFicha();
       mostrar("panel-envio", false);
+      domicilioSiguiente = domicilio;
+      mostrar("opcion-domicilio", Boolean(domicilio));
       mostrar("recibido", true);
       $("recibido-titulo").focus();
       break;
+    }
     case "revision":
       limpiarFicha();
       mostrar("panel-envio", false);
@@ -583,6 +592,8 @@ async function subirPreparado(g) {
         ? "Has cancelado el envío. Puede que una parte haya llegado; si vuelves a intentarlo no se duplicará."
         : "No hemos podido confirmar el envío. Comprueba la conexión y vuelve a intentarlo: la ficha sigue preparada y no se duplicará.",
       { reintentar: true, descartar: true });
+      $("resultado-envio").textContent = "Recepción sin confirmar";
+      mostrar("resultado-envio", true);
       $("reintentar").focus();
       break;
     default: {
@@ -596,6 +607,8 @@ async function subirPreparado(g) {
       };
       estadoEnvio(textos[res.motivo] || "No hemos podido enviar la ficha. Inténtalo más tarde o escríbenos.",
         { reintentar: res.motivo !== "conflicto", descartar: true });
+      $("resultado-envio").textContent = "Envío interrumpido";
+      mostrar("resultado-envio", true);
       ($("reintentar").hidden ? $("descartar") : $("reintentar")).focus();
     }
   }
@@ -622,6 +635,8 @@ function mostrarDemo() {
 
 /** Borra datos, firma y documentos temporales. Conserva solo la invitación. */
 function limpiarFicha() {
+  domicilioSiguiente = null;
+  mostrar("opcion-domicilio", false);
   controlador?.abort();
   controlador = null;
   estado = estadoVacio();
@@ -707,6 +722,7 @@ async function obtenerClave(entorno) {
 function mostrarRegistro() {
   const inv = sesion.invitacion;
   $("reserva-fechas").textContent = `Entrada: ${fechaLarga(inv.entrada)} · Salida: ${fechaLarga(inv.salida)}`;
+  mostrar("opcion-familia", !sesion.demo);
   mostrar("banner-demo", sesion.demo);
   mostrar("registro", true);
   mostrar("ficha", true);
@@ -887,6 +903,21 @@ function iniciar() {
     }
   });
   $("descartar").addEventListener("click", nuevaFicha);
+  $("mismo-domicilio").addEventListener("click", () => {
+    if (!vigente(gen) || !domicilioSiguiente) return;
+    const domicilio = domicilioSiguiente;
+    nuevaFicha();
+    Object.assign(estado, domicilio);
+    escribirControles();
+    actualizarVista();
+  });
+  function terminar() {
+    cerrarSesion();
+    mostrar("fin-registro", true);
+    $("fin-titulo").focus();
+  }
+  $("terminar").addEventListener("click", terminar);
+  $("terminar-revision").addEventListener("click", terminar);
   $("otra-persona").addEventListener("click", nuevaFicha);
   $("otra-persona-revision").addEventListener("click", nuevaFicha);
   $("otra-prueba").addEventListener("click", nuevaFicha);
