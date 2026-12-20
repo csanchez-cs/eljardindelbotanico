@@ -53,6 +53,7 @@ export class LienzoFirma {
   }
 
   _abajo(e) {
+    if (this.actual || e.isPrimary === false) return;
     if (e.button !== undefined && e.button !== 0) return;
     e.preventDefault();
     this.canvas.setPointerCapture?.(e.pointerId);
@@ -124,6 +125,13 @@ export class LienzoFirma {
   suficiente() {
     const puntos = this.trazos.reduce((n, t) => n + t.length, 0);
     return puntos >= PUNTOS_MINIMOS && this.recorrido() >= RECORRIDO_MINIMO;
+  }
+
+  deshacer() {
+    if (this.actual || this.vacia()) return;
+    this.trazos.pop();
+    this._redibujar();
+    this.alCambiar();
   }
 
   borrar() {

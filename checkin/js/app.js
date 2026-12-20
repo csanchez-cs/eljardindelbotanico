@@ -852,6 +852,9 @@ function iniciar() {
   lienzo = new LienzoFirma($("lienzo-firma"), {
     alCambiar: () => {
       huellaFirma = lienzo.vacia() ? null : huella();
+      $("deshacer-firma").disabled = lienzo.vacia();
+      $("estado-firma").textContent = lienzo.vacia() ? "" :
+        lienzo.suficiente() ? "Firma lista para enviar." : "Trazo muy corto. Sigue firmando dentro del recuadro.";
       if (!lienzo.vacia()) {
         mostrar("firma-invalidada", false);
         $("e-firma").textContent = "";
@@ -885,6 +888,7 @@ function iniciar() {
   });
   $("atras").addEventListener("click", () => irAPaso(Math.max(1, paso - 1)));
   $("enviar").addEventListener("click", enviar);
+  $("deshacer-firma").addEventListener("click", () => lienzo.deshacer());
   $("borrar-firma").addEventListener("click", () => lienzo.borrar());
   $("volver-a-firmar").addEventListener("click", () => {
     lienzo.borrar();

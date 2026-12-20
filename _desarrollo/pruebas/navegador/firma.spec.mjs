@@ -107,3 +107,23 @@ test.describe("escritorio", () => {
     expect(await pixelesFirma(page)).toBeGreaterThan(300);
   });
 });
+
+test("deshacer el último trazo conserva los anteriores y actualiza el aviso", async ({ page }) => {
+  await prepararPagina(page);
+  await abrir(page, VECTOR_FRAGMENTO);
+  await fichaAdulto(page);
+  const deshacer = page.locator("#deshacer-firma");
+  await expect(deshacer).toBeDisabled();
+  await firmar(page);
+  const inicial = await pixelesFirma(page);
+  await expect(page.locator("#estado-firma")).toContainText("lista");
+  await page.locator("#lienzo-firma").tap({ position: { x: 10, y: 10 } });
+  expect(await pixelesFirma(page)).toBeGreaterThan(inicial);
+  await deshacer.click();
+  expect(await pixelesFirma(page)).toBe(inicial);
+  await deshacer.click();
+  await expect(deshacer).toBeDisabled();
+  await expect(page.locator("#estado-firma")).toBeEmpty();
+  await page.click("#enviar");
+  await expect(page.locator("#e-firma")).toContainText("Firma dentro");
+});

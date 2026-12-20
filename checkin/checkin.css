@@ -239,6 +239,8 @@ input:focus-visible,select:focus-visible{outline:3px solid var(--teja);outline-o
 .referencia{font-family:ui-monospace,Menlo,Consolas,monospace}
 
 @media(max-width:420px){
+  .lienzo-marco{margin-inline:-8px}
+  .acciones-firma .boton{flex:auto;padding-inline:8px}
   .contenido{padding:14px 12px 32px}
   h1{font-size:30px;margin-bottom:6px}
   .intro{font-size:16px;line-height:1.5;margin-bottom:6px}
