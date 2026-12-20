@@ -1,5 +1,9 @@
 # Cambios de la web
 
+## Fase 4 · Compatibilidad
+
+- Prueba conjunta de invitación v2, ficha v1 y catálogo INE 2026.
+
 ## Fase 1 · Sin publicar
 
 - Se documentan el contrato de intercambio, las versiones y los requisitos de recepción de fichas.

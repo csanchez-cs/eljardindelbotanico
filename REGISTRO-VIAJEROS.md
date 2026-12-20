@@ -328,3 +328,9 @@ pyftsubset DejaVuSans.ttf --unicodes="U+0020-007E,U+00A0-024F,U+0300-036F,U+1E00
 
 - **Detener la recogida**: deja `subidaReal: false` en `config.js` o retira la clave pública; la página mostrará «no disponible». Retirar el enlace File Drop en Nextcloud también bloquea los envíos de esa reserva.
 - **Quitar la página**: revierte el commit con `git revert`. No hay que tocar `index.html`, `sitemap.xml`, `robots.txt` ni `CNAME`.
+
+## Comprobar la compatibilidad
+
+En `_desarrollo`, ejecuta `npm ci` y `npm run test:unit` con Node 24. La prueba de contrato verifica una invitación v2 de ensayo y construye una ficha v1. El número de reemisión es independiente de las versiones del protocolo y del esquema.
+
+El módulo estático `checkin/js/catalogo-ine.js` se genera desde el TSV del gestor. No edites municipios a mano en esta copia. Para renovar la edición INE, regenera el módulo desde el gestor y revisa la fecha, los códigos y el recuento en ambos proyectos. La edición de 2026 contiene 8.132 municipios. El formulario funciona sin acceder al gestor.
