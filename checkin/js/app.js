@@ -472,7 +472,8 @@ async function preparar(g) {
     viajero: Object.freeze({ ...viajero }), issues, signatureStatus,
     privacyVersion: sesion.aviso.version,
   };
-  const firmaPNG = signatureStatus === "signed" ? lienzo.png() : null;
+  // 900 px en los 91 mm del PDF equivalen a unos 251 ppp.
+  const firmaPNG = signatureStatus === "signed" ? lienzo.png(900) : null;
   const [JsPDF, fuentes] = await Promise.all([cargarJsPDF(), cargarFuentes()]);
   if (!vigente(g)) return null;
   const pdf = generarPDF(JsPDF, fuentes, {
