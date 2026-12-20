@@ -14,7 +14,7 @@ export const LIMITES = Object.freeze({
   direccion: 100,
   municipio: 100,
   codigoPostal: 20,
-  contacto: 254,
+  contacto: 250,
   acompanante: 200,
   aclaracion: 60,
 });
@@ -313,6 +313,7 @@ export function validar(estado, { entrada, hoy, paises, paso = 0 }) {
     else if (!esFechaCivil(f)) e.nacimiento = "Revisa la fecha: día, mes y año (cuatro cifras) deben formar una fecha real.";
     else if (f > hoy) e.nacimiento = "La fecha de nacimiento no puede ser futura.";
     else if (f > entrada) e.nacimiento = "La fecha de nacimiento no puede ser posterior a la entrada.";
+    else if (ctx.edad > 125) e.nacimiento = "Revisa la fecha de nacimiento. La edad máxima admitida es 125 años."; 
     if (!paises.has(estado.nacionalidad)) e.nacionalidad = "Elige la nacionalidad en la lista.";
     if (estado.sexo === null || !SEXOS.some(([c]) => c === estado.sexo)) e.sexo = "Elige una opción. Si no consta, marca «No consta».";
     if (a.has("tipoDocumento")) {

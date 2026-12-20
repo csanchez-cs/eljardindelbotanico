@@ -134,7 +134,7 @@
         "contacto": {
           "type": "string",
           "minLength": 1,
-          "maxLength": 254
+          "maxLength": 250
         },
         "parentesco": {
           "enum": [

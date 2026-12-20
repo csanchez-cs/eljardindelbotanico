@@ -105,12 +105,13 @@ export function erroresFicha(o) {
   if (!cadena(v.codigoPostal, 0, 20) || !/^([A-Z0-9]([A-Z0-9 -]*[A-Z0-9])?)?$/.test(v.codigoPostal)) e.push("viajero.codigoPostal");
   const sinCp = Array.isArray(o.issues) && o.issues.includes("SIN_CP");
   if (sinCp !== (v.codigoPostal === "") || (sinCp && v.pais === "ESP")) e.push("viajero.codigoPostal/issues");
-  if (!cadena(v.contacto, 1, 254)) e.push("viajero.contacto");
+  if (!cadena(v.contacto, 1, 250)) e.push("viajero.contacto");
   if (!["PM", "HJ", "AB", "NI", "HR", "TI", "SB", "TU", "OT", ""].includes(v.parentesco)) e.push("viajero.parentesco");
   if (!cadena(v.acompanante, 0, 200)) e.push("viajero.acompanante");
 
   const edad = esFechaCivil(v.fechaNacimiento) && esFechaCivil(o.entrada) ? edadEn(v.fechaNacimiento, o.entrada) : null;
   if (edad !== null) {
+    if (edad < 0 || edad > 125) e.push("viajero.fechaNacimiento");
     if (o.signatureStatus !== (edad >= 14 ? "signed" : "adult_reported")) e.push("signatureStatus/edad");
     if (edad >= 14 && v.tipoDocumento === "") e.push("viajero.tipoDocumento/edad");
     if (edad < 18 && (v.parentesco === "" || v.acompanante === "")) e.push("viajero.parentesco/menor");
