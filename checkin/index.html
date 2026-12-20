@@ -309,9 +309,11 @@
               <canvas id="lienzo-firma" class="lienzo-firma" role="img" aria-label="Recuadro para firmar" aria-describedby="a-firma e-firma"></canvas>
               <span class="lienzo-linea" aria-hidden="true"></span>
             </div>
-            <p class="ayuda-campo" id="a-firma">Solo se dibuja dentro del recuadro; fuera de él puedes desplazar la página con normalidad.</p>
+            <p class="ayuda-campo" id="a-firma">Firma con un solo dedo. Si necesitas más espacio, gira el móvil. Para desplazar la página, desliza fuera del recuadro.</p>
+            <p class="ayuda-campo" id="estado-firma" role="status"></p>
             <p class="error" id="e-firma"></p>
             <div class="acciones-firma">
+              <button type="button" class="boton contorno" id="deshacer-firma" disabled>Deshacer trazo</button>
               <button type="button" class="boton contorno" id="borrar-firma">Borrar firma</button>
               <button type="button" class="boton contorno" id="volver-a-firmar" hidden>Volver a firmar</button>
             </div>
