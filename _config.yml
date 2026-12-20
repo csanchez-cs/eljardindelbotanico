@@ -1,0 +1,8 @@
+# GitHub Pages (Jekyll): estos archivos son para el equipo, no para los
+# visitantes. Sin esta lista se publicarían como páginas (/README.html…).
+# Lo que empieza por _ o por . (como _desarrollo/) ya queda fuera.
+exclude:
+  - README.md
+  - REGISTRO-VIAJEROS.md
+  - CHANGELOG.md
+  - netlify.toml
