@@ -1,22 +1,25 @@
 // Registro de viajeros · selector de país con buscador (combobox ARIA).
 // Busca sin distinguir mayúsculas ni tildes; España aparece primero.
-// Guarda el código ISO 3166-1 alfa-3 y muestra el nombre en español.
+// Guarda el código ISO 3166-1 alfa-3 y mantiene el nombre en español para el PDF.
 
+import { ingles } from "../../idioma.js";
+import { t } from "./ingles.js";
 import { PAISES } from "./paises.js";
 
 export const CODIGOS_PAIS = new Set(PAISES.map((p) => p.c));
 const POR_CODIGO = new Map(PAISES.map((p) => [p.c, p]));
 const DESTACADO = "ESP";
 
-export function nombrePais(codigo) {
-  return POR_CODIGO.get(codigo)?.n ?? codigo;
+export function nombrePais(codigo, en = ingles) {
+  const pais = POR_CODIGO.get(codigo);
+  return (en && pais?.en) || pais?.n || codigo;
 }
 
 export function plegar(texto) {
   return String(texto).normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
 }
 
-const INDICE = PAISES.map((p) => ({ p, claves: [p.n, ...(p.a || [])].map(plegar) }));
+const INDICE = PAISES.map((p) => ({ p, claves: [p.n, p.en, ...(p.a || [])].map(plegar) }));
 
 export function buscarPaises(consulta) {
   const q = plegar(consulta);
@@ -30,6 +33,7 @@ export function buscarPaises(consulta) {
     }
     lista = [...empieza, ...contiene];
   }
+  if (ingles) lista.sort((a, b) => a.en.localeCompare(b.en, "en"));
   const i = lista.findIndex((p) => p.c === DESTACADO);
   if (i > 0) lista.unshift(lista.splice(i, 1)[0]);
   return lista;
@@ -86,7 +90,7 @@ export class SelectorPais {
       li.id = `${this.lista.id}-${i}`;
       li.setAttribute("role", "option");
       li.dataset.codigo = p.c;
-      li.textContent = p.n;
+      li.textContent = nombrePais(p.c);
       li.setAttribute("aria-selected", p.c === this.codigo ? "true" : "false");
       if (p.c === DESTACADO) li.classList.add("destacado");
       this.lista.appendChild(li);
@@ -94,7 +98,7 @@ export class SelectorPais {
     if (!this.opciones.length) {
       const li = document.createElement("li");
       li.className = "sin-resultados";
-      li.textContent = "Ningún país coincide. Prueba con otro nombre.";
+      li.textContent = t("Ningún país coincide. Prueba con otro nombre.");
       this.lista.appendChild(li);
     }
     this.activo = -1;
@@ -148,7 +152,7 @@ export class SelectorPais {
   _alSalir() {
     if (document.activeElement === this.input) return;
     if (!this.codigo) {
-      const exacto = PAISES.find((p) => plegar(p.n) === plegar(this.input.value) || (p.a || []).some((a) => plegar(a) === plegar(this.input.value)));
+      const exacto = INDICE.find(x => x.claves.includes(plegar(this.input.value)))?.p;
       if (exacto) this.elegir(exacto.c, false);
     }
     this.cerrar();

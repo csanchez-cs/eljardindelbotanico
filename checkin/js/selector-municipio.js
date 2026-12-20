@@ -1,3 +1,4 @@
+import { t } from "./ingles.js";
 import { buscarMunicipios, municipioINE, provincia, provincias } from "./municipios.js";
 
 export function selectorMunicipio(input, ayuda, lista) {
@@ -31,7 +32,7 @@ export function selectorMunicipio(input, ayuda, lista) {
     if (!opciones.length) {
       const aviso = document.createElement("li");
       aviso.className = "sin-resultados";
-      aviso.textContent = "Sin coincidencias. Comprueba el código postal o busca el municipio de tu localidad.";
+      aviso.textContent = t("Sin coincidencias. Comprueba el código postal o busca el municipio de tu localidad.");
       lista.appendChild(aviso);
     }
     lista.hidden = false;
@@ -88,11 +89,11 @@ export function selectorMunicipio(input, ayuda, lista) {
       input.setAttribute("aria-controls", lista.id);
       input.setAttribute("aria-autocomplete", "list");
       input.setAttribute("aria-expanded", String(!lista.hidden));
-      ayuda.textContent = "Provincia: " + provincias[Number(prefijo) - 1] + ". Busca y elige tu municipio en la lista.";
+      ayuda.textContent = t("Provincia: ") + provincias[Number(prefijo) - 1] + t(". Busca y elige tu municipio en la lista.");
     } else {
       for (const attr of ["role", "aria-controls", "aria-autocomplete", "aria-expanded"]) input.removeAttribute(attr);
-      ayuda.textContent = esp ? "Introduce primero las cinco cifras del código postal." :
-        estado.pais ? "Escribe el nombre de tu localidad." : "Elige primero el país de residencia.";
+      ayuda.textContent = esp ? t("Introduce primero las cinco cifras del código postal.") :
+        estado.pais ? t("Escribe el nombre de tu localidad.") : t("Elige primero el país de residencia.");
     }
   };
 }
