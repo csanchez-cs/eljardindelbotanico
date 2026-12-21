@@ -1,6 +1,33 @@
+import { execFileSync } from "node:child_process";
 import { test, expect } from "@playwright/test";
 import { NextcloudSimulado, abrir, continuar, rellenarIdentidad, rellenarDomicilio, firmar, parejaValida,
   pixelesFirma, prepararPagina, VECTOR_FRAGMENTO, VECTOR_TOKEN } from "./utilidades.mjs";
+
+// Contrastar las filas visibles de estas fichas ficticias con el JSON de la misma subida.
+function comprobarPDF({ pdf, objeto, imagenes }) {
+  const texto = execFileSync("pdftotext", ["-layout", "-", "-"], { input: pdf, encoding: "utf8" });
+  const filas = texto.split("\n").map(linea => linea.trim().replace(/\s+/g, " "));
+  const fecha = iso => iso.split("-").reverse().join("/");
+  const v = objeto.viajero;
+  for (const [campo, valor] of [
+    ["Identificador de la ficha", objeto.submissionId],
+    ["Reserva", objeto.reservationId + " (invitación n.º " + objeto.invitationVersion + ")"],
+    ["Entrada", fecha(objeto.entrada)], ["Salida", fecha(objeto.salida)],
+    ["Nombre", v.nombre], ["Primer apellido", v.apellido1],
+    ["Fecha de nacimiento", fecha(v.fechaNacimiento)], ["Dirección", v.direccion],
+    ["Municipio", v.municipio], ["Código postal", v.codigoPostal], ["Contacto", v.contacto],
+    ["Número de documento", v.numeroDocumento], ["Adulto responsable", v.acompanante],
+  ]) {
+    if (valor) expect(filas).toContain(campo + " " + valor);
+    else expect(filas.some(fila => fila.startsWith(campo + " "))).toBe(false);
+  }
+  for (const [campo, codigo] of [["Nacionalidad", v.nacionalidad], ["País de residencia", v.pais]]) {
+    expect(filas.some(fila => fila.startsWith(campo + " ") && fila.endsWith("(" + codigo + ")"))).toBe(true);
+  }
+  const firmado = objeto.signatureStatus === "signed";
+  expect(imagenes).toBe(firmado ? 1 : 0);
+  expect(filas).toContain(firmado ? "Firma del viajero" : "Datos aportados por el adulto responsable");
+}
 
 test.use({ locale: "en-GB" });
 
@@ -41,6 +68,7 @@ test("identidad, aviso, firma y recepción en inglés sin cambiar los datos", as
   await expect(page.locator("#recibido")).toBeVisible();
   await expect(page.locator("#recibido-titulo")).toHaveText("We’ve received one guest’s form");
   const [par] = await parejaValida(nextcloud, VECTOR_TOKEN);
+  comprobarPDF(par);
   expect(par.objeto.viajero).toMatchObject({ nombre: "Firma", direccion: "Contacto", pais: "ESP", nacionalidad: "ESP", municipio: "Hinojos" });
   expect(registro.errores).toEqual([]);
 });
@@ -74,6 +102,7 @@ test("menor extranjero y reintento sin duplicar la ficha al cambiar de idioma", 
   await page.click("#reintentar");
   await expect(page.locator("#recibido")).toBeVisible();
   const [par] = await parejaValida(nextcloud, VECTOR_TOKEN);
+  comprobarPDF(par);
   expect(par.objeto.signatureStatus).toBe("adult_reported");
   expect(par.objeto.viajero).toMatchObject({ nacionalidad: "GBR", pais: "GBR", parentesco: "HJ" });
   const peticiones = nextcloud.puts();

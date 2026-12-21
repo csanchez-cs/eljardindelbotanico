@@ -38,3 +38,10 @@ La prueba del vector verifica la interoperabilidad con una firma ya generada. El
 5. Comprueba que la URL conserva el fragmento y que el aviso comienza cerrado. Ábrelo con el teclado y verifica los datos del responsable y la versión. Copia el enlace en otra pestaña y recarga la primera. Ambas deben mostrar la misma reserva con los campos vacíos y el aviso cerrado. Comprueba que el depósito sigue vacío.
 6. Solo con autorización para ese depósito de ensayo, completa y envía una ficha ficticia. Comprueba la recepción del PDF y después del JSON con el mismo identificador, la coincidencia del hash y de la versión de texto, la ausencia de la identidad del aviso y la importación de la pareja en el gestor. Contrasta los permisos y el preflight con [la guía técnica](../../REGISTRO-VIAJEROS.md).
 7. Retira el enlace de ensayo, elimina los archivos sintéticos conforme al procedimiento del ensayo, detén el servidor y reconstruye con `npm run build` para regenerar una copia limpia. Comprueba que Git no incluye la JWK de ensayo, invitaciones generadas, documentos ni cambios en producción.
+
+## Comprobaciones de traducción y de las fichas
+
+`npx playwright test --config pruebas/playwright.config.mjs traducciones registro-ingles` ejecuta las comprobaciones específicas.
+
+- `traducciones.spec.mjs` compara el HTML de ambas páginas y sus atributos accesibles con los diccionarios. En el registro incluye el aviso, los parentescos, las llamadas literales a `t` y los mensajes de validación entre comillas dobles que terminan en punto. Señala claves vacías o sin referencia literal. Revisa manualmente los textos compuestos en tiempo de ejecución y la calidad de las traducciones.
+- `registro-ingles.spec.mjs` extrae con `pdftotext` las filas de dos PDF ficticios, uno de adulto y otro de menor. Las contrasta con el JSON de cada envío simulado. Los PDF se mantienen en español. Esta comprobación se limita a las pruebas.

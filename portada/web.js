@@ -1,7 +1,7 @@
 import { CONFIG } from "./config.js";
 import { elegir, iniciarIdioma } from "../idioma.js";
 
-iniciarIdioma({
+export const textos = {
   "Casa rural con piscina en Doñana | El Jardín del Botánico": "Country house with a pool near Doñana · El Jardín del Botánico",
   "Principal": "Main",
   "La casa": "The house",
@@ -30,7 +30,9 @@ iniciarIdioma({
   "Cerrar visor": "Close viewer",
   "Foto anterior": "Previous photo",
   "Foto siguiente": "Next photo"
-}, () => {
+};
+
+iniciarIdioma(textos, () => {
   const url = new URL(location.href);
   url.searchParams.set("lang", document.documentElement.lang);
   try {
