@@ -43,3 +43,20 @@ test("la vista previa conserva la galería y las fechas para ambas plataformas",
     }
   }
 });
+
+test.describe("Fechas de la estancia", () => {
+  test.use({ timezoneId: "America/Los_Angeles" });
+
+  test("usa el día de Madrid y las mismas noches al cambiar de hora", async ({ page }) => {
+    await page.clock.setFixedTime(new Date("2030-03-29T23:30:00Z"));
+    await page.goto("/");
+    await expect(page.locator("#f-llegada")).toHaveAttribute("min", "2030-03-30");
+    await page.fill("#f-llegada", "2030-03-30");
+    await expect(page.locator("#f-salida")).toHaveValue("2030-04-01");
+    await expect(page.locator("#rc-info")).toHaveText("2 noches · del 30/03/2030 al 01/04/2030");
+    await page.evaluate(() => { window.open = url => { window.consulta = url; }; });
+    await page.click("#rc-enviar");
+    const consulta = new URL(await page.evaluate(() => window.consulta));
+    expect(consulta.searchParams.get("text")).toContain("del 30/03/2030 al 01/04/2030 (2 noches)");
+  });
+});
