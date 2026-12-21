@@ -21,23 +21,15 @@ import { provincia } from "./municipios.js";
 import { selectorMunicipio } from "./selector-municipio.js";
 import { LienzoFirma } from "./firma.js";
 import { MAX_PDF, construirJSON, instanteLocal, nuevoSubmissionId, serializarFicha, sha256Hex } from "./ficha.js";
-import { DOCUMENTO_TEXTO, SEXO_TEXTO, fechaLegible, generarPDF } from "./pdf.js";
+import { limpiarErrores, pintarErrores } from "./errores.js";
+import { pintarRevision, PARENTESCO_TEXTO } from "./resumen.js";
+import { generarPDF } from "./pdf.js";
 import { crearEnvio, subir } from "./envio.js";
 import { IDENTIDAD, TRATAMIENTO, TEXTO_PENDIENTE, avisoCompleto, crearAviso } from "./privacidad.js";
 
 const cfg = configuracionPara(window.location.origin);
 const $ = (id) => document.getElementById(id);
-const PARENTESCO_TEXTO = Object.fromEntries(PARENTESCOS);
 const TITULOS_PASO = { 1: "identidad", 2: "domicilio y contacto", 3: "revisión", 4: "firma y envío" };
-const PASO_DE_CAMPO = {
-  nombre: 1, apellido1: 1, apellido2: 1, nacimiento: 1, nacionalidad: 1, sexo: 1, tipoDocumento: 1,
-  numeroDocumento: 1, soporteDocumento: 1, pais: 2, direccion: 2, municipio: 2, codigoPostal: 2,
-  contacto: 2, acompNombre: 2, acompApellido: 2, responsableMenor: 2, parentesco: 2, aclaracion: 2,
-};
-const CONTROL_DE_CAMPO = {
-  nacimiento: "c-nacDia", sexo: "input[name=sexo]", tipoDocumento: "input[name=tipoDocumento]",
-  responsableMenor: "input[name=responsableMenor]", firma: "lienzo-firma",
-};
 
 let gen = 0;               // cambia con cada enlace: invalida respuestas tardías
 let sesion = null;         // { invitacion, aviso, demo, hash }
@@ -181,70 +173,8 @@ function actualizarVista() {
 
 // ------------------------------------------------------------------ errores
 
-function limpiarErrores() {
-  for (const p of document.querySelectorAll("#ficha .error")) p.textContent = "";
-  for (const el of document.querySelectorAll("#ficha [aria-invalid]")) el.removeAttribute("aria-invalid");
-  $("resumen-lista").textContent = "";
-  mostrar("resumen-errores", false);
-}
-
-function controlDe(campo) {
-  const ref = CONTROL_DE_CAMPO[campo];
-  if (ref && ref.includes("[")) return document.querySelector(`#ficha ${ref}`);
-  return $(ref || `c-${campo}`);
-}
-
-function ponerError(campo, mensaje) {
-  const p = $(`e-${campo}`);
-  if (p) p.textContent = t(mensaje);
-  const ref = CONTROL_DE_CAMPO[campo];
-  const controles = ref && ref.includes("[") ? document.querySelectorAll(`#ficha ${ref}`) : [controlDe(campo)];
-  for (const c of controles) c?.setAttribute("aria-invalid", "true");
-  if (campo === "nacimiento") for (const id of ["c-nacMes", "c-nacAnio"]) $(id).setAttribute("aria-invalid", "true");
-}
-
-function etiquetaDe(campo) {
-  const el = document.querySelector(`#ficha [data-campo="${campo}"] legend, #ficha label[for="c-${campo}"]`);
-  if (campo === "firma") return t("Firma");
-  if (campo === "confirmaAdulto") return t("Confirmación del adulto");
-  return el ? el.textContent.replace(/\s*\(.*\)\s*$/, "").trim() : campo;
-}
-
-function mostrarErrores(todos, enfocar = true) {
-  const primero = Object.keys(todos)[0];
-  if (!primero) return limpiarErrores();
-  // Se muestran los errores del paso del primer dato incorrecto.
-  const destino = PASO_DE_CAMPO[primero] ?? paso;
-  if (destino !== paso) irAPaso(destino, false);
-  limpiarErrores();
-  const errores = Object.fromEntries(Object.entries(todos).filter(([c]) => (PASO_DE_CAMPO[c] ?? paso) === destino));
-  const campos = Object.keys(errores);
-  for (const c of campos) ponerError(c, errores[c]);
-  const lista = $("resumen-lista");
-  for (const c of campos) {
-    const li = document.createElement("li");
-    const b = document.createElement("button");
-    b.type = "button";
-    b.className = "enlace";
-    b.textContent = `${etiquetaDe(c)}: ${t(errores[c])}`;
-    b.addEventListener("click", () => enfocarCampo(c));
-    li.appendChild(b);
-    lista.appendChild(li);
-  }
-  $("resumen-titulo").textContent = campos.length === 1 ? t("Revisa este dato") :
-    elegir(`Revisa estos ${campos.length} datos`, `Check these ${campos.length} fields`);
-  mostrar("resumen-errores", true);
-  if (enfocar) enfocarCampo(campos[0]);
-}
-
-function enfocarCampo(campo) {
-  const p = PASO_DE_CAMPO[campo];
-  if (p && p !== paso) irAPaso(p, false);
-  const c = controlDe(campo);
-  if (c) {
-    c.focus({ preventScroll: true });
-    (c.closest(".campo") || c).scrollIntoView({ block: "center" });
-  }
+function mostrarErrores(errores, enfocar = true) {
+  pintarErrores(errores, paso, irAPaso, enfocar);
 }
 
 /** Tras un intento fallido, al cambiar un campo se actualizan sus errores (no al escribir). */
@@ -273,7 +203,7 @@ function irAPaso(n, enfocar = true) {
   mostrar("continuar", n < 4);
   mostrar("enviar", n === 4);
   $("enviar").textContent = sesion?.demo ? t("Generar PDF y JSON de prueba") : t("Enviar ficha");
-  if (n === 3) pintarRevision();
+  if (n === 3) pintarRevision(estado, sesion.invitacion, irAPaso);
   if (n === 4) prepararFirma();
   if (enfocar) {
     $("paso-titulo").focus({ preventScroll: true });
@@ -303,63 +233,6 @@ function continuar() {
 }
 
 // ------------------------------------------------------------------ revisión
-
-function pintarRevision() {
-  const cont = $("revision");
-  cont.textContent = "";
-  const { viajero: v, issues } = construirViajero(estado, entrada());
-  const grupo = (titulo, filas, pasoCorregir) => {
-    const s = document.createElement("section");
-    s.className = "revision-grupo";
-    const cab = document.createElement("div");
-    cab.className = "revision-cab";
-    const h = document.createElement("h3");
-    h.textContent = t(titulo);
-    cab.appendChild(h);
-    if (pasoCorregir) {
-      const b = document.createElement("button");
-      b.type = "button";
-      b.className = "boton contorno pequeno";
-      b.textContent = t("Corregir");
-      b.setAttribute("aria-label", t("Corregir") + " " + t(titulo).toLowerCase());
-      b.addEventListener("click", () => irAPaso(pasoCorregir));
-      cab.appendChild(b);
-    }
-    s.appendChild(cab);
-    const dl = document.createElement("dl");
-    for (const [k, val] of filas) {
-      const dt = document.createElement("dt");
-      dt.textContent = t(k);
-      const dd = document.createElement("dd");
-      dd.textContent = val === "" ? "—" : val;
-      dl.append(dt, dd);
-    }
-    s.appendChild(dl);
-    cont.appendChild(s);
-  };
-  grupo("Estancia", [
-    ["Alojamiento", `${ALOJAMIENTO.nombre}, ${ALOJAMIENTO.lugar}`],
-    ["Entrada", fechaLegible(sesion.invitacion.entrada)],
-    ["Salida", fechaLegible(sesion.invitacion.salida)],
-  ]);
-  const filas1 = [
-    ["Nombre", v.nombre], ["Primer apellido", v.apellido1], ["Segundo apellido", v.apellido2],
-    ["Fecha de nacimiento", fechaLegible(v.fechaNacimiento)],
-    ["Nacionalidad", nombrePais(v.nacionalidad)], ["Sexo", t(SEXO_TEXTO[v.sexo])],
-    ["Documento", t(DOCUMENTO_TEXTO[v.tipoDocumento])],
-  ];
-  if (v.tipoDocumento) filas1.push(["Número de documento", v.numeroDocumento]);
-  if (v.soporteDocumento) filas1.push(["Número de soporte", v.soporteDocumento]);
-  grupo("Identidad", filas1, 1);
-  const filas2 = [
-    ["País de residencia", nombrePais(v.pais)], ["Dirección", v.direccion], ["Municipio", v.municipio],
-    ["Código postal", v.codigoPostal || (issues.length ? t("Sin código postal (lo revisará el alojamiento)") : "")],
-    ["Contacto", v.contacto],
-  ];
-  if (v.acompanante) filas2.push(["Adulto responsable", v.acompanante]);
-  if (v.parentesco) filas2.push(["Relación", t(PARENTESCO_TEXTO[v.parentesco])]);
-  grupo("Domicilio y contacto", filas2, 2);
-}
 
 function pintarLista(id, etiquetas, aviso) {
   const dl = $(id);
