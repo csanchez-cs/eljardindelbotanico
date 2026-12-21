@@ -33,6 +33,9 @@ iniciarIdioma({
 }, () => {
   const url = new URL(location.href);
   url.searchParams.set("lang", document.documentElement.lang);
+  try {
+    sessionStorage.setItem("reservaIdioma", JSON.stringify([fLlegada.value, fSalida.value, fViajeros.value]));
+  } catch { /* El cambio de idioma también funciona sin almacenamiento. */ }
   location.replace(url);
 });
 
@@ -221,7 +224,8 @@ const sumarDias = (iso, n) => { const d = new Date(iso + "T12:00:00"); d.setDate
 const legible = iso => iso.split("-").reverse().join("/");
 const noches = () => (fLlegada.value && fSalida.value) ? Math.round((new Date(fSalida.value) - new Date(fLlegada.value)) / 86400000) : 0;
 
-fLlegada.min = isoLocal(new Date());
+const hoyMadrid = () => new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Madrid" }).format(new Date());
+fLlegada.min = hoyMadrid();
 fSalida.min = sumarDias(fLlegada.min, 1);
 for(let n = 1; n <= CONFIG.maxViajeros; n++){
   const op = crear("option", null, n + (n === 1 ? elegir(" viajero", " guest") : elegir(" viajeros", " guests")));
@@ -244,10 +248,18 @@ if(CONFIG.enlaceBooking){
 }
 
 /* Las plataformas piden adultos y menores por separado. Solo enviamos fechas. */
-function enlaceConFechas(base, pLlegada, pSalida){
+function errorFechas(){
+  if(fLlegada.value && fLlegada.value < hoyMadrid())
+    return elegir("La llegada no puede ser anterior a hoy.", "Check-in cannot be in the past.");
+  if((fLlegada.value || fSalida.value) && noches() <= 0)
+    return elegir("Revisa las fechas: la salida debe ser posterior a la llegada.", "Please choose a check-out date after check-in.");
+  return "";
+}
+
+function enlaceConFechas(base, pLlegada, pSalida, n){
   try{
     const u = new URL(base);
-    if(fLlegada.value && fSalida.value && noches() > 0){
+    if(n > 0){
       u.searchParams.set(pLlegada, fLlegada.value);
       u.searchParams.set(pSalida, fSalida.value);
     }
@@ -255,15 +267,29 @@ function enlaceConFechas(base, pLlegada, pSalida){
   }catch(e){ return base; }
 }
 function actualizarTarjeta(){
-  rcInfo.classList.remove("error");
-  const n = noches();
-  rcInfo.textContent = n > 0 ? n + (n === 1 ? elegir(" noche", " night") : elegir(" noches", " nights")) + elegir(" · del ", " · from ") + legible(fLlegada.value) + elegir(" al ", " to ") + legible(fSalida.value) : "";
-  enlacesAirbnb.forEach(a => a.href = enlaceConFechas(CONFIG.enlaceAirbnb, "check_in", "check_out"));
-  enlacesBooking.forEach(a => a.href = enlaceConFechas(CONFIG.enlaceBooking, "checkin", "checkout"));
+  const error = errorFechas();
+  rcInfo.classList.toggle("error", Boolean(error));
+  const n = error ? 0 : noches();
+  rcInfo.textContent = n > 0 ? n + (n === 1 ? elegir(" noche", " night") : elegir(" noches", " nights")) + elegir(" · del ", " · from ") + legible(fLlegada.value) + elegir(" al ", " to ") + legible(fSalida.value) : error;
+  enlacesAirbnb.forEach(a => a.href = enlaceConFechas(CONFIG.enlaceAirbnb, "check_in", "check_out", n));
+  enlacesBooking.forEach(a => a.href = enlaceConFechas(CONFIG.enlaceBooking, "checkin", "checkout", n));
+  return !error;
 }
+try {
+  const datos = sessionStorage.getItem("reservaIdioma");
+  if(datos){
+    sessionStorage.removeItem("reservaIdioma");
+    const [llegada, salida, viajeros] = JSON.parse(datos);
+    fLlegada.value = llegada;
+    fSalida.value = salida;
+    if(fLlegada.value) fSalida.min = sumarDias(fLlegada.value, 1);
+    if([...fViajeros.options].some(op => op.value === viajeros)) fViajeros.value = viajeros;
+  }
+} catch { /* Sin datos recuperables. */ }
+
 fLlegada.addEventListener("change", () => {
+  fSalida.min = sumarDias(fLlegada.value || fLlegada.min, 1);
   if(fLlegada.value){
-    fSalida.min = sumarDias(fLlegada.value, 1);
     if(!fSalida.value || fSalida.value <= fLlegada.value) fSalida.value = sumarDias(fLlegada.value, 2);
   }
   actualizarTarjeta();
@@ -272,11 +298,7 @@ fSalida.addEventListener("change", actualizarTarjeta);
 fViajeros.addEventListener("change", actualizarTarjeta);
 $("form-reserva").addEventListener("submit", e => {
   e.preventDefault();
-  if((fLlegada.value && !fSalida.value) || (!fLlegada.value && fSalida.value) || (fLlegada.value && noches() <= 0)){
-    rcInfo.textContent = elegir("Revisa las fechas: la salida debe ser posterior a la llegada.", "Please choose a check-out date after check-in.");
-    rcInfo.classList.add("error");
-    return;
-  }
+  if(!actualizarTarjeta()) return;
   if(!CONFIG.whatsapp){ location.href = telHref; return; }
   const v = fViajeros.value + (fViajeros.value === "1" ? elegir(" viajero", " guest") : elegir(" viajeros", " guests"));
   const fechas = noches() > 0 ? elegir(" del ", " from ") + legible(fLlegada.value) + elegir(" al ", " to ") + legible(fSalida.value) + " (" + noches() + (noches() === 1 ? elegir(" noche)", " night)") : elegir(" noches)", " nights)")) : "";

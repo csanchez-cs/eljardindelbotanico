@@ -210,9 +210,9 @@ function etiquetaDe(campo) {
   return el ? el.textContent.replace(/\s*\(.*\)\s*$/, "").trim() : campo;
 }
 
-function mostrarErrores(todos) {
+function mostrarErrores(todos, enfocar = true) {
   const primero = Object.keys(todos)[0];
-  if (!primero) return;
+  if (!primero) return limpiarErrores();
   // Se muestran los errores del paso del primer dato incorrecto.
   const destino = PASO_DE_CAMPO[primero] ?? paso;
   if (destino !== paso) irAPaso(destino, false);
@@ -234,7 +234,7 @@ function mostrarErrores(todos) {
   $("resumen-titulo").textContent = campos.length === 1 ? t("Revisa este dato") :
     elegir(`Revisa estos ${campos.length} datos`, `Check these ${campos.length} fields`);
   mostrar("resumen-errores", true);
-  enfocarCampo(campos[0]);
+  if (enfocar) enfocarCampo(campos[0]);
 }
 
 function enfocarCampo(campo) {
@@ -251,19 +251,9 @@ function enfocarCampo(campo) {
 function revalidarPaso() {
   if (!intentado[paso] || paso > 2) return;
   const errores = validar(estado, { entrada: entrada(), hoy: hoyEnMadrid(), paises: CODIGOS_PAIS, paso });
-  for (const p of document.querySelectorAll(`#ficha .paso[data-paso="${paso}"] .error`)) {
-    const campo = p.id.slice(2);
-    if (!errores[campo] && p.textContent) {
-      p.textContent = "";
-      const ctrl = controlDe(campo);
-      ctrl?.removeAttribute("aria-invalid");
-      if (campo === "nacimiento") for (const id of ["c-nacMes", "c-nacAnio"]) $(id).removeAttribute("aria-invalid");
-      if (CONTROL_DE_CAMPO[campo]?.includes("[")) {
-        for (const r of document.querySelectorAll(`#ficha ${CONTROL_DE_CAMPO[campo]}`)) r.removeAttribute("aria-invalid");
-      }
-    }
-  }
-  if (!Object.keys(errores).length) mostrar("resumen-errores", false);
+  // Solo actualizar los avisos ya mostrados. Los campos nuevos se revisan al continuar.
+  const visibles = Object.entries(errores).filter(([campo]) => $("e-" + campo)?.textContent);
+  mostrarErrores(Object.fromEntries(visibles), false);
 }
 
 // ------------------------------------------------------------------ pasos

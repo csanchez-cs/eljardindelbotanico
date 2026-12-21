@@ -8,7 +8,7 @@ La portada no requiere compilación. Si cambias el nombre, el teléfono o WhatsA
 
 ## Idiomas
 
-La portada detecta el inglés del navegador y utiliza español en los demás casos. El selector recarga la página con `?lang=es` o `?lang=en`. Elige el idioma antes de introducir las fechas. La URL canónica y los metadatos de la página estática se mantienen en español.
+La portada detecta el inglés del navegador y utiliza español en los demás casos. El selector recarga la página con `?lang=es` o `?lang=en`. Al cambiar de idioma, la pestaña conserva las fechas y el número de viajeros en `sessionStorage` y borra la copia al recuperarla. Si el navegador bloquea ese almacenamiento, tendrás que volver a introducirlos. La fecha mínima es hoy en Madrid. La URL canónica y los metadatos de la página estática se mantienen en español.
 
 En `portada/config.js`, edita las dos versiones en `elegir("Texto en español", "English text")`. Las fotos, la capacidad y los enlaces son comunes. Las etiquetas del HTML se traducen en `portada/web.js`. Los textos sin traducción se mantienen en español. No se utiliza ningún servicio de traducción.
 
@@ -250,7 +250,7 @@ Las redes guardan la vista previa en caché durante días. Tras publicar un camb
 
 ### Idiomas
 
-La web está solo en español (`<html lang="es">`, `og:locale` `es_ES`) y tiene una única dirección, así que no lleva etiquetas `hreflang`. Si algún día se crea una versión en otro idioma con su propia dirección (por ejemplo `/en/`), esa página necesitará su propio título, descripción, `canonical`, `og:locale` (`en_GB`), etiquetas `hreflang` recíprocas en ambas versiones y su entrada en `sitemap.xml`. No añadas `hreflang` que apunten todas a la misma dirección.
+Los metadatos estáticos están en español (`<html lang="es">`, `og:locale` `es_ES`) y tiene una única dirección, así que no lleva etiquetas `hreflang`. Si algún día se crea una versión en otro idioma con su propia dirección (por ejemplo `/en/`), esa página necesitará su propio título, descripción, `canonical`, `og:locale` (`en_GB`), etiquetas `hreflang` recíprocas en ambas versiones y su entrada en `sitemap.xml`. No añadas `hreflang` que apunten todas a la misma dirección.
 
 ### Cuenta de X
 
