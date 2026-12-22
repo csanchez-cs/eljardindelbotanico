@@ -232,7 +232,7 @@ fSalida.min = sumarDias(fLlegada.min, 1);
 for(let n = 1; n <= CONFIG.maxViajeros; n++){
   const op = crear("option", null, n + (n === 1 ? elegir(" viajero", " guest") : elegir(" viajeros", " guests")));
   op.value = n;
-  if(n === 2) op.selected = true;
+  op.selected = n === CONFIG.maxViajeros;
   fViajeros.append(op);
 }
 $("rc-enviar").insertAdjacentHTML("beforeend", CONFIG.whatsapp ? ICONO.wa : ICONO.tel);
