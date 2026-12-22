@@ -1,7 +1,7 @@
 import { elegir } from "../idioma.js";
 
 // Datos comunes de la portada. Mantener el JSON-LD estático de index.html en consonancia.
-const maxViajeros = 11;
+const maxViajeros = 12;
 const dormitorios = 5;
 const camas = 7;
 const banos = 3;
