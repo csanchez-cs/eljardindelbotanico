@@ -18,7 +18,7 @@ export const CONFIG = {
   whatsapp: "34623819900",            // Sin el + ni espacios
   email: "",                          // Déjalo vacío ("") para no mostrarlo
   direccion: elegir("Hinojos (Huelva), Andalucía", "Hinojos (Huelva), Andalusia"),
-  licencia: elegir("Vivienda Turística de Alojamiento Rural · Nº de Licencia: VTAR/HU/009267", "Rural holiday home · Licence no. VTAR/HU/009267"),
+  licencia: elegir("Vivienda Turística de Alojamiento Rural · Nº de Licencia: VTAR/HU/00926", "Rural holiday home · Licence no. VTAR/HU/00926"),
   enlaceMapa: "https://maps.app.goo.gl/vVWH55kz3ZXNzA3r6",
 
   /* ════════════════════════════════════════════════════════════
