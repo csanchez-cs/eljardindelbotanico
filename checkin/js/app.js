@@ -689,7 +689,7 @@ async function cargar() {
     return;
   }
   const invitacion = r.invitacion;
-  const aviso = crearAviso(invitacion.v === 2 ? invitacion.privacidad : undefined);
+  const aviso = crearAviso(invitacion.privacidad);
   if (cfg.subidaReal !== true || (cfg.entorno === "produccion" && !avisoCompleto(aviso))) {
     retirarFragmento();
     mostrar("no-disponible", true);

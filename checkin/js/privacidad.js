@@ -43,7 +43,7 @@ export const TRATAMIENTO = Object.freeze([
 
 export const TEXTO_PENDIENTE = "[Pendiente de confirmar por el titular]";
 
-/** Copia solo las cadenas visibles. V1 y la demo carecen de identidad. */
+/** Copia solo las cadenas visibles. La demo carece de identidad. */
 export function crearAviso(privacidad) {
   const aviso = { ...AVISO };
   for (const [k] of IDENTIDAD) aviso[k] = privacidad?.[k] ?? null;

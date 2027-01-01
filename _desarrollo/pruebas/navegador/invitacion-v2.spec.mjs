@@ -22,7 +22,7 @@ function preparar(page, opciones = {}) {
 }
 
 function emitir(clave, privacidad = identidad, extra = {}) {
-  return firmarInvitacion(clave, datosInvitacion({ v: 2, privacidad, ...extra }));
+  return firmarInvitacion(clave, datosInvitacion({ privacidad, ...extra }));
 }
 
 async function cambiar(page, enlace) {
@@ -108,7 +108,7 @@ test("vector v2 en móvil y teclado, misma versión visible, en PDF y en la fich
     !(await caches.keys()).length && (!indexedDB.databases || !(await indexedDB.databases()).length))).toBe(true);
 });
 
-test("dos estancias en la misma página, enlace inválido, v1 y demo sin herencia", async ({ page }) => {
+test("dos estancias en la misma página, enlace inválido y demo sin herencia", async ({ page }) => {
   const clave = await nuevaClave();
   const { nextcloud } = await preparar(page, { jwk: clave.jwk });
   await abrir(page, await emitir(clave));
@@ -138,7 +138,7 @@ test("rechazo de HTML firmado y de un correo alterado sin firmar, entidades solo
   const { nextcloud } = await preparar(page, { jwk: clave.jwk });
   const literal = "&lt;img src=x&gt; " + "X".repeat(120);
   await page.setViewportSize({ width: 320, height: 720 });
-  const d = datosInvitacion({ v: 2, privacidad: { ...identidad, responsable: literal } });
+  const d = datosInvitacion({ privacidad: { ...identidad, responsable: literal } });
   const f = await firmarInvitacion(clave, d);
   await abrir(page, f);
   await page.click("#aviso summary");
@@ -203,7 +203,7 @@ test("un PDF preparado tarde nunca se asigna a otra sesión", async ({ page }) =
   const fuente = page.waitForRequest("**/DejaVuSans-latin.ttf");
   await page.click("#enviar");
   await fuente;
-  const b = datosInvitacion({ v: 2, privacidad: siguiente });
+  const b = datosInvitacion({ privacidad: siguiente });
   await cambiar(page, await firmarInvitacion(clave, b));
   await expect(page.locator("#privacidad")).toContainText(siguiente.responsable);
   espera.resolve();
@@ -260,7 +260,7 @@ for (const causa of ["caducidad", "cambio de reserva"]) {
   });
 }
 
-for (const bloqueo of ["subida desactivada", "conservación pendiente", "aviso incompleto", "v1 sin identidad"]) {
+for (const bloqueo of ["subida desactivada", "conservación pendiente", "aviso incompleto"]) {
   test("producción simulada bloqueada por " + bloqueo, async ({ page }) => {
     const clave = await nuevaClave();
     const { nextcloud } = await preparar(page, { jwk: (env) => env === "produccion" ? clave.jwk : null });
@@ -270,9 +270,7 @@ for (const bloqueo of ["subida desactivada", "conservación pendiente", "aviso i
     await page.route("**/checkin/js/config.js", (route) => route.fulfill({ contentType: "text/javascript", body }));
     await simularTextos(page, bloqueo === "conservación pendiente" ? { conservacion: null } :
       bloqueo === "aviso incompleto" ? { derechos: " " } : {});
-    const f = bloqueo === "v1 sin identidad"
-      ? await firmarInvitacion(clave, datosInvitacion({ env: "produccion" }))
-      : await emitir(clave, identidad, { env: "produccion" });
+    const f = await emitir(clave, identidad, { env: "produccion" });
     await abrir(page, f, produccion);
     await expect(page.locator("#no-disponible")).toContainText("Solicita una invitación nueva");
     await sinRestos(page);

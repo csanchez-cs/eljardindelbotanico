@@ -1,5 +1,9 @@
 # Cambios de la web
 
+## Fase 5 · Invitaciones v2
+
+- Se rechazan las invitaciones v1 antes de cargar la clave pública. El formulario mantiene el esquema de ficha v1 y la demostración local.
+
 ## Fase 4 · Compatibilidad
 
 - Prueba conjunta de invitación v2, ficha v1 y catálogo INE 2026.

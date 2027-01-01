@@ -43,7 +43,7 @@ Los enlaces antiguos de Nextcloud Forms (`/checkin/#Identificador`) **ya no func
 
 | Valor | Qué identifica |
 |---|---|
-| Prefijo de URL y entero `v` | Protocolo de la invitación, 2 para las nuevas y 1 para las antiguas |
+| Prefijo de URL y entero `v` | Protocolo de la invitación, solo se admite `v2` con `v` igual a 2 |
 | `invitationVersion` | Contador de emisiones de esa reserva, entero seguro de 1 a 9007199254740991 |
 | `schemaVersion` | Contrato de la ficha JSON, sigue en 1 |
 | Versión del registro local | Formato privado del gestor externo, independiente de la web y sin cambios |
@@ -69,9 +69,9 @@ El objeto `privacidad` contiene exactamente cinco cadenas. No admite DNI, NIF, d
 
 El gestor debe rechazar los caracteres prohibidos, normalizar a NFC y recortar los extremos antes de firmar. Ambos extremos exigen la forma normalizada y recortada. Se rechazan controles C0/C1, saltos y separadores de línea o párrafo, controles bidireccionales, sustitutos aislados y los signos `<` y `>`. Hay que comprobar además la longitud final codificada, incluso con campos individuales válidos.
 
-### Compatibilidad v1
+### Enlaces antiguos
 
-Se conserva `v1.S.F` firmado sobre `v1.S` con las nueve claves originales, `v` igual a 1 y sin `privacidad`. La representación JSON heredada sigue siendo válida. El prefijo debe coincidir con el entero interior. Un fallo de v2 termina la verificación. Nunca se reintenta como v1 ni se completa una invitación antigua con una identidad actual. En producción, v1 requiere pedir una invitación nueva. Los ensayos de v1 se mantienen en el entorno de pruebas.
+La web rechaza el prefijo `v1` antes de solicitar la clave pública, tanto en pruebas como en producción. Si quedan invitaciones v1 activas, renueva los enlaces desde el gestor y comparte las nuevas URL antes de publicar la web. Las fichas ya recibidas conservan el esquema JSON v1.
 
 ## Entornos y clave pública
 
@@ -295,7 +295,7 @@ La [guía de pruebas](./_desarrollo/pruebas/README.md) explica el vector Python 
 | `checkin/index.html` | Página, textos, contacto de ayuda y CSP |
 | `checkin/checkin.css` | Estilos (paleta de la portada; Georgia y fuentes del sistema) |
 | `checkin/js/config.js` | Entornos por origen, servidor de Nextcloud, subida real y demostración |
-| `checkin/js/invitacion.js` | Lectura y verificación de invitaciones v1 y v2 |
+| `checkin/js/invitacion.js` | Lectura y verificación de invitaciones v2 |
 | `checkin/js/reglas.js` | Normalización, edades y validación |
 | `checkin/js/ficha.js` | JSON del contrato, identificador y hash |
 | `checkin/js/pdf.js` | PDF con jsPDF |
