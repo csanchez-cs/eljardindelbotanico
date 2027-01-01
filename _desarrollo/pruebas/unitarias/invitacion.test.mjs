@@ -5,18 +5,17 @@ import {
 } from "../../../checkin/js/invitacion.js";
 import { configuracionPara, rutaClave } from "../../../checkin/js/config.js";
 
-const JWK = { crv: "P-256", ext: true, key_ops: ["verify"], kid: "593c3cf1d1d40153ee885591", kty: "EC", x: "yGuNhWsSCluPVm-wNnRocTZCaOMToIAuOECWwMHmXVY", y: "M_J86MUITBHCZ6Zz9dHxYbQVuoARLP_-CNiGfJO7cwg" };
-const F = "v1.eyJlbnRyYWRhIjoiMjAzNS0wNS0xMiIsImVudiI6InBydWViYXMiLCJleHBpcmVzQXQiOiIyMDM1LTA1LTEzVDAwOjAwOjAwKzAyOjAwIiwiaW52aXRhdGlvblZlcnNpb24iOjEsImtpZCI6IjU5M2MzY2YxZDFkNDAxNTNlZTg4NTU5MSIsInJlc2VydmF0aW9uSWQiOiIyYzFmMDA0Mjg4M2U5MjE0OWE2NzhlYjgyOGU0YTMzYyIsInNhbGlkYSI6IjIwMzUtMDUtMTQiLCJ1cGxvYWRUb2tlbiI6IlNvbG9QcnVlYmFzMTAwMDAwMDAiLCJ2IjoxfQ.iXQUULOo8zRqgzLWn3Z7MZ1SRwNI4lpanHp_TpAcyoY6u3KIP4wGtLBTwwKbDAQYwWkq8bci6fedBdaqiJS0EQ";
+import { VECTOR_V2 } from "../invitaciones.mjs";
+
+const { jwk: JWK, datos } = VECTOR_V2;
+const F = VECTOR_V2.fragmento.slice(1);
 const ANTES = Date.parse("2026-12-13T12:00:00+01:00");
 const opciones = (extra = {}) => ({ entorno: "pruebas", obtenerClave: async () => JWK, ahoraMs: ANTES, ...extra });
 
 test("vector del gestor: válido", async () => {
   const r = await verificarInvitacion(F, opciones());
   assert.equal(r.ok, true);
-  assert.deepEqual({ ...r.invitacion }, {
-    v: 1, kid: "593c3cf1d1d40153ee885591", reservationId: "2c1f0042883e92149a678eb828e4a33c", invitationVersion: 1,
-    env: "pruebas", entrada: "2035-05-12", salida: "2035-05-14", expiresAt: "2035-05-13T00:00:00+02:00", uploadToken: "SoloPruebas10000000",
-  });
+  assert.deepEqual(r.invitacion, datos);
 });
 
 test("vector: cualquier alteración de un carácter se rechaza", async () => {
@@ -31,8 +30,8 @@ test("vector: cualquier alteración de un carácter se rechaza", async () => {
 });
 
 test("vector: caducidad, entorno y clave", async () => {
-  assert.equal((await verificarInvitacion(F, opciones({ ahoraMs: Date.parse("2035-05-12T22:00:00Z") }))).motivo, "caducada");
-  assert.equal((await verificarInvitacion(F, opciones({ ahoraMs: Date.parse("2035-05-12T21:59:59.999Z") }))).ok, true);
+  assert.equal((await verificarInvitacion(F, opciones({ ahoraMs: Date.parse(datos.expiresAt) }))).motivo, "caducada");
+  assert.equal((await verificarInvitacion(F, opciones({ ahoraMs: Date.parse(datos.expiresAt) - 1 }))).ok, true);
   assert.equal((await verificarInvitacion(F, opciones({ entorno: "produccion" }))).motivo, "entorno");
   assert.equal((await verificarInvitacion(F, opciones({ entorno: null }))).motivo, "entorno");
   assert.equal((await verificarInvitacion(F, opciones({ obtenerClave: async () => null }))).motivo, "sin-clave");
@@ -60,17 +59,17 @@ test("base64url estricto y canónico", () => {
 
 test("formato del fragmento", () => {
   assert.equal(analizarFragmento(F).ok, true);
-  for (const malo of ["", "v1", "v1..", "v1.a.b", `${F}.x`, `#${F}`, F.replace("v1.", "V1."), "v1." + "A".repeat(3000) + ".A",
-    "v1.77u_e30." + "A".repeat(86) /* BOM */]) {
+  for (const malo of ["", "v2", "v2..", "v2.a.b", `${F}.x`, `#${F}`, F.replace("v2.", "V2."), "v2." + "A".repeat(3000) + ".A",
+    "v2.77u_e30." + "A".repeat(86) /* BOM */]) {
     assert.equal(analizarFragmento(malo).ok, false);
   }
 });
 
 test("validación estricta de campos", () => {
-  const base = { entrada: "2035-05-12", env: "pruebas", expiresAt: "2035-05-13T00:00:00+02:00", invitationVersion: 1, kid: "593c3cf1d1d40153ee885591", reservationId: "2c1f0042883e92149a678eb828e4a33c", salida: "2035-05-14", uploadToken: "SoloPruebas10000000", v: 1 };
+  const base = { ...datos, entrada: "2035-05-12", salida: "2035-05-14" };
   assert.ok(validarCampos(base));
   const malos = [
-    { v: 2 }, { v: "1" }, { kid: "593C3CF1D1D40153EE885591" }, { reservationId: "2c1f" }, { invitationVersion: 0 }, { invitationVersion: "1" },
+    { v: 1 }, { v: "2" }, { kid: "593C3CF1D1D40153EE885591" }, { reservationId: "2c1f" }, { invitationVersion: 0 }, { invitationVersion: "1" },
     { env: "demo" }, { entrada: "2035-13-01" }, { salida: "2035-05-11" }, { salida: "2035-05-12" }, { entrada: "2035-5-12" },
     { expiresAt: "2035-05-13T25:00:00Z" }, { expiresAt: "2035-05-13 00:00:00+02:00" }, { uploadToken: "a".repeat(129) }, { uploadToken: "abc/def12" },
     { otro: 1 },

@@ -23,7 +23,7 @@ Playwright utiliza el origen de pruebas `http://localhost:8000`, una vista previ
 |---|---|
 | Vector del gestor Python en `recursos/invitacion-v2.json` | Con reloj `2027-01-07T12:00:00Z` y entorno `pruebas`, la firma es válida y los campos coinciden con `datos`. Se quita solo el primer `#` antes de llamar al analizador. Cambiar el correo manteniendo F invalida la firma. |
 | Firmas de ensayo generadas en memoria | Se rechazan prefijos contradictorios, tipos y campos incorrectos, duplicados, Unicode no permitido, JSON no canónico y tamaños fuera de límite. Cada firma se verifica independientemente. |
-| Navegador | El aviso está plegado al pie de cada paso. Se prueban teclado, 320 px, inyección de HTML, reservas sucesivas, respuestas tardías, caducidad, bloqueo de producción, compatibilidad v1 y demo. |
+| Navegador | El aviso está plegado al pie de cada paso. Se prueban teclado, 320 px, inyección de HTML, reservas sucesivas, respuestas tardías, caducidad, bloqueo de producción, rechazo de invitaciones v1 y demo. |
 | Pareja depositada en memoria | Solo se envía tras la acción del usuario. La versión visible coincide con el texto extraído del PDF y con `privacyVersion` del JSON. El esquema v1 y el SHA-256 se verifican. La identidad del aviso queda fuera de ambos documentos. |
 | Publicación | La vista previa devuelve 404 para el vector, la guía y la clave de pruebas. Se inspecciona el contenido de todos los archivos de `_publicacion/` para detectar copias del material de ensayo. |
 

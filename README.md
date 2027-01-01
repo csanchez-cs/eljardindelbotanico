@@ -315,7 +315,7 @@ Reglas:
 
 El formulario de `/checkin/` verifica la invitación firmada v2 y muestra la información de protección de datos de esa estancia antes de recoger la ficha. Cada viajero genera un PDF y un JSON de esquema v1. La página lleva `noindex` y queda fuera de la portada y del sitemap.
 
-La configuración de producción habilita la subida. La recepción efectiva depende de la invitación, la clave pública, el aviso y los permisos de Nextcloud. Las invitaciones v1 requieren un enlace nuevo en producción.
+La configuración de producción habilita la subida. La recepción efectiva depende de la invitación, la clave pública, el aviso y los permisos de Nextcloud. Solo se admiten invitaciones v2 en pruebas y producción.
 
 Guía completa (invitación, entornos, Nextcloud y CORS, contrato de archivos, privacidad, vista previa en Netlify y pruebas): **[REGISTRO-VIAJEROS.md](REGISTRO-VIAJEROS.md)**.
 

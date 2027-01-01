@@ -1,6 +1,6 @@
-// Registro de viajeros · lectura y verificación de las invitaciones v1 y v2.
+// Registro de viajeros · lectura y verificación de las invitaciones v2.
 //
-// Formato del fragmento: v1.<S>.<F> o v2.<S>.<F>
+// Formato del fragmento: v2.<S>.<F>
 //   S = JSON UTF-8 en base64url sin relleno (datos de la invitación).
 //   F = firma ECDSA P-256 / SHA-256 en base64url sin relleno: 64 bytes r‖s.
 // Mensaje firmado: bytes UTF-8 del prefijo, el punto y el S original.
@@ -18,11 +18,10 @@ const RE_FECHA = /^(\d{4})-(\d{2})-(\d{2})$/;
 const RE_INSTANTE =
   /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2})(\.\d{1,9})?)?(Z|([+-])(\d{2}):(\d{2}))$/;
 
-const CLAVES_V1 = Object.freeze([
+const CLAVES_V2 = Object.freeze([
   "entrada", "env", "expiresAt", "invitationVersion", "kid",
-  "reservationId", "salida", "uploadToken", "v",
+  "privacidad", "reservationId", "salida", "uploadToken", "v",
 ]);
-const CLAVES_V2 = Object.freeze([...CLAVES_V1, "privacidad"]);
 const CLAVES_PRIVACIDAD = Object.freeze([
   "responsable", "contacto", "alojamiento", "registro_turistico", "regimen",
 ]);
@@ -122,7 +121,7 @@ export function analizarFragmento(fragmento) {
   if (typeof fragmento !== "string" || fragmento.length === 0 || fragmento.length > LONGITUD_MAXIMA) return mal;
   const partes = fragmento.split(".");
   const [prefijo, s, f] = partes;
-  if (partes.length !== 3 || (prefijo !== "v1" && prefijo !== "v2")) return mal;
+  if (partes.length !== 3 || prefijo !== "v2") return mal;
   const bytesS = decodificarB64url(s);
   const firma = decodificarB64url(f);
   if (!bytesS || !firma || firma.length !== 64) return mal;
@@ -131,10 +130,10 @@ export function analizarFragmento(fragmento) {
   try {
     const texto = new TextDecoder("utf-8", { fatal: true }).decode(bytesS);
     datos = JSON.parse(texto);
-    if (!esObjetoPlano(datos) || datos.v !== (prefijo === "v2" ? 2 : 1)) return mal;
+    if (!esObjetoPlano(datos) || datos.v !== 2) return mal;
     // La igualdad exacta también detecta claves duplicadas (incluso escapadas),
-    // espacios y números no canónicos. V1 conserva su serialización original.
-    if (prefijo === "v2" && JSON.stringify(datos, ORDEN_V2) !== texto) return mal;
+    // espacios y números no canónicos.
+    if (JSON.stringify(datos, ORDEN_V2) !== texto) return mal;
   } catch {
     return mal;
   }
@@ -170,9 +169,9 @@ function privacidadValida(p) {
  * Devuelve la invitación normalizada (objeto congelado) o null.
  */
 export function validarCampos(d) {
-  if (!esObjetoPlano(d) || (d.v !== 1 && d.v !== 2)) return null;
-  if (!clavesExactas(d, d.v === 1 ? CLAVES_V1 : CLAVES_V2)) return null;
-  if (d.v === 2 && !privacidadValida(d.privacidad)) return null;
+  if (!esObjetoPlano(d) || d.v !== 2) return null;
+  if (!clavesExactas(d, CLAVES_V2)) return null;
+  if (!privacidadValida(d.privacidad)) return null;
   if (typeof d.kid !== "string" || !RE_KID.test(d.kid)) return null;
   if (typeof d.reservationId !== "string" || !RE_RESERVA.test(d.reservationId)) return null;
   if (!Number.isSafeInteger(d.invitationVersion) || d.invitationVersion < 1) return null;
@@ -180,7 +179,6 @@ export function validarCampos(d) {
   if (!esFechaCivil(d.entrada) || !esFechaCivil(d.salida) || !(d.entrada < d.salida)) return null;
   if (instanteAMs(d.expiresAt) === null) return null;
   if (typeof d.uploadToken !== "string" || !RE_TOKEN.test(d.uploadToken)) return null;
-  if (d.v === 1) return Object.freeze({ ...d });
   return Object.freeze({ ...d, privacidad: Object.freeze({ ...d.privacidad }) });
 }
 

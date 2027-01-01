@@ -28,5 +28,5 @@ export async function firmarBytes(clave, bytes, prefijo = "v2") {
 }
 
 export function firmarInvitacion(clave, datos) {
-  return datos.v === 2 ? firmarBytes(clave, compacto(datos)) : firmarBytes(clave, JSON.stringify(datos), "v1");
+  return firmarBytes(clave, compacto(datos));
 }

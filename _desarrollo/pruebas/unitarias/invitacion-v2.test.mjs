@@ -45,7 +45,7 @@ test("sin degradación de versión, incluso con firma válida y prefijo contradi
   delete v1.privacidad;
   assert.equal((await ensayo(v1, "v2")).ok, false);
   const r = await ensayo(JSON.stringify(v1, null, 2), "v1");
-  assert.ok(r.ok && !("privacidad" in r.invitacion));
+  assert.equal(r.motivo, "formato");
 });
 
 test("rechaza JSON v2 no canónico, repetido o mal codificado aunque esté firmado", async () => {

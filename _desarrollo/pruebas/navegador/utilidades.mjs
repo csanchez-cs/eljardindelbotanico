@@ -10,27 +10,26 @@ export const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..", "..", ".
 export const NEXTCLOUD = "https://secloud.duckdns.org";
 export const ORIGEN = "http://localhost:8000";
 
-// ---------------------------------------------------------------- vector del gestor
-export const VECTOR_JWK = {
-  crv: "P-256", ext: true, key_ops: ["verify"], kid: "593c3cf1d1d40153ee885591", kty: "EC",
-  x: "yGuNhWsSCluPVm-wNnRocTZCaOMToIAuOECWwMHmXVY", y: "M_J86MUITBHCZ6Zz9dHxYbQVuoARLP_-CNiGfJO7cwg",
-};
-export const VECTOR_FRAGMENTO =
-  "v1.eyJlbnRyYWRhIjoiMjAzNS0wNS0xMiIsImVudiI6InBydWViYXMiLCJleHBpcmVzQXQiOiIyMDM1LTA1LTEzVDAwOjAwOjAwKzAyOjAwIiwiaW52aXRhdGlvblZlcnNpb24iOjEsImtpZCI6IjU5M2MzY2YxZDFkNDAxNTNlZTg4NTU5MSIsInJlc2VydmF0aW9uSWQiOiIyYzFmMDA0Mjg4M2U5MjE0OWE2NzhlYjgyOGU0YTMzYyIsInNhbGlkYSI6IjIwMzUtMDUtMTQiLCJ1cGxvYWRUb2tlbiI6IlNvbG9QcnVlYmFzMTAwMDAwMDAiLCJ2IjoxfQ.iXQUULOo8zRqgzLWn3Z7MZ1SRwNI4lpanHp_TpAcyoY6u3KIP4wGtLBTwwKbDAQYwWkq8bci6fedBdaqiJS0EQ";
-export const VECTOR_TOKEN = "SoloPruebas10000000";
-export const RELOJ = new Date("2026-12-13T12:00:00+01:00"); // antes del 12/05/2035
+import { VECTOR_V2, nuevaClave, firmarInvitacion } from "../invitaciones.mjs";
+export { nuevaClave, firmarInvitacion };
 
-export { nuevaClave, firmarInvitacion } from "../invitaciones.mjs";
-
+export const RELOJ = new Date("2026-12-13T12:00:00+01:00");
 let contadorReserva = 1;
 export function datosInvitacion(extra = {}) {
   const id = (contadorReserva++).toString(16).padStart(32, "a");
   return {
     entrada: "2035-05-12", env: "pruebas", expiresAt: "2035-05-13T00:00:00+02:00", invitationVersion: 1,
     kid: "0123456789abcdef01234567", reservationId: id, salida: "2035-05-14",
-    uploadToken: `Prueba${id.slice(-12)}Token`, v: 1, ...extra,
+    uploadToken: `Prueba${id.slice(-12)}Token`, v: 2, privacidad: { ...VECTOR_V2.datos.privacidad }, ...extra,
   };
 }
+
+const clave = await nuevaClave();
+export const VECTOR_JWK = clave.jwk;
+export const VECTOR_TOKEN = "SoloPruebas10000000";
+export const VECTOR_FRAGMENTO = await firmarInvitacion(clave, datosInvitacion({
+  reservationId: "2c1f0042883e92149a678eb828e4a33c", uploadToken: VECTOR_TOKEN,
+}));
 
 // ---------------------------------------------------------------- Nextcloud simulado
 /**

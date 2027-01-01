@@ -10,8 +10,8 @@ test.describe("Acceso sin invitación o con formato no admitido", () => {
     "sin fragmento": undefined,
     "fragmento vacío": "",
     "enlace antiguo de Forms": "DemoGrupoA7x9Pq2abcd",
-    "versión desconocida": VECTOR_FRAGMENTO.replace(/^v1\./, "v3."),
-    "prefijo v2 con cuerpo v1": VECTOR_FRAGMENTO.replace(/^v1\./, "v2."),
+    "versión desconocida": VECTOR_FRAGMENTO.replace(/^v2\./, "v3."),
+    "prefijo v1 con cuerpo v2": VECTOR_FRAGMENTO.replace(/^v2\./, "v1."),
     "solo dos segmentos": VECTOR_FRAGMENTO.split(".").slice(0, 2).join("."),
     "cuatro segmentos": VECTOR_FRAGMENTO + ".AAAA",
     "segmento vacío": VECTOR_FRAGMENTO.replace(/\.[^.]+$/, "."),
@@ -19,10 +19,10 @@ test.describe("Acceso sin invitación o con formato no admitido", () => {
     "carácter + (base64 normal)": VECTOR_FRAGMENTO.replace("eyJ", "+yJ"),
     "escape %": VECTOR_FRAGMENTO.replace("eyJ", "%65yJ"),
     "URL externa": "https://ejemplo.test/v1.a.b",
-    "demasiado largo": "v1." + "A".repeat(2100) + "." + "A".repeat(86),
+    "demasiado largo": "v2." + "A".repeat(2100) + "." + "A".repeat(86),
     "firma corta": VECTOR_FRAGMENTO.slice(0, -4),
-    "no canónico (bits sobrantes)": VECTOR_FRAGMENTO.replace(/Q$/, "R"),
-    "JSON no válido": "v1.e30x." + "A".repeat(86),
+    "no canónico (bits sobrantes)": VECTOR_FRAGMENTO.replace(/.$/, "B"),
+    "JSON no válido": "v2.e30x." + "A".repeat(86),
   };
   for (const [nombre, fragmento] of Object.entries(casos)) {
     test(nombre, async ({ page }) => {
@@ -40,7 +40,7 @@ test.describe("Acceso sin invitación o con formato no admitido", () => {
 });
 
 test.describe("Invitación firmada", () => {
-  test("el vector del gestor es válido y muestra las fechas", async ({ page }) => {
+  test("el enlace de prueba es válido y muestra las fechas", async ({ page }) => {
     const { registro, nextcloud } = await prepararPagina(page);
     await abrir(page, VECTOR_FRAGMENTO);
     await expect(page.locator("#registro")).toBeVisible();
@@ -185,7 +185,7 @@ test.describe("Origen no configurado (vista previa) y producción", () => {
     await expect(page.locator("#banner-demo")).toContainText("Prueba con datos ficticios. No se enviará ninguna ficha");
   });
 
-  test("en el dominio de producción no hay demostración y se bloquea v1 sin identidad", async ({ page }) => {
+  test("en el dominio de producción no hay demostración y se bloquea una invitación sin identidad", async ({ page }) => {
     const clave = await nuevaClave();
     const nextcloud = new NextcloudSimulado();
     const { registro } = await prepararPagina(page, { jwk: (env) => (env === "produccion" ? clave.jwk : null), nextcloud });
@@ -196,10 +196,9 @@ test.describe("Origen no configurado (vista previa) y producción", () => {
     await expect(page.locator("#banner-demo")).toBeHidden();
     await page.goto("https://eljardindelbotanico.es/checkin/#" + VECTOR_FRAGMENTO);
     await expect(page.locator("#enlace-invalido")).toBeVisible(); // invitación de pruebas en producción
-    const prod = await firmarInvitacion(clave, datosInvitacion({ env: "produccion" }));
+    const prod = await firmarInvitacion(clave, datosInvitacion({ env: "produccion", privacidad: undefined }));
     await page.goto("https://eljardindelbotanico.es/checkin/#" + prod);
-    await expect(page.locator("#no-disponible")).toBeVisible();
-    await expect(page.locator("#no-disponible")).toContainText("Solicita una invitación nueva");
+    await expect(page.locator("#enlace-invalido")).toBeVisible();
     expect(nextcloud.peticiones).toHaveLength(0);
     expect(registro.externos.filter((u) => !u.startsWith("https://eljardindelbotanico.es"))).toHaveLength(0);
   });
