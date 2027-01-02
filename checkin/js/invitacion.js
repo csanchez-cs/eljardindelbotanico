@@ -226,13 +226,26 @@ export async function importarClavePublica(jwk, sutil = globalThis.crypto.subtle
  * Devuelve { ok: true, invitacion } o { ok: false, motivo } con motivo:
  *   "formato" | "entorno" | "sin-clave" | "firma" | "campos" | "caducada"
  */
+export function seleccionarClave(documento, kid) {
+  if (!esObjetoPlano(documento)) return null;
+  if (!("keys" in documento)) return documento;
+  if (!Array.isArray(documento.keys) || "kty" in documento || "d" in documento) return null;
+  const ids = new Set();
+  for (const clave of documento.keys) {
+    if (!esObjetoPlano(clave) || "d" in clave || typeof clave.kid !== "string" ||
+        !RE_KID.test(clave.kid) || ids.has(clave.kid)) return null;
+    ids.add(clave.kid);
+  }
+  return documento.keys.find((clave) => clave.kid === kid) ?? null;
+}
+
 export async function verificarInvitacion(fragmento, { entorno, obtenerClave, ahoraMs, sutil = globalThis.crypto.subtle }) {
   const a = analizarFragmento(fragmento);
   if (!a.ok) return a;
   if (entorno !== "produccion" && entorno !== "pruebas") return { ok: false, motivo: "entorno" };
   let jwk = null;
   try {
-    jwk = await obtenerClave(entorno);
+    jwk = seleccionarClave(await obtenerClave(entorno), a.kid);
   } catch {
     jwk = null;
   }
